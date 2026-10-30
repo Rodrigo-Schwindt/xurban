@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ProductCharacteristic extends Model
+{
+    protected $fillable = ['product_id', 'nombre', 'valor', 'orden'];
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+}
