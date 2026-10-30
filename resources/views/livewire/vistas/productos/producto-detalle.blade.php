@@ -46,11 +46,11 @@
             <h1 class="mt-[9px] text-[26px] md:text-[30px] leading-[normal] font-semibold text-black">{{ $p->title }}</h1>
 
             @if($p->descripcion)
-                <div class="xu-rich mt-[17px] text-[16px] leading-[1.5] text-black">{!! $p->descripcion !!}</div>
+                <div class="xu-rich mt-[32px] text-[16px] leading-[1.5] text-black">{!! $p->descripcion !!}</div>
             @endif
 
             @if($p->features->isNotEmpty())
-                <ul class="mt-[17px] flex flex-col gap-[15px]">
+                <ul class="{{ $p->descripcion ? 'mt-[40px]' : 'mt-[17px]' }} flex flex-col gap-[15px]">
                     @foreach($p->features as $f)
                         <li class="flex items-center gap-[21px] text-[16px] leading-[24px] text-black">
                             @if($f->icono)
@@ -135,7 +135,7 @@
 
     {{-- Descargas --}}
     @if($descargas)
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[52px]">
+        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $tabla->isNotEmpty() ? 'pt-[52px]' : 'pt-[68px]' }}">
             <h2 class="text-[26px] md:text-[30px] leading-[normal] font-semibold text-black">Descargas</h2>
             <div class="mt-[16px] grid grid-cols-1 md:grid-cols-2 gap-[24px]">
                 @foreach($descargas as $d)
@@ -147,7 +147,7 @@
 
     {{-- Relacionados --}}
     @if($related->isNotEmpty())
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[82px] pb-[84px]">
+        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $tabla->isNotEmpty() ? 'pt-[82px]' : 'pt-[68px]' }} pb-[84px]">
             <h2 class="text-[26px] md:text-[30px] leading-[normal] font-semibold text-black">Productos relacionados</h2>
             <div class="mt-[17px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,288px)] gap-[24px]">
                 @foreach($related as $rel)

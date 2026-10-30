@@ -30,6 +30,7 @@ class XUrbanContenidoSeeder extends Seeder
         $this->contacto();
         $categorias = $this->categorias();
         $this->productos($categorias['Sujeción de cargas']);
+        $this->arneses($categorias['Protección en altura']);
         $this->lineasVida();
         $this->paginas($categorias['Sujeción de cargas']);
         $this->nosotros();
@@ -150,6 +151,32 @@ class XUrbanContenidoSeeder extends Seeder
     }
 
     /** Ejemplos de la home del Figma (Sujeción de cargas → Equipos de 25 mm) */
+    /** Arneses del frame "Protección en altura A" (productos que se consultan, sin precio) */
+    private function arneses(ProductCategory $proteccion): void
+    {
+        $categoria = $proteccion->children()->where('title', 'Arneses y cinturones')->first() ?? $proteccion;
+
+        $ejemplos = [
+            ['30350001', 'EROS STD'], ['30350012', 'EROS CA'], ['30350004', 'APOLO STD'],
+            ['30350025', 'APOLO CA'], ['30350007', 'ZEUS STD'], ['30350026', 'ZEUS "L"'],
+            ['30350005', 'ZEUS "R"'], ['30350010', 'ARIÓN'], ['30350015', 'THOR'],
+        ];
+
+        foreach ($ejemplos as $i => [$codigo, $titulo]) {
+            $producto = Product::firstOrCreate(['codigo' => $codigo], [
+                'title' => $titulo,
+                'product_category_id' => $categoria->id,
+                'orden' => (string) ($i + 1),
+                'visible' => true,
+                'descripcion' => '<p>Arnes 1 PTO. de conexión dorsal regulación en hombros y piernas</p>',
+            ]);
+
+            if ($producto->images()->doesntExist() && ($ruta = $this->subir('productos', $codigo, 'products'))) {
+                ProductImage::create(['product_id' => $producto->id, 'image' => $ruta, 'is_cover' => true, 'orden' => '1']);
+            }
+        }
+    }
+
     private function productos(ProductCategory $sujecion): void
     {
         $categoria = $sujecion->children()->where('title', 'Equipos de 25 mm')->first() ?? $sujecion;

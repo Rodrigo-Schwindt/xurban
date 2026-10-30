@@ -18,16 +18,17 @@
 @endphp
 
 @if($consulta)
-    <a wire:navigate href="{{ $url }}" class="group block">
-        <div class="aspect-[288/258] border border-xu-gray rounded-[4px] bg-white overflow-hidden flex items-center justify-center">
+    {{-- "card producto" (288×316): imagen 259 con borde, código y nombre de 24px --}}
+    <a wire:navigate href="{{ $url }}" class="group block mb-[10px]">
+        <div class="aspect-[288/259] border border-xu-gray rounded-[4px] bg-white overflow-hidden flex items-center justify-center">
             @if($img)
                 <img src="{{ $img }}" alt="{{ $product->title }}" loading="lazy" class="size-full object-contain group-hover:scale-[1.03] transition-transform duration-300">
             @endif
         </div>
         @if($product->codigo)
-            <p class="mt-[13px] text-[12px] font-semibold text-xu-deep">{{ $product->codigo }}</p>
+            <p class="mt-[12px] text-[12px] leading-[normal] font-semibold text-xu-deep">{{ $product->codigo }}</p>
         @endif
-        <p class="mt-[5px] text-[20px] leading-tight text-black group-hover:text-xu-blue transition-colors">{{ $product->title }}</p>
+        <p class="mt-[9px] text-[24px] leading-[normal] text-black group-hover:text-xu-blue transition-colors">{{ $product->title }}</p>
     </a>
 @else
     {{-- Medidas de "card producto eccomerce" (288×440): imagen 259, borde por encima como en Figma --}}

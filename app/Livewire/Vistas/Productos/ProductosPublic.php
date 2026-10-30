@@ -93,6 +93,16 @@ class ProductosPublic extends Component
             ->ordered()
             ->paginate(12);
 
+        // El filtro "Con stock" solo tiene sentido si en la categoría raíz hay productos con precio
+        $raiz = $selectedCategory;
+        while ($raiz?->parent) {
+            $raiz = $raiz->parent;
+        }
+        $mostrarStock = ! $raiz || (! $raiz->solicitar_cotizacion && Product::visible()
+            ->whereIn('product_category_id', $raiz->descendantIds(true))
+            ->where('precio', '>', 0)
+            ->exists());
+
         $titulo = $selectedCategory?->title ?? ($search !== '' ? "Resultados para “{$search}”" : 'Productos');
 
         return view('livewire.vistas.productos.productos-public', [
@@ -102,6 +112,7 @@ class ProductosPublic extends Component
             'usos'             => Uso::ordered()->whereHas('products', fn ($q) => $q->visible())->get(),
             'products'         => $products,
             'titulo'           => $titulo,
+            'mostrarStock'     => $mostrarStock,
         ])->title($titulo . ' | X-Urban');
     }
 }

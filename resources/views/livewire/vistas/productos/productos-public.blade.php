@@ -39,7 +39,7 @@
                         </div>
                         @if($root->childrenRecursive->isNotEmpty())
                             <div x-show="open" x-collapse x-cloak>
-                                <ul class="pt-[18px] pl-[20px] flex flex-col gap-[16px]">
+                                <ul class="pt-[18px] pl-[20px] -mr-[10px] flex flex-col gap-[16px]">
                                     @include('livewire.vistas.productos.partials.arbol-sidebar', ['items' => $root->childrenRecursive, 'nivel' => 0])
                                 </ul>
                             </div>
@@ -69,12 +69,15 @@
                 </div>
             @endif
 
+            {{-- Las categorías que solo se cotizan (Protección, Izajes) no muestran el filtro de stock, como en el Figma --}}
+            @if($mostrarStock)
             <label class="mt-[28px] self-start flex items-center gap-[21px] text-[20px] leading-[normal] text-black cursor-pointer">
                 Con stock
                 <input type="checkbox" wire:model.live="conStock" class="sr-only peer">
                 <span class="relative w-[24px] h-[14px] rounded-full bg-xu-gray transition-colors peer-checked:bg-xu-deep peer-focus-visible:ring-2 peer-focus-visible:ring-xu-blue/40
                              after:absolute after:top-[2px] after:left-[2px] after:size-[10px] after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-[10px]"></span>
             </label>
+            @endif
 
             @if($uso || $search || $conStock)
                 <button type="button" wire:click="limpiar" class="mt-[24px] self-start text-[14px] text-xu-text underline hover:text-xu-blue cursor-pointer">Ver todos los productos</button>
