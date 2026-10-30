@@ -6,12 +6,12 @@
         $wssp = $c?->wssp ? preg_replace('/[^0-9]/', '', $c->wssp) : null;
     @endphp
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[45px] grid grid-cols-1 lg:grid-cols-[326px_1fr] gap-10 lg:gap-[90px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] grid grid-cols-1 lg:grid-cols-[392px_1fr] gap-10 lg:gap-[24px]">
         <div>
-            <p class="text-[16px] leading-[1.5] text-black max-w-[394px]">
+            <p class="lg:-ml-[2px] text-[16px] leading-[1.5] text-black max-w-[394px]">
                 Para mayor información, no dude en contactarse mediante el siguiente formulario, o a través de nuestras vías de comunicación.
             </p>
-            <ul class="mt-[45px] flex flex-col gap-[18px] text-[16px] leading-[1.5] text-black">
+            <ul class="mt-[46px] max-w-[326px] flex flex-col gap-[18px] text-[16px] leading-[1.5] text-black">
                 @if($c?->direction_adm)
                     <li class="flex gap-[11px] items-center">
                         <img src="{{ asset('img/icons/pin-dark.svg') }}" alt="" width="24" height="24" class="shrink-0">
@@ -53,9 +53,9 @@
     </section>
 
     {{-- Mapa: el iframe de Google Maps se carga desde el admin (Contacto → mapa embebido) --}}
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[80px] pb-[50px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[80px] pb-[76px]">
         @if($c?->frame_adm)
-            <div class="h-[451px] rounded-[12px] overflow-hidden bg-slate-100 [&_iframe]:size-full [&_iframe]:border-0 [&_iframe]:grayscale-[60%]">
+            <div class="h-[451px] rounded-[4px] overflow-hidden bg-slate-100 [&_iframe]:size-full [&_iframe]:border-0 [&_iframe]:grayscale">
                 {!! \App\Support\Embed::iframe($c->frame_adm) !!}
             </div>
         @endif

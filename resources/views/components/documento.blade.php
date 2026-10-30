@@ -13,8 +13,8 @@
 
 @if($compacto)
     <{{ $tag }} @if($url) href="{{ $url }}" target="_blank" rel="noopener" download @endif
-        {{ $attributes->merge(['class' => 'group flex items-center gap-2 h-[46px] px-[10px] border border-xu-gray rounded-[4px] bg-white text-[16px] text-black transition ' . ($url ? 'hover:border-xu-blue' : 'opacity-50 pointer-events-none')]) }}>
-        <svg class="w-[16px] h-[16px] shrink-0 text-xu-deep" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+        {{ $attributes->merge(['class' => 'group flex items-center gap-[8px] h-[46px] px-[9px] border border-xu-gray rounded-[4px] bg-white text-[16px] leading-[24px] text-black transition ' . ($url ? 'hover:border-xu-blue' : 'cursor-default'), 'title' => $url ? null : 'Elegí un producto para descargar su documentación']) }}>
+        <svg class="w-[13px] h-[14px] shrink-0 text-xu-deep" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9 2 2 4-4"/>
         </svg>
         <span class="flex-1 truncate">{{ $titulo }}</span>

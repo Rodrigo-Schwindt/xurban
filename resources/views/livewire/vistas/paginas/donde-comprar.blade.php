@@ -10,46 +10,46 @@
 
     <x-breadcrumb :items="[['label' => 'Distribuidores']]" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[110px] grid grid-cols-1 lg:grid-cols-[376px_1fr] gap-6 lg:gap-[30px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[63px] pb-[110px] grid grid-cols-1 lg:grid-cols-[392px_1fr] gap-6">
         <h1 class="sr-only">Dónde comprar — Distribuidores</h1>
 
         {{-- Buscador + listado --}}
-        <div class="flex flex-col lg:h-[770px]">
-            <label class="relative block">
+        <div class="flex flex-col lg:h-[772px]">
+            <label class="relative flex items-center gap-[17px]">
                 <span class="sr-only">Buscar distribuidor por zona o nombre</span>
                 <input type="search" wire:model.live.debounce.400ms="busqueda" placeholder="Buscar por localidad, provincia o nombre"
-                       class="w-full h-[46px] border border-[#f0f0f0] rounded-[4px] pl-[10px] pr-12 text-[16px] text-black placeholder-[#555] focus:outline-none focus:border-xu-blue">
-                <svg class="absolute right-[2px] top-1/2 -translate-y-1/2 w-[22px] h-[22px] text-xu-deep pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                       class="flex-1 lg:flex-none lg:w-[345px] h-[44px] border border-[#f0f0f0] rounded-[4px] pl-[10px] pr-3 text-[16px] leading-[normal] text-black placeholder-[#555] focus:outline-none focus:border-xu-blue">
+                <svg class="shrink-0 w-[24px] h-[24px] text-xu-deep pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
             </label>
 
-            <div class="mt-[22px] flex-1 overflow-y-auto pr-3 [scrollbar-width:thin] [scrollbar-color:#d9d9d9_transparent]">
+            <div class="mt-[23px] flex-1 overflow-y-auto pr-[10px] [scrollbar-width:thin] [scrollbar-color:#c4c4c4_#f2f2f2]">
                 @forelse($distribuidores as $d)
                     <article wire:key="dist-{{ $d->id }}"
                              x-data @click="$dispatch('enfocar-distribuidor', { id: {{ $d->id }} })"
-                             class="border-t border-xu-line py-[20px] cursor-pointer group">
-                        <h2 class="text-[18px] font-semibold uppercase text-black group-hover:text-xu-blue">{{ $d->nombre }}</h2>
-                        <ul class="mt-[10px] flex flex-col gap-[6px] text-[14px] leading-[22px] text-black">
+                             class="border-t border-xu-line pt-[18px] pb-[15px] cursor-pointer group">
+                        <h2 class="text-[18px] leading-[normal] font-semibold uppercase text-black group-hover:text-xu-blue">{{ $d->nombre }}</h2>
+                        <ul class="mt-[9px] flex flex-col text-[14px] leading-[22px] text-black">
                             @if($d->direccion || $d->localidad)
-                                <li class="flex gap-[9px]">
-                                    <img src="{{ asset('img/icons/pin-dark.svg') }}" alt="" width="15" height="15" class="w-[15px] h-[15px] mt-[3px] shrink-0">
+                                <li class="flex gap-[10px] -ml-[2px]">
+                                    <img src="{{ asset('img/icons/pin-dark.svg') }}" alt="" width="16" height="16" class="w-[16px] h-[16px] mt-[3px] shrink-0">
                                     <span>{{ collect([$d->direccion, $d->localidad, $d->provincia])->filter()->implode(', ') }}</span>
                                 </li>
                             @endif
                             @if($d->telefono)
-                                <li class="flex gap-[9px]">
-                                    <img src="{{ asset('img/icons/phone-dark.svg') }}" alt="" width="15" height="15" class="w-[15px] h-[15px] mt-[3px] shrink-0">
+                                <li class="flex gap-[10px] -ml-[2px]">
+                                    <img src="{{ asset('img/icons/phone-dark.svg') }}" alt="" width="16" height="16" class="w-[16px] h-[16px] mt-[3px] shrink-0">
                                     <a href="tel:{{ preg_replace('/[^0-9+]/', '', $d->telefono) }}" @click.stop class="hover:text-xu-blue">{{ $d->telefono }}</a>
                                 </li>
                             @endif
                             @if($d->email)
-                                <li class="flex gap-[9px]">
-                                    <img src="{{ asset('img/icons/mail-dark.svg') }}" alt="" width="15" height="15" class="w-[15px] h-[15px] mt-[3px] shrink-0">
+                                <li class="flex gap-[10px] -ml-[2px]">
+                                    <img src="{{ asset('img/icons/mail-dark.svg') }}" alt="" width="16" height="16" class="w-[16px] h-[16px] mt-[3px] shrink-0">
                                     <a href="mailto:{{ $d->email }}" @click.stop class="hover:text-xu-blue break-all">{{ $d->email }}</a>
                                 </li>
                             @endif
                             @if($d->web)
-                                <li class="flex gap-[9px]">
-                                    <svg class="w-[15px] h-[15px] mt-[3px] shrink-0 text-xu-deep" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>
+                                <li class="flex gap-[10px] -ml-[2px]">
+                                    <svg class="w-[16px] h-[16px] mt-[3px] shrink-0 text-xu-deep" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>
                                     <a href="{{ $d->web_url }}" target="_blank" rel="noopener" @click.stop class="hover:text-xu-blue break-all">{{ $d->web }}</a>
                                 </li>
                             @endif
@@ -104,7 +104,7 @@
              }"
              @distribuidores-filtrados.window="pintar($event.detail.puntos)"
              @enfocar-distribuidor.window="enfocar($event.detail.id)"
-             class="xu-map h-[420px] lg:h-[770px] rounded-[4px] overflow-hidden bg-slate-100 z-0">
+             class="xu-map h-[420px] lg:h-[769px] lg:mt-[3px] rounded-[4px] overflow-hidden bg-slate-100 z-0">
             <div x-ref="mapa" class="size-full"></div>
         </div>
     </section>

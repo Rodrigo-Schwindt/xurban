@@ -1,7 +1,7 @@
 <div>
     <x-breadcrumb :items="[['label' => 'Blog']]" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[60px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[83px]">
         <h1 class="sr-only">Blog</h1>
 
         @if($novedades->isEmpty())
@@ -21,8 +21,10 @@
             </aside>
         </div>
 
-        <div class="mt-12">
-            {{ $novedades->links('vendor.pagination.xurban') }}
-        </div>
+        @if($novedades->hasPages())
+            <div class="mt-12">
+                {{ $novedades->links('vendor.pagination.xurban') }}
+            </div>
+        @endif
     </section>
 </div>

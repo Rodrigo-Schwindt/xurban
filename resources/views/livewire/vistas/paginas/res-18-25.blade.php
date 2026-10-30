@@ -6,11 +6,11 @@
         $chevron = "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")";
     @endphp
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[48px]">
         <h1 class="sr-only">RES 18/25 — Documentación de productos</h1>
 
         {{-- Filtros --}}
-        <div class="bg-xu-gradient rounded-[4px] px-4 md:px-[26px] py-[23px] grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-[16px] md:gap-[24px]">
+        <div class="bg-xu-gradient rounded-[4px] px-4 md:px-[26px] pt-[23px] pb-[22px] grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-[16px] md:gap-[24px]">
             <label class="block">
                 <span class="sr-only">Categoría</span>
                 <select wire:model.live="categoriaId" class="{{ $select }}" style="{{ $chevron }}">
@@ -38,7 +38,7 @@
         </div>
 
         {{-- Documentos del producto elegido --}}
-        <div class="mt-[29px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[24px]" wire:loading.class="opacity-60">
+        <div class="mt-[30px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[24px]" wire:loading.class="opacity-60">
             @foreach(\App\Livewire\Vistas\Paginas\Res1825Page::DOCUMENTOS as $campo => $label)
                 <x-documento compacto :titulo="$label" :url="$producto?->{$campo} ? Storage::url($producto->{$campo}) : null" />
             @endforeach
@@ -47,8 +47,6 @@
             <p class="mt-3 text-[14px] text-xu-text">Documentación de <strong class="text-black font-medium">{{ $producto->title }}</strong>@if($producto->codigo) ({{ $producto->codigo }})@endif.</p>
         @elseif(trim($busqueda) !== '' && $productos->isEmpty())
             <p class="mt-3 text-[14px] text-xu-text">No encontramos productos con "{{ $busqueda }}".</p>
-        @else
-            <p class="mt-3 text-[14px] text-xu-text">Elegí un producto para descargar su documentación.</p>
         @endif
     </section>
 
@@ -57,7 +55,7 @@
         $videoSrc = \App\Support\Embed::videoSrc($pagina->video);
         $videoArchivo = $pagina->video && ! preg_match('#^https?://#', $pagina->video) ? Storage::url($pagina->video) : null;
     @endphp
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[40px] pb-[50px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-6 items-start">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[52px] pb-[63px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-0 items-start">
         <div x-data="{ play: false }" class="relative aspect-[600/480] rounded-[4px] overflow-hidden bg-slate-100">
             @if($pagina->imagen)
                 <img x-show="!play" src="{{ Storage::url($pagina->imagen) }}" alt="" class="absolute inset-0 size-full object-cover">
@@ -76,7 +74,7 @@
             @endif
         </div>
         @if($pagina->texto)
-            <div class="xu-rich lg:pl-[24px] pt-[25px] text-[16px] leading-[1.5] text-black">{!! $pagina->texto !!}</div>
+            <div class="xu-rich lg:pl-[26px] lg:pt-[37px] text-[16px] leading-[1.5] text-black">{!! $pagina->texto !!}</div>
         @endif
     </section>
 </div>
