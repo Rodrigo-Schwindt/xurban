@@ -106,7 +106,7 @@
             @endif
         </nav>
 
-        {{-- Contacto + newsletter --}}
+        {{-- Contacto --}}
         <div class="lg:justify-self-end lg:w-[258px]">
             <p class="text-[20px] mb-[22px]">Información de Contacto</p>
             <ul class="flex flex-col gap-[17px] text-[16px]">

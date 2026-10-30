@@ -17,7 +17,6 @@ use App\Http\Controllers\Novedades\NovCategoriesEdit;
 use App\Livewire\Vistas\Novedades\NovedadesPublic;
 use App\Livewire\Vistas\Novedades\NovedadDetalle;
 use App\Livewire\Vistas\Contact\ContactPage;
-use App\Http\Controllers\Admin\Newsletter\NewsletterCrud;
 use App\Http\Controllers\Metadata\MetadataCrud;
 use App\Livewire\Vistas\Home\Inicio;
 use App\Http\Controllers\Auth\LoginController;
@@ -170,12 +169,6 @@ Route::middleware('admin')->group(function () {
         Route::delete('/{id}', [UsuariosController::class, 'destroy'])->name('usuarios.destroy');
     });
 
-                    Route::controller(NewsletterCrud::class)->group(function () {
-        Route::get('/admin/newsletter', 'index')->name('admin.newsletter');
-        Route::post('/admin/newsletter/send', 'send')->name('admin.newsletter.send');
-        Route::post('/admin/newsletter/{id}/toggle', 'toggleActive')->name('admin.newsletter.toggle');
-        Route::delete('/admin/newsletter/{id}', 'deleteSubscriber')->name('admin.newsletter.delete');
-    });
 
                 Route::get('/admin/metadata', [MetadataCrud::class, 'index'])->name('admin.metadata');
     Route::post('/admin/metadata', [MetadataCrud::class, 'save'])->name('admin.metadata.save');

@@ -359,10 +359,6 @@
                     <span class="ml-auto text-[11px] font-semibold rounded-full px-2 py-0.5 {{ request()->routeIs('admin.solicitudes-certificado.*') ? 'bg-white/25 text-white' : 'bg-[#222969] text-white' }}">{{ $pendientesCert }}</span>
                 @endif
             </a>
-            <a href="{{ route('admin.newsletter') }}" class="nav-item {{ request()->routeIs('admin.newsletter*') ? 'active-link' : 'text-gray-700' }}">
-                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.newsletter*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"/></svg>
-                Newsletter
-            </a>
 
             <a href="{{ route('usuarios.index') }}" class="nav-item {{ request()->routeIs('usuarios.*') ? 'active-link' : 'text-gray-700' }}">
                 <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('usuarios.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
