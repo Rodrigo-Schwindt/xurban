@@ -42,7 +42,7 @@
 .xu-check-list ul { list-style: none; padding: 0; margin: 0; }
 .xu-check-list li { position: relative; padding-left: 25px; }
 .xu-check-list li::before {
-    content: ''; position: absolute; left: 0; top: 5px; width: 13px; height: 13px;
+    content: ''; position: absolute; left: 0; top: 3px; width: 13px; height: 13px;
     background: url('/img/icons/check-circle.svg') no-repeat center / contain;
 }
 

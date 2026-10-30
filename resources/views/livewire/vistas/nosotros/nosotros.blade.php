@@ -21,7 +21,7 @@
             @endif
         </div>
         <div class="lg:pt-[52px]">
-            <h1 class="text-[28px] md:text-[30px] leading-[normal] font-semibold text-[#111010]">{{ $n?->title ?: 'Quiénes somos' }}</h1>
+            <h1 class="text-[28px] md:text-[30px] leading-[35px] font-semibold text-[#111010]">{{ $n?->title ?: 'Quiénes somos' }}</h1>
             @if($n?->description)
                 <div class="xu-rich mt-[32px] text-[16px] leading-[1.5] text-black">{!! $n->description !!}</div>
             @endif

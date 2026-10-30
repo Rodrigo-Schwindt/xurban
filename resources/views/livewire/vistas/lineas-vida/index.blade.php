@@ -1,7 +1,7 @@
 <div>
     <x-breadcrumb :items="[['label' => 'Líneas de vida']]" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[61px] pb-[90px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[100px]">
         <h1 class="sr-only">Líneas de vida</h1>
         @if($lineas->isEmpty())
             <p class="text-center text-xu-text py-20">Pronto vas a encontrar acá nuestros proyectos de líneas de vida.</p>

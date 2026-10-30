@@ -43,7 +43,7 @@
             @if($p->codigo)
                 <p class="text-[20px] leading-[normal] text-xu-deep">{{ $p->codigo }}</p>
             @endif
-            <h1 class="mt-[9px] text-[26px] md:text-[30px] leading-[normal] font-semibold text-black">{{ $p->title }}</h1>
+            <h1 class="mt-[9px] text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">{{ $p->title }}</h1>
 
             @if($p->descripcion)
                 <div class="xu-rich mt-[32px] text-[16px] leading-[1.5] text-black">{!! $p->descripcion !!}</div>
@@ -85,13 +85,13 @@
                     <x-btn :href="route('cotizaciones.create', ['product' => $p->id])" wire:navigate class="w-[170px]">Consultar</x-btn>
                 @elseif(! $p->con_stock)
                     <div class="flex flex-col items-end gap-[10px]">
-                        <p class="text-[30px] leading-[normal] font-semibold text-black">${{ number_format((float) $p->precio, 2, ',', '.') }}</p>
+                        <p class="text-[30px] leading-[35px] font-semibold text-black">${{ number_format((float) $p->precio, 2, ',', '.') }}</p>
                         <p class="text-[15px] text-red-600">Sin stock por el momento</p>
                         <x-btn variant="outline" :href="route('cotizaciones.create', ['product' => $p->id])" wire:navigate class="w-[220px]">Avisarme / consultar</x-btn>
                     </div>
                 @else
                     <div class="flex flex-col items-end gap-[13px]">
-                        <p class="text-[30px] leading-[normal] font-semibold text-black">${{ number_format((float) $p->precio, 2, ',', '.') }}</p>
+                        <p class="text-[30px] leading-[35px] font-semibold text-black">${{ number_format((float) $p->precio, 2, ',', '.') }}</p>
                         <livewire:vistas.productos.agregar-al-carrito :product-id="$p->id" :key="'detalle-cart-'.$p->id" />
                     </div>
                 @endif
@@ -136,7 +136,7 @@
     {{-- Descargas --}}
     @if($descargas)
         <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $tabla->isNotEmpty() ? 'pt-[52px]' : 'pt-[68px]' }}">
-            <h2 class="text-[26px] md:text-[30px] leading-[normal] font-semibold text-black">Descargas</h2>
+            <h2 class="text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">Descargas</h2>
             <div class="mt-[16px] grid grid-cols-1 md:grid-cols-2 gap-[24px]">
                 @foreach($descargas as $d)
                     <x-documento :titulo="$d['label']" :url="$d['url']" />
@@ -148,7 +148,7 @@
     {{-- Relacionados --}}
     @if($related->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $tabla->isNotEmpty() ? 'pt-[82px]' : 'pt-[68px]' }} pb-[84px]">
-            <h2 class="text-[26px] md:text-[30px] leading-[normal] font-semibold text-black">Productos relacionados</h2>
+            <h2 class="text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">Productos relacionados</h2>
             <div class="mt-[17px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,288px)] gap-[24px]">
                 @foreach($related as $rel)
                     <x-product-card :product="$rel" :zona="(bool) $cliente" />

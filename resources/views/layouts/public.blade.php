@@ -23,7 +23,7 @@
         @include('partials.public.toast')
         @include('partials.public.header', ['contactData' => $contactData])
 
-        <main class="min-h-screen">
+        <main class="min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-150px)]">
             {{ $slot }}
         </main>
 
