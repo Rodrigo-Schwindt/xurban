@@ -145,16 +145,6 @@
                     </li>
                 @endif
             </ul>
-
-            <form wire:submit.prevent="subscribe" class="mt-7">
-                <label for="footer-newsletter" class="block text-[14px] opacity-80 mb-2">Suscribite a nuestras novedades</label>
-                <div class="flex h-[40px] rounded overflow-hidden border border-white/40 focus-within:border-white">
-                    <input id="footer-newsletter" type="email" wire:model="newsletterEmail" placeholder="Tu email"
-                           class="flex-1 min-w-0 bg-transparent px-3 text-[14px] text-white placeholder-white/60 focus:outline-none">
-                    <button type="submit" class="px-4 bg-white text-xu-dark text-[14px] font-medium hover:bg-white/90 cursor-pointer" wire:loading.attr="disabled">Enviar</button>
-                </div>
-                @error('newsletterEmail') <p class="text-[12px] text-red-300 mt-1">{{ $message }}</p> @enderror
-            </form>
         </div>
     </div>
 
