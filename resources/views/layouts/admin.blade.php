@@ -199,7 +199,7 @@
         <nav class="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto custom-scroll">
 
             {{-- Inicio --}}
-            <div x-data="{ open: {{ request()->routeIs('sliders.*','nosotros.home.*') ? 'true' : 'false' }} }">
+            <div x-data="{ open: {{ request()->routeIs('sliders.*') || request()->is('admin/paginas/home') ? 'true' : 'false' }} }">
                 <button @click="open=!open" class="nav-item w-full text-gray-700 justify-between">
                     <div class="flex items-center gap-3">
                         <svg class="w-4.5 h-4.5 shrink-0" style="color:var(--as)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -209,9 +209,37 @@
                 </button>
                 <div x-show="open" class="space-y-0.5 mt-0.5" style="display:none">
                     <a href="{{ route('sliders.index') }}" class="nav-item submenu-item {{ request()->routeIs('sliders.*') ? 'submenu-active' : '' }}">Sliders</a>
-                    <a href="{{ route('nosotros.home.index') }}" class="nav-item submenu-item {{ request()->routeIs('nosotros.home.*') ? 'submenu-active' : '' }}">Nosotros Home</a>
+                    <a href="{{ route('admin.paginas.edit', 'home') }}" class="nav-item submenu-item {{ request()->is('admin/paginas/home') ? 'submenu-active' : '' }}">Contenido de la home</a>
                 </div>
             </div>
+
+            {{-- Páginas institucionales --}}
+            @php $enPaginas = request()->is('admin/paginas/calidad', 'admin/paginas/res-18-25', 'admin/paginas/experiencia-de-usuario') || request()->routeIs('admin.documentos.*'); @endphp
+            <div x-data="{ open: {{ $enPaginas ? 'true' : 'false' }} }">
+                <button @click="open=!open" class="nav-item w-full text-gray-700 justify-between">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4.5 h-4.5 shrink-0" style="color:var(--as)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Páginas</span>
+                    </div>
+                    <svg class="w-4 h-4 shrink-0 transition-transform" :class="open?'rotate-180':''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div x-show="open" class="space-y-0.5 mt-0.5" style="display:none">
+                    <a href="{{ route('admin.paginas.edit', 'calidad') }}" class="nav-item submenu-item {{ request()->is('admin/paginas/calidad') ? 'submenu-active' : '' }}">Calidad</a>
+                    <a href="{{ route('admin.paginas.edit', 'res-18-25') }}" class="nav-item submenu-item {{ request()->is('admin/paginas/res-18-25') ? 'submenu-active' : '' }}">RES 18/25</a>
+                    <a href="{{ route('admin.paginas.edit', 'experiencia-de-usuario') }}" class="nav-item submenu-item {{ request()->is('admin/paginas/experiencia-de-usuario') ? 'submenu-active' : '' }}">Experiencia de usuario</a>
+                    <a href="{{ route('admin.documentos.index') }}" class="nav-item submenu-item {{ request()->routeIs('admin.documentos.*') ? 'submenu-active' : '' }}">Documentos descargables</a>
+                </div>
+            </div>
+
+            <a href="{{ route('admin.lineas-vida.index') }}" class="nav-item {{ request()->routeIs('admin.lineas-vida.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.lineas-vida.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20h16M6 20V8l6-4 6 4v12M10 20v-6h4v6"/></svg>
+                Líneas de vida
+            </a>
+
+            <a href="{{ route('admin.distribuidores.index') }}" class="nav-item {{ request()->routeIs('admin.distribuidores.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.distribuidores.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Distribuidores
+            </a>
 
             <a href="{{ route('nosotros.index') }}" class="nav-item {{ request()->routeIs('nosotros.index') ? 'active-link' : 'text-gray-700' }}">
                 <svg class="w-4.5 h-4.5 shrink-0 {{ request()->routeIs('nosotros.index') ? 'text-white' : '' }}" style="{{ request()->routeIs('nosotros.index') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -219,7 +247,7 @@
             </a>
 
             {{-- Productos --}}
-            <div x-data="{ open: {{ request()->routeIs('product-categories.*','products.*') ? 'true' : 'false' }} }">
+            <div x-data="{ open: {{ request()->routeIs('product-categories.*','products.*','admin.usos.*') ? 'true' : 'false' }} }">
                 <button @click="open=!open" class="nav-item w-full text-gray-700 justify-between">
                     <div class="flex items-center gap-3">
                         <svg class="w-4.5 h-4.5 shrink-0" style="color:var(--as)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -230,6 +258,7 @@
                 <div x-show="open" class="space-y-0.5 mt-0.5" style="display:none">
                     <a href="{{ route('product-categories.index') }}" class="nav-item submenu-item {{ request()->routeIs('product-categories.*') ? 'submenu-active' : '' }}">Categorías</a>
                     <a href="{{ route('products.index') }}" class="nav-item submenu-item {{ request()->routeIs('products.*') ? 'submenu-active' : '' }}">Productos</a>
+                    <a href="{{ route('admin.usos.index') }}" class="nav-item submenu-item {{ request()->routeIs('admin.usos.*') ? 'submenu-active' : '' }}">Usos</a>
                 </div>
             </div>
 
@@ -295,6 +324,13 @@
                 <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.contacto-mensajes.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4z"/></svg>
                 Mensajes de contacto
             </a>
+            <a href="{{ route('admin.solicitudes-certificado.index') }}" class="nav-item {{ request()->routeIs('admin.solicitudes-certificado.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.solicitudes-certificado.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                Solicitudes de certificado
+                @if($pendientesCert = \App\Models\SolicitudCertificado::where('estado', 'pendiente')->count())
+                    <span class="ml-auto text-[11px] font-semibold rounded-full px-2 py-0.5 {{ request()->routeIs('admin.solicitudes-certificado.*') ? 'bg-white/25 text-white' : 'bg-[#222969] text-white' }}">{{ $pendientesCert }}</span>
+                @endif
+            </a>
             <a href="{{ route('admin.newsletter') }}" class="nav-item {{ request()->routeIs('admin.newsletter*') ? 'active-link' : 'text-gray-700' }}">
                 <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.newsletter*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"/></svg>
                 Newsletter
@@ -348,6 +384,24 @@
             {{ $slot ?? '' }}
         </div>
     </main>
+
+    <script>
+        // Borrado compartido por los ABM de X-Urban: DELETE + recarga si el servidor confirma
+        window.xuDelete = function (url, mensaje = '¿Eliminar este registro?') {
+            if (! confirm(mensaje)) return;
+            fetch(url, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }
+            })
+                .then(r => r.json().then(d => ({ ok: r.ok, d })))
+                .then(({ ok, d }) => ok ? window.location.reload() : alert(d.error || 'No se pudo eliminar.'))
+                .catch(() => alert('No se pudo eliminar. Revisá tu conexión.'));
+        };
+        // <textarea data-editor="alto"> se convierte en CKEditor
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.CKEDITOR) document.querySelectorAll('textarea[data-editor]').forEach(t => CKEDITOR.replace(t.id, { height: +(t.dataset.editor || 200) }));
+        });
+    </script>
 
     @livewireScripts
 </body>

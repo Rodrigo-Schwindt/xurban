@@ -50,6 +50,12 @@ use App\Livewire\Vistas\Paginas\CalidadPage;
 use App\Livewire\Vistas\Paginas\DondeComprarPage;
 use App\Livewire\Vistas\Paginas\ExperienciaUsuarioPage;
 use App\Livewire\Vistas\Paginas\Res1825Page;
+use App\Http\Controllers\Admin\LineaVidaController as AdminLineaVidaController;
+use App\Http\Controllers\Admin\DistribuidorController as AdminDistribuidorController;
+use App\Http\Controllers\Admin\DocumentoController as AdminDocumentoController;
+use App\Http\Controllers\Admin\UsoController as AdminUsoController;
+use App\Http\Controllers\Admin\SolicitudCertificadoController as AdminSolicitudCertificadoController;
+use App\Http\Controllers\Admin\PaginaController as AdminPaginaController;
 
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -77,6 +83,20 @@ use App\Livewire\Vistas\Paginas\Res1825Page;
 // Admin — requiere usuario logueado con rol admin/user
 Route::middleware('admin')->group(function () {
     Route::get('/admin', fn() => redirect()->route('sliders.index'))->name('admin');
+
+    // Secciones propias de X-Urban
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('lineas-vida', AdminLineaVidaController::class)->except('show')->parameters(['lineas-vida' => 'linea']);
+        Route::resource('distribuidores', AdminDistribuidorController::class)->except('show')->parameters(['distribuidores' => 'distribuidor']);
+        Route::resource('documentos', AdminDocumentoController::class)->except('show');
+        Route::resource('usos', AdminUsoController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('solicitudes-certificado', [AdminSolicitudCertificadoController::class, 'index'])->name('solicitudes-certificado.index');
+        Route::get('solicitudes-certificado/{solicitud}', [AdminSolicitudCertificadoController::class, 'show'])->name('solicitudes-certificado.show');
+        Route::patch('solicitudes-certificado/{solicitud}/estado', [AdminSolicitudCertificadoController::class, 'updateEstado'])->name('solicitudes-certificado.estado');
+        Route::delete('solicitudes-certificado/{solicitud}', [AdminSolicitudCertificadoController::class, 'destroy'])->name('solicitudes-certificado.destroy');
+        Route::get('paginas/{slug}', [AdminPaginaController::class, 'edit'])->name('paginas.edit');
+        Route::put('paginas/{slug}', [AdminPaginaController::class, 'update'])->name('paginas.update');
+    });
 
       Route::prefix('admin/sliders')->group(function () {
         Route::get('/', [SlidersController::class, 'index'])->name('sliders.index');

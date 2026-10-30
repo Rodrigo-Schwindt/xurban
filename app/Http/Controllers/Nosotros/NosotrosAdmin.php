@@ -43,7 +43,7 @@ class NosotrosAdmin extends Controller
             'image_1' => 'nullable|mimes:jpg,jpeg,png,webp,gif,svg|max:3072',
             'image_2' => 'nullable|mimes:jpg,jpeg,png,webp,gif,svg|max:3072',
             'image_3' => 'nullable|mimes:jpg,jpeg,png,webp,gif,svg|max:3072',
-            'image_4' => 'nullable|mimes:jpg,jpeg,png,webp,gif,svg|max:3072',
+            'image_4' => 'nullable|mimes:jpg,jpeg,png,webp,gif,svg,mp4,webm|max:51200',
         ]);
 
         $data = [

@@ -36,6 +36,12 @@
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Nombre</p>
                     <p class="text-slate-800 font-medium">{{ $mensaje->name }}</p>
                 </div>
+                @if($mensaje->origen)
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Origen</p>
+                    <p class="text-slate-800 font-medium">{{ $mensaje->origen }}</p>
+                </div>
+                @endif
                 @if($mensaje->company)
                 <div>
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Empresa</p>

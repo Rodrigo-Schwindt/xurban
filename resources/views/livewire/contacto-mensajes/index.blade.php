@@ -68,6 +68,9 @@
                         @if($mensaje->company)
                         <div class="text-xs text-slate-400">{{ $mensaje->company }}</div>
                         @endif
+                        @if($mensaje->origen && $mensaje->origen !== 'Contacto')
+                        <span class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-[#222969]/10 text-[#222969]">{{ $mensaje->origen }}</span>
+                        @endif
                     </td>
                     <td class="px-4 py-3 hidden md:table-cell max-w-[320px]">
                         <p class="line-clamp-2 text-slate-600">{{ $mensaje->message }}</p>

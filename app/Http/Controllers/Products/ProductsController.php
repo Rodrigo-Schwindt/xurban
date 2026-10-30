@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Products;
 
 use App\Http\Controllers\Controller;
+use App\Models\Contact;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductImage;
-use App\Models\ProductCharacteristic;
-use App\Models\Contact;
+use App\Models\Uso;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -81,95 +81,47 @@ class ProductsController extends Controller
 
     public function create()
     {
-        $categories = ProductCategory::treeOptions();
-        return view('livewire.products.create', compact('categories'));
-    }
-
-    public function store(Request $request)
-    {
-        $request->validate([
-            'title'               => 'required|string|max:255',
-            'product_category_id' => 'nullable|exists:product_categories,id',
-            'orden'               => 'nullable|string|max:20',
-            'precio'              => 'nullable|numeric|min:0',
-            'unidades_por_paquete'=> 'nullable|integer|min:1',
-            'solicitar_cotizacion'=> 'nullable',
-            'ficha_tecnica'       => 'nullable|file|max:10240',
-            'images'              => 'nullable|array',
-            'images.*'            => 'image|max:4096',
-            'cover_index'         => 'nullable|integer',
-        ]);
-
-        $data = [
-            'title'               => $request->title,
-            'product_category_id' => $request->product_category_id,
-            'orden'               => $request->orden,
-            'precio'              => $request->precio ?: null,
-            'unidades_por_paquete'=> $request->unidades_por_paquete ?: null,
-            'visible'             => $request->has('visible'),
-            'destacado'           => $request->has('destacado'),
-            'solicitar_cotizacion'=> $request->has('solicitar_cotizacion'),
-        ];
-
-        if ($request->hasFile('ficha_tecnica')) {
-            $data['ficha_tecnica'] = $request->file('ficha_tecnica')->store('products/fichas', 'public');
-        }
-
-        $product = Product::create($data);
-
-        $this->saveImages($request, $product);
-        $this->saveCharacteristics($request, $product);
-
-        return redirect()->route('products.index')->with('success', 'Producto creado.');
+        return $this->form(new Product());
     }
 
     public function edit($id)
     {
-        $product = Product::with(['images', 'characteristics'])->findOrFail($id);
-        $categories = ProductCategory::treeOptions();
-        return view('livewire.products.edit', compact('product', 'categories'));
+        return $this->form(Product::with(['images', 'characteristics', 'features', 'usos'])->findOrFail($id));
+    }
+
+    /** create y edit comparten el mismo formulario (en fatan eran dos vistas duplicadas) */
+    private function form(Product $product)
+    {
+        return view('livewire.products.form', [
+            'product'    => $product,
+            'categories' => ProductCategory::treeOptions(),
+            'usos'       => Uso::ordered()->get(),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $this->validar($request);
+
+        $product = Product::create($this->datos($request));
+        $this->guardarArchivos($request, $product);
+        $this->saveImages($request, $product);
+        $this->saveCharacteristics($request, $product);
+        $this->saveFeatures($request, $product);
+        $product->usos()->sync($request->input('usos', []));
+
+        return redirect()->route('products.edit', $product->id)->with('success', 'Producto creado.');
     }
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'title'               => 'required|string|max:255',
-            'product_category_id' => 'nullable|exists:product_categories,id',
-            'orden'               => 'nullable|string|max:20',
-            'precio'              => 'nullable|numeric|min:0',
-            'unidades_por_paquete'=> 'nullable|integer|min:1',
-            'solicitar_cotizacion'=> 'nullable',
-            'ficha_tecnica'       => 'nullable|file|max:10240',
-            'images'              => 'nullable|array',
-            'images.*'            => 'image|max:4096',
-        ]);
+        $this->validar($request);
 
         $product = Product::findOrFail($id);
+        $product->update($this->datos($request));
+        $this->guardarArchivos($request, $product);
 
-        $data = [
-            'title'               => $request->title,
-            'product_category_id' => $request->product_category_id,
-            'orden'               => $request->orden,
-            'precio'              => $request->precio ?: null,
-            'unidades_por_paquete'=> $request->unidades_por_paquete ?: null,
-            'visible'             => $request->has('visible'),
-            'destacado'           => $request->has('destacado'),
-            'solicitar_cotizacion'=> $request->has('solicitar_cotizacion'),
-        ];
-
-        if ($request->hasFile('ficha_tecnica')) {
-            if ($product->ficha_tecnica) Storage::disk('public')->delete($product->ficha_tecnica);
-            $data['ficha_tecnica'] = $request->file('ficha_tecnica')->store('products/fichas', 'public');
-        }
-
-        if ($request->has('remove_ficha')) {
-            if ($product->ficha_tecnica) Storage::disk('public')->delete($product->ficha_tecnica);
-            $data['ficha_tecnica'] = null;
-        }
-
-        $product->update($data);
-
-        // Update existing image orders and covers
+        // Orden y portada de las imágenes existentes
         if ($request->has('image_orden')) {
             foreach ($request->image_orden as $imgId => $orden) {
                 ProductImage::where('id', $imgId)->where('product_id', $product->id)
@@ -179,8 +131,77 @@ class ProductsController extends Controller
 
         $this->saveImages($request, $product);
         $this->saveCharacteristics($request, $product);
+        $this->saveFeatures($request, $product);
+        $product->usos()->sync($request->input('usos', []));
 
         return redirect()->route('products.edit', $product->id)->with('success', 'Producto actualizado.');
+    }
+
+    private function validar(Request $request): void
+    {
+        $archivo = 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,jpg,jpeg,png|max:10240';
+
+        $request->validate([
+            'title'                    => 'required|string|max:255',
+            'codigo'                   => 'nullable|string|max:60',
+            'product_category_id'      => 'nullable|exists:product_categories,id',
+            'orden'                    => 'nullable|string|max:20',
+            'descripcion'              => 'nullable|string|max:20000',
+            'precio'                   => 'nullable|numeric|min:0',
+            'unidades_por_paquete'     => 'nullable|integer|min:1',
+            'ficha_tecnica'            => $archivo,
+            'instructivo'              => $archivo,
+            'declaracion_jurada'       => $archivo,
+            'certificaciones'          => $archivo,
+            'licencia'                 => $archivo,
+            'images'                   => 'nullable|array',
+            'images.*'                 => 'image|max:4096',
+            'usos'                     => 'nullable|array',
+            'usos.*'                   => 'integer|exists:usos,id',
+            'features'                 => 'nullable|array',
+            'features.*.texto'         => 'nullable|string|max:120',
+            'features.*.icono'         => 'nullable|image|max:2048',
+            'caracteristicas'          => 'nullable|array',
+            'caracteristicas.*.nombre' => 'nullable|string|max:80',
+            'caracteristicas.*.valor'  => 'nullable|string|max:120',
+            'caracteristicas.*.imagen' => 'nullable|image|max:2048',
+        ], [], [
+            'features.*.icono' => 'ícono del atributo',
+            'caracteristicas.*.imagen' => 'ícono de la tabla técnica',
+        ]);
+    }
+
+    private function datos(Request $request): array
+    {
+        return [
+            'title'                => $request->title,
+            'codigo'               => $request->codigo ?: null,
+            'product_category_id'  => $request->product_category_id,
+            'orden'                => $request->orden,
+            'descripcion'          => $request->descripcion ?: null,
+            'precio'               => $request->precio ?: null,
+            'unidades_por_paquete' => $request->unidades_por_paquete ?: null,
+            'visible'              => $request->has('visible'),
+            'destacado'            => $request->has('destacado'),
+            'solicitar_cotizacion' => $request->has('solicitar_cotizacion'),
+        ];
+    }
+
+    /** Ficha técnica, instructivo, declaración jurada, certificaciones y licencia */
+    private function guardarArchivos(Request $request, Product $product): void
+    {
+        foreach (array_keys(Product::DESCARGAS) as $campo) {
+            if ($request->hasFile($campo) || $request->has("remove_{$campo}")) {
+                if ($product->{$campo}) {
+                    Storage::disk('public')->delete($product->{$campo});
+                }
+                $product->{$campo} = $request->hasFile($campo)
+                    ? $request->file($campo)->store('products/descargas', 'public')
+                    : null;
+            }
+        }
+
+        $product->save();
     }
 
     public function destroyImage($id)
@@ -193,9 +214,14 @@ class ProductsController extends Controller
 
     public function destroy($id)
     {
-        $product = Product::with('images')->findOrFail($id);
-        foreach ($product->images as $img) Storage::disk('public')->delete($img->image);
-        if ($product->ficha_tecnica) Storage::disk('public')->delete($product->ficha_tecnica);
+        $product = Product::with(['images', 'characteristics', 'features'])->findOrFail($id);
+        $archivos = $product->images->pluck('image')
+            ->merge($product->characteristics->pluck('imagen'))
+            ->merge($product->features->pluck('icono'))
+            ->merge(collect(array_keys(Product::DESCARGAS))->map(fn ($c) => $product->{$c}))
+            ->filter()
+            ->all();
+        Storage::disk('public')->delete($archivos);
         $product->delete();
         return response()->json(['success' => 'Producto eliminado.']);
     }
@@ -219,19 +245,56 @@ class ProductsController extends Controller
         }
     }
 
+    /**
+     * Las filas se reemplazan completas en cada guardado; las imágenes ya subidas
+     * viajan como "*_actual" y las que dejan de usarse se borran del disco.
+     */
     private function saveCharacteristics(Request $request, Product $product)
     {
-        if (!$request->has('caracteristicas')) return;
-
+        $anteriores = $product->characteristics()->pluck('imagen')->filter()->all();
         $product->characteristics()->delete();
+        $usadas = [];
 
-        foreach ($request->caracteristicas as $char) {
+        foreach ($request->input('caracteristicas', []) as $i => $char) {
             if (empty($char['nombre'])) continue;
+
+            $imagen = $request->hasFile("caracteristicas.$i.imagen")
+                ? $request->file("caracteristicas.$i.imagen")->store('products/tabla', 'public')
+                : (in_array($char['imagen_actual'] ?? null, $anteriores, true) ? $char['imagen_actual'] : null);
+            $usadas[] = $imagen;
+
             $product->characteristics()->create([
                 'nombre' => $char['nombre'],
                 'valor'  => $char['valor'] ?? '',
+                'imagen' => $imagen,
                 'orden'  => $char['orden'] ?? '',
             ]);
         }
+
+        Storage::disk('public')->delete(array_values(array_diff($anteriores, $usadas)));
+    }
+
+    private function saveFeatures(Request $request, Product $product)
+    {
+        $anteriores = $product->features()->pluck('icono')->filter()->all();
+        $product->features()->delete();
+        $usados = [];
+
+        foreach ($request->input('features', []) as $i => $f) {
+            if (empty($f['texto'])) continue;
+
+            $icono = $request->hasFile("features.$i.icono")
+                ? $request->file("features.$i.icono")->store('products/atributos', 'public')
+                : (in_array($f['icono_actual'] ?? null, $anteriores, true) ? $f['icono_actual'] : null);
+            $usados[] = $icono;
+
+            $product->features()->create([
+                'texto' => $f['texto'],
+                'icono' => $icono,
+                'orden' => $f['orden'] ?? '',
+            ]);
+        }
+
+        Storage::disk('public')->delete(array_values(array_diff($anteriores, $usados)));
     }
 }

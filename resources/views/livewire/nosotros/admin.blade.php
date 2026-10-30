@@ -26,33 +26,6 @@ $previews = [
     <form method="POST" action="{{ route('nosotros.save') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
 
-        {{-- Banner --}}
-        <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-3">
-            <span class="sec-label">Banner (fondo de página)</span>
-
-            @if($previews['image_banner'])
-                <img id="preview-image_banner" src="{{ $previews['image_banner'] }}" alt="Banner Nosotros"
-                     class="w-full max-h-44 object-cover rounded-lg border border-slate-200">
-            @else
-                <div id="placeholder-image_banner" class="upload-zone">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <p>Sin imagen</p>
-                </div>
-                <img id="preview-image_banner" class="hidden w-full max-h-44 object-cover rounded-lg border border-slate-200" alt="Banner Nosotros">
-            @endif
-
-            <div class="flex gap-2 flex-wrap items-center">
-                <input id="file-image_banner" type="file" name="image_banner" accept="image/*" class="hidden" onchange="previewImage(this,'image_banner')">
-                <button type="button" onclick="document.getElementById('file-image_banner').click()" class="btn btn-primary btn-sm">
-                    {{ $previews['image_banner'] ? 'Cambiar Banner' : 'Subir Banner' }}
-                </button>
-                @if($previews['image_banner'] && $nosotros)
-                <button type="button" onclick="deleteImage('image_banner')" class="btn btn-danger btn-sm">Eliminar</button>
-                @endif
-            </div>
-            <p class="upload-hint"><b>Tamaño ideal:</b> 1360×400 px &nbsp;·&nbsp; <b>Formatos:</b> JPG, PNG, WebP &nbsp;·&nbsp; <b>Peso máx:</b> 3 MB</p>
-        </div>
-
         {{-- Contenido principal --}}
         <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-5">
             <span class="sec-label">Contenido principal</span>
@@ -99,7 +72,12 @@ $previews = [
 
         {{-- Características --}}
         <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-4">
-            <span class="sec-label">Características</span>
+            <span class="sec-label">¿Por qué elegirnos? (Misión, Visión y Valores)</span>
+            <div>
+                <label class="f-label" for="title_4">Título de la sección</label>
+                <input type="text" id="title_4" name="title_4" value="{{ old('title_4', $nosotros->title_4 ?? '') }}" class="f-input" placeholder="¿Por qué elegirnos?">
+            </div>
+            <p class="f-hint">Si no cargás un ícono se usa el del diseño. Una tarjeta sin descripción no se muestra.</p>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 @foreach([1,2,3] as $n)
                 <div class="border border-slate-200 rounded-xl p-4 space-y-4 flex flex-col">
@@ -143,6 +121,25 @@ $previews = [
                 </div>
                 @endforeach
             </div>
+        </div>
+
+        {{-- Imagen / video final --}}
+        <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-3">
+            <span class="sec-label">Imagen o video al pie de la página</span>
+            @if($nosotros?->image_4)
+                @if(preg_match('/\.(mp4|webm|ogg)$/i', $nosotros->image_4))
+                    <video src="{{ Storage::url($nosotros->image_4) }}" controls class="w-full max-h-56 rounded-lg border border-slate-200"></video>
+                @else
+                    <img src="{{ Storage::url($nosotros->image_4) }}" alt="" class="w-full max-h-56 object-cover rounded-lg border border-slate-200">
+                @endif
+            @endif
+            <div class="flex gap-2 flex-wrap items-center">
+                <input id="file-image_4" type="file" name="image_4" accept="image/*,video/mp4,video/webm" class="file-input">
+                @if($nosotros?->image_4)
+                    <button type="button" onclick="deleteImage('image_4')" class="btn btn-danger btn-sm">Eliminar</button>
+                @endif
+            </div>
+            <p class="upload-hint"><b>Tamaño ideal:</b> 2450×1165 px &nbsp;·&nbsp; <b>Formatos:</b> JPG, PNG, WebP o video MP4/WebM &nbsp;·&nbsp; <b>Peso máx:</b> 3 MB imagen / 50 MB video</p>
         </div>
 
         <div class="flex justify-end pt-2">
