@@ -30,28 +30,30 @@
         <p class="mt-[5px] text-[20px] leading-tight text-black group-hover:text-xu-blue transition-colors">{{ $product->title }}</p>
     </a>
 @else
-    <div class="flex flex-col border border-xu-gray rounded-[4px] bg-white overflow-hidden">
+    {{-- Medidas de "card producto eccomerce" (288×440): imagen 259, borde por encima como en Figma --}}
+    <div class="relative flex flex-col rounded-[4px] bg-white overflow-hidden">
         <a wire:navigate href="{{ $url }}" class="group block">
             <div class="aspect-[288/259] flex items-center justify-center overflow-hidden">
                 @if($img)
                     <img src="{{ $img }}" alt="{{ $product->title }}" loading="lazy" class="size-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
                 @endif
             </div>
-            <div class="mx-[15px] h-px bg-xu-gray"></div>
-            <div class="px-[13px] pt-[12px]">
+            <div class="ml-[13px] mr-[17px] h-px bg-xu-gray"></div>
+            <div class="pl-[13px] pr-[17px] pt-[11px]">
                 @if($product->codigo)
-                    <p class="text-[12px] font-semibold text-xu-deep">{{ $product->codigo }}</p>
+                    <p class="text-[12px] leading-[normal] font-semibold text-xu-deep">{{ $product->codigo }}</p>
                 @endif
-                <p class="mt-[8px] min-h-[46px] text-[20px] leading-[23px] text-black group-hover:text-xu-blue transition-colors line-clamp-2">{{ $product->title }}</p>
+                <p class="mt-[9px] min-h-[47px] text-[20px] leading-[23.44px] text-black group-hover:text-xu-blue transition-colors line-clamp-2">{{ $product->title }}</p>
             </div>
         </a>
-        <div class="px-[13px] pb-[16px] mt-auto">
-            <p class="text-right text-[16px] text-black mt-[10px] mb-[9px]">{{ $precioTexto }}</p>
+        <div class="pl-[13px] pr-[17px] pb-[16px] mt-auto">
+            <p class="text-right text-[16px] leading-[normal] text-black mt-[21px] mb-[9px]">{{ $precioTexto }}</p>
             @if($puedeComprar)
                 <livewire:vistas.productos.agregar-al-carrito :product-id="$product->id" :zona="(bool) $cliente" :key="($cliente ? 'zcart-' : 'cart-').$product->id" />
             @else
                 <p class="h-[34px] flex items-center justify-center rounded-[4px] bg-slate-100 text-[14px] text-xu-text">Sin stock</p>
             @endif
         </div>
+        <span class="pointer-events-none absolute inset-0 border border-xu-gray rounded-[4px]"></span>
     </div>
 @endif

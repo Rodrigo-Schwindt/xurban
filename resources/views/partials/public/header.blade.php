@@ -42,7 +42,7 @@
             <img src="{{ $logoHeader }}" alt="X-Urban" class="h-[44px] lg:h-[72px] w-auto object-contain">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[22px] text-[15px] xl:text-[16px] text-black">
+        <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[24px] text-[15px] xl:text-[16px] leading-[normal] text-black">
             @foreach($topLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
                    class="relative whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'after:absolute after:left-0 after:right-0 after:-bottom-[8px] after:h-[2px] after:rounded-full after:bg-xu-deep' : '' }}">
@@ -74,7 +74,7 @@
 
     {{-- Barra de categorías --}}
     <div class="hidden lg:block bg-xu-gradient relative" @mouseleave="mega = null">
-        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[50px] flex items-center justify-end gap-[18px] text-white text-[17px] xl:text-[18px]">
+        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[50px] flex items-center justify-end gap-[18px] xl:gap-[25px] text-white text-[17px] xl:text-[18px] font-normal">
             @foreach($navCategories as $cat)
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}"
                    @mouseenter="mega = {{ $cat->children->isNotEmpty() ? $cat->id : 'null' }}"
@@ -88,7 +88,7 @@
                 Lineas de vida
             </a>
 
-            <div class="flex items-center gap-[22px] ml-2" @mouseenter="mega = null">
+            <div class="flex items-center gap-[24px] xl:-ml-px" @mouseenter="mega = null">
                 @if($isCliente)
                     <a wire:navigate href="{{ route('cliente.productos') }}" title="Zona privada">
                         <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18">

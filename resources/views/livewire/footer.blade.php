@@ -61,7 +61,7 @@
         $footerCategories = \App\Models\ProductCategory::visible()->roots()->ordered()->get();
     @endphp
 
-    <div class="max-w-[1224px] w-full mx-auto px-4 xl:px-0 pt-[55px] pb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_1fr] gap-10 lg:gap-x-[46px]">
+    <div class="max-w-[1224px] w-full mx-auto px-4 xl:px-0 pt-[55px] pb-10 lg:pb-[55px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[398px_169px_1fr_auto] gap-10 lg:gap-0">
         {{-- Marca + redes --}}
         <div class="flex flex-col items-center sm:items-start">
             <a wire:navigate href="{{ route('home') }}">
@@ -69,7 +69,7 @@
             </a>
             @if($hasSocialMedia)
                 {{-- Íconos tal cual el Figma (un solo SVG); cada cuarto es un link --}}
-                <div class="relative mt-[25px] sm:ml-[32px] w-[120px] h-[22px]">
+                <div class="relative mt-[29px] sm:ml-[61px] w-[120px] h-[22px]">
                     <img src="{{ asset('img/icons/social-footer.svg') }}" alt="" width="120" height="22">
                     <div class="absolute inset-0 grid grid-cols-4">
                         @foreach($socials as $s)
@@ -85,7 +85,7 @@
         </div>
 
         {{-- Links institucionales --}}
-        <nav class="flex flex-col gap-[23px] text-[16px] items-center sm:items-start">
+        <nav class="flex flex-col gap-[20px] text-[16px] leading-[normal] items-center sm:items-start">
             <a wire:navigate href="{{ route('nosotros') }}" class="hover:opacity-70">Nosotros</a>
             <a wire:navigate href="{{ route('donde-comprar') }}" class="hover:opacity-70">Distribuidores</a>
             <a wire:navigate href="{{ route('calidad') }}" class="hover:opacity-70">Certificaciones</a>
@@ -94,7 +94,7 @@
         </nav>
 
         {{-- Categorías --}}
-        <nav class="flex flex-col gap-[23px] text-[16px] items-center sm:items-start">
+        <nav class="flex flex-col gap-[20px] text-[16px] leading-[normal] items-center sm:items-start">
             @foreach($footerCategories as $cat)
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}" class="hover:opacity-70">{{ $cat->title }}</a>
             @endforeach
@@ -108,10 +108,10 @@
 
         {{-- Contacto --}}
         <div class="lg:justify-self-end lg:w-[258px]">
-            <p class="text-[20px] mb-[22px]">Información de Contacto</p>
-            <ul class="flex flex-col gap-[17px] text-[16px]">
+            <p class="text-[20px] leading-[normal] mb-[16px]">Información de Contacto</p>
+            <ul class="flex flex-col gap-[20px] text-[16px] leading-[normal]">
                 @if($c?->direction_adm)
-                    <li class="flex gap-[10px] items-start">
+                    <li class="flex gap-[10px] items-start -mb-[4px]">
                         <img src="{{ asset('img/icons/pin.svg') }}" alt="" class="w-[18px] h-[18px] mt-[2px] shrink-0">
                         @if($c->maps_adm)
                             <a href="{{ $c->maps_adm }}" target="_blank" rel="noopener" class="hover:opacity-70 tracking-[-0.16px]">{{ $c->direction_adm }}</a>
@@ -121,26 +121,26 @@
                     </li>
                 @endif
                 @if($c?->mail_adm)
-                    <li class="flex gap-[10px] items-center">
-                        <img src="{{ asset('img/icons/mail.svg') }}" alt="" class="w-[18px] h-[16px] shrink-0">
+                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                        <img src="{{ asset('img/icons/mail.svg') }}" alt="" class="w-[18px] h-[16px] shrink-0 -mr-px">
                         <a href="mailto:{{ $c->mail_adm }}" class="hover:opacity-70 break-all">{{ $c->mail_adm }}</a>
                     </li>
                 @endif
                 @if($c?->phone_amd)
-                    <li class="flex gap-[10px] items-center">
-                        <img src="{{ asset('img/icons/phone.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
+                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                        <img src="{{ asset('img/icons/phone.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0 -mr-px">
                         <a href="tel:{{ preg_replace('/[^0-9+]/', '', $c->phone_amd) }}" class="hover:opacity-70">{{ $c->phone_amd }}</a>
                     </li>
                 @endif
                 @if($wsspNumero)
-                    <li class="flex gap-[10px] items-center">
-                        <img src="{{ asset('img/icons/whatsapp-line.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0">
+                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                        <img src="{{ asset('img/icons/whatsapp-line.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0 -mr-[3px]">
                         <a href="https://wa.me/{{ $wsspNumero }}" target="_blank" rel="noopener" class="hover:opacity-70">{{ $c->wssp }}</a>
                     </li>
                 @endif
                 @if($c?->horario)
-                    <li class="flex gap-[10px] items-center">
-                        <img src="{{ asset('img/icons/clock.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0">
+                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                        <img src="{{ asset('img/icons/clock.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0 -mr-[3px]">
                         <span>{{ $c->horario }}</span>
                     </li>
                 @endif
@@ -150,7 +150,7 @@
 
     {{-- Barra legal --}}
     <div class="bg-black/10">
-        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[22px] flex flex-col sm:flex-row gap-2 justify-between items-center text-[14px] opacity-80">
+        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 py-4 sm:py-0 sm:h-[60px] flex flex-col sm:flex-row gap-2 justify-between items-center text-[14px] leading-[normal] opacity-80">
             <p>© Copyright {{ date('Y') }} X Urban. Todos los derechos reservados</p>
             <span>by Osole</span>
         </div>

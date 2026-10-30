@@ -28,7 +28,7 @@
             <img src="{{ $logoHeader }}" alt="X-Urban" class="h-[44px] lg:h-[72px] w-auto object-contain">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[22px] text-[15px] xl:text-[16px] text-black">
+        <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[24px] text-[15px] xl:text-[16px] leading-[normal] text-black">
             @foreach($topLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
                    class="relative whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'after:absolute after:left-0 after:right-0 after:-bottom-[8px] after:h-[2px] after:rounded-full after:bg-xu-deep' : '' }}">

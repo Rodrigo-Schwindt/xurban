@@ -18,10 +18,10 @@
 
                 <div class="relative h-full max-w-[1224px] mx-auto px-4 xl:px-0 pt-[110px] md:pt-[152px] text-white">
                     @if($slider->title)
-                        <h1 class="text-[28px] md:text-[36px] leading-tight max-w-[600px]">{{ $slider->title }}</h1>
+                        <h1 class="text-[28px] md:text-[36px] leading-[normal] max-w-[600px]">{{ $slider->title }}</h1>
                     @endif
                     @if($slider->description)
-                        <p class="mt-[17px] text-[16px] max-w-[480px]">{{ $slider->description }}</p>
+                        <p class="mt-[17px] text-[16px] leading-[normal] max-w-[480px]">{{ $slider->description }}</p>
                     @endif
                     @if($slider->url)
                         <x-btn :href="$slider->url" class="mt-[22px] w-[170px]" :target="$slider->button_target ?: '_self'">
@@ -32,8 +32,8 @@
             </div>
         @empty
             <div class="relative h-full max-w-[1224px] mx-auto px-4 xl:px-0 pt-[152px] text-white">
-                <h1 class="text-[36px]">Protección sin límites</h1>
-                <p class="mt-[17px] text-[16px]">Soluciones integrales para trabajo en altura e izaje.</p>
+                <h1 class="text-[36px] leading-[normal]">Protección sin límites</h1>
+                <p class="mt-[17px] text-[16px] leading-[normal]">Soluciones integrales para trabajo en altura e izaje.</p>
             </div>
         @endforelse
 
@@ -52,7 +52,7 @@
     @if($categorias->isNotEmpty())
         <section class="bg-xu-gradient py-[50px] md:pb-[88px]">
             <div class="max-w-[1224px] mx-auto px-4 xl:px-0">
-                <h2 class="text-[26px] md:text-[32px] font-semibold text-white">Nuestras categorías</h2>
+                <h2 class="text-[26px] md:text-[32px] leading-[normal] font-semibold text-white">Nuestras categorías</h2>
                 <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($categorias as $cat)
                         <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}"
@@ -72,11 +72,11 @@
     {{-- ───────── Líneas de vida ───────── --}}
     @if($lineas->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[37px]">
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="text-[26px] md:text-[32px] font-semibold text-[#111010]">Líneas de vida</h2>
+            <div class="flex items-start justify-between gap-4">
+                <h2 class="mt-[5px] text-[26px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">Líneas de vida</h2>
                 <x-btn variant="outline" :href="route('lineas-vida.index')" wire:navigate class="w-[126px]">Ver todas</x-btn>
             </div>
-            <div class="mt-[21px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($lineas as $linea)
                     <a wire:navigate href="{{ route('lineas-vida.show', $linea->id) }}" class="group block aspect-[392/294] rounded-[4px] overflow-hidden bg-slate-100">
                         @if($linea->imagen)
@@ -98,14 +98,15 @@
         $statsTitulo = $home->extra('stats_titulo') ?: 'Experiencia que protege. Innovación que impulsa.';
     @endphp
     <section class="mt-[50px] bg-[#f8f8f8]">
-        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[32px] grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center lg:pl-[104px] lg:pr-[61px]">
+        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[32px]">
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center lg:pl-[104px] lg:pr-[61px]">
             <ul class="flex flex-col gap-[15px]">
                 @foreach($stats as $stat)
                     <li class="flex items-center gap-[24px]">
                         <span class="size-[80px] shrink-0 bg-white rounded-[4px] flex items-center justify-center">
                             <img src="{{ asset('img/icons/' . ($stat['icono'] ?? 'experiencia') . '.svg') }}" alt="" width="48" height="48">
                         </span>
-                        <p class="text-[18px] md:text-[20px] leading-[26px] max-w-[449px]">
+                        <p class="text-[18px] md:text-[20px] leading-[26px] max-w-[354px]">
                             <span class="text-xu-deep">{{ $stat['destacado'] ?? '' }}</span>
                             <span class="text-black">{{ $stat['texto'] ?? '' }}</span>
                         </p>
@@ -114,14 +115,14 @@
             </ul>
             <p class="text-[26px] md:text-[32px] leading-[41px] font-semibold text-[#111010] lg:w-[367px]">{{ $statsTitulo }}</p>
         </div>
+        </div>
     </section>
 
     {{-- ───────── Productos destacados de una categoría ───────── --}}
     @if($destacados->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[68px]">
             <div class="flex items-center justify-between gap-4">
-                <h2 class="text-[26px] md:text-[32px] font-semibold text-[#111010]">{{ $categoriaDestacada->title }}</h2>
-                <x-btn variant="outline" :href="route('productos.public', ['category' => $categoriaDestacada->id])" wire:navigate class="w-[126px] hidden sm:inline-flex">Ver todos</x-btn>
+                <h2 class="text-[26px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">{{ $categoriaDestacada->title }}</h2>
             </div>
             <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($destacados as $producto)
@@ -142,7 +143,7 @@
                 <img src="{{ Storage::url($bannerImg) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
             @endif
             <div class="absolute inset-0 bg-gradient-to-b from-[rgba(0,0,0,0.5)] to-[rgba(0,0,0,0)]"></div>
-            <p class="relative text-[26px] md:text-[32px] text-white px-4">{{ $bannerTitulo }}</p>
+            <p class="relative text-[26px] md:text-[32px] leading-[normal] text-white px-4">{{ $bannerTitulo }}</p>
             <x-btn variant="white" :href="route('donde-comprar')" wire:navigate class="relative mt-[22px] w-[170px]">Ver distribuidores</x-btn>
         </div>
     </section>
@@ -150,8 +151,8 @@
     {{-- ───────── Novedades ───────── --}}
     @if($novedades->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[50px]">
-            <div class="flex items-center justify-between gap-4">
-                <h2 class="text-[24px] md:text-[32px] font-semibold text-[#111010]">Conocé nuestras últimas novedades</h2>
+            <div class="flex items-start justify-between gap-4">
+                <h2 class="text-[24px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">Conocé nuestras últimas novedades</h2>
                 <x-btn variant="outline" :href="route('novedades.public')" wire:navigate class="w-[126px] shrink-0">Ver todas</x-btn>
             </div>
             <div class="mt-[25px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

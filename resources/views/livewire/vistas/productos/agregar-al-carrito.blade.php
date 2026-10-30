@@ -1,5 +1,5 @@
 {{-- Cantidad (- 1 +) y botón carrito, medidas de la "card producto eccomerce" del Figma --}}
-<div class="flex items-center justify-between gap-2">
+<div class="flex items-center justify-end gap-[24px]">
     <div class="flex items-center h-[34px] w-[121px] border border-xu-gray rounded-[4px]">
         <button type="button" wire:click="decrementar" class="w-10 h-full flex items-center justify-center cursor-pointer" aria-label="Restar">
             <img src="{{ asset('img/icons/minus.svg') }}" alt="" width="11" height="1">
