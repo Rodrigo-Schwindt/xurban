@@ -5,7 +5,7 @@
         @if($listas->isEmpty())
             <p class="py-16 text-center text-[16px] text-xu-text">Todavía no hay listas de precios publicadas.</p>
         @else
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[720px] text-[15px] text-black">
                     <thead class="bg-[#f5f5f5]">
                         <tr class="text-left">

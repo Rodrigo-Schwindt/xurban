@@ -19,7 +19,7 @@
              x-data="{ actual: 0 }">
         <div class="flex flex-col-reverse sm:flex-row gap-[24px]">
             @if($imagenes->count() > 1)
-                <div class="flex sm:flex-col gap-[15px] overflow-x-auto sm:overflow-visible">
+                <div class="flex sm:flex-col gap-[15px] relative overflow-x-auto sm:overflow-visible">
                     @foreach($imagenes as $img)
                         <button type="button" @click="actual = {{ $loop->index }}"
                                 class="size-[80px] shrink-0 rounded-[4px] border bg-white overflow-hidden cursor-pointer transition"
@@ -107,7 +107,7 @@
     {{-- Tabla técnica (cada característica es una columna; el valor puede ser un ícono) --}}
     @if($tabla->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px]">
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[640px] text-left text-[16px] text-black">
                     <thead class="bg-[#f5f5f5]">
                         <tr>

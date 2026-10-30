@@ -1,7 +1,7 @@
 <div>
     @php
         $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
-        $select = 'w-full h-[38px] border border-xu-gray rounded-[4px] pl-[10px] pr-9 text-[15px] text-black bg-white appearance-none focus:outline-none focus:border-xu-blue bg-no-repeat bg-[right_10px_center] bg-[length:14px]';
+        $select = 'min-w-0 w-full h-[38px] border border-xu-gray rounded-[4px] pl-[10px] pr-9 text-[15px] text-black bg-white appearance-none focus:outline-none focus:border-xu-blue bg-no-repeat bg-[right_10px_center] bg-[length:14px]';
         $chevron = "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")";
     @endphp
 
@@ -20,7 +20,7 @@
         </div>
 
         {{-- Filtros --}}
-        <div class="mt-[24px] grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_133px_133px] gap-[24px]">
+        <div class="mt-[24px] grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_133px_133px] gap-[16px] md:gap-[24px]">
             <select wire:model.live="categoria" class="{{ $select }}" style="{{ $chevron }}" aria-label="Categoría">
                 <option value="">Categoría</option>
                 @foreach($raices as $c)<option value="{{ $c->id }}">{{ $c->title }}</option>@endforeach
@@ -38,7 +38,7 @@
         </div>
 
         {{-- Tabla --}}
-        <div class="mt-[37px] overflow-x-auto" wire:loading.class="opacity-60">
+        <div class="mt-[37px] relative overflow-x-auto" wire:loading.class="opacity-60">
             <table class="w-full min-w-[960px] text-[15px] text-black">
                 <thead class="bg-[#f5f5f5]">
                     <tr class="text-left">

@@ -34,7 +34,7 @@
 
 <header x-data="{ open: false, mega: null, search: false }"
         @keydown.escape.window="open = false; mega = null; search = false"
-        class="sticky top-[env(safe-area-inset-top,0px)] z-50 bg-white shadow-[0_4px_15px_rgba(0,0,0,0.1)]">
+        :class="open && '!z-[120]'" class="sticky top-[env(safe-area-inset-top,0px)] z-50 bg-white shadow-[0_4px_15px_rgba(0,0,0,0.1)]">
 
     {{-- Barra superior --}}
     <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[72px] lg:h-[100px] flex items-center justify-between gap-6">

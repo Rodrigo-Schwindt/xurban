@@ -2,7 +2,7 @@
     <x-breadcrumb :items="[['label' => 'RES 18/25']]" />
 
     @php
-        $select = 'w-full h-[46px] rounded-[4px] bg-white pl-[10px] pr-10 text-[16px] text-black appearance-none focus:outline-none focus:ring-2 focus:ring-white/60 bg-no-repeat bg-[right_12px_center] bg-[length:14px]';
+        $select = 'min-w-0 w-full h-[46px] rounded-[4px] bg-white pl-[10px] pr-10 text-[16px] text-black appearance-none focus:outline-none focus:ring-2 focus:ring-white/60 bg-no-repeat bg-[right_12px_center] bg-[length:14px]';
         $chevron = "background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")";
     @endphp
 
@@ -10,7 +10,7 @@
         <h1 class="sr-only">RES 18/25 — Documentación de productos</h1>
 
         {{-- Filtros --}}
-        <div class="bg-xu-gradient rounded-[4px] px-[26px] py-[23px] grid grid-cols-1 md:grid-cols-3 gap-[24px]">
+        <div class="bg-xu-gradient rounded-[4px] px-4 md:px-[26px] py-[23px] grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-[16px] md:gap-[24px]">
             <label class="block">
                 <span class="sr-only">Categoría</span>
                 <select wire:model.live="categoriaId" class="{{ $select }}" style="{{ $chevron }}">

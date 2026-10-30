@@ -10,7 +10,7 @@
                 <x-btn :href="route('cliente.productos')" wire:navigate class="mt-6">Ver productos</x-btn>
             </div>
         @else
-            <div class="overflow-x-auto">
+            <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[820px] text-[15px] text-black">
                     <thead class="bg-[#f5f5f5]">
                         <tr class="text-left">

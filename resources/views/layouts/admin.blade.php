@@ -158,13 +158,19 @@
         /* ── pagination brand ── */
         .page-brand { background:var(--ap)!important; border-color:var(--ap)!important; color:#fff!important; }
 
-        /* ── sidebar: oculto en mobile por defecto, siempre visible en desktop ── */
-        /* Tailwind v4 usa la propiedad CSS `translate`, no `transform` */
-        #admin-sidebar { translate: -100% 0; }
+        /* ── sidebar: oculto en mobile salvo que esté abierto (.is-open), siempre visible en desktop ──
+           En fatan la regla por #id le ganaba a la clase de Alpine y el menú nunca se abría en mobile. */
+        #admin-sidebar { transition: translate .25s ease; }
+        #admin-sidebar:not(.is-open) { translate: -100% 0; }
         @@media (min-width:1024px) {
             #admin-sidebar { translate: 0 0 !important; display: flex !important; }
             #sidebar-backdrop { display: none !important; }
         }
+
+        /* ── tablas: en pantallas chicas scrollean dentro de su caja en vez de desbordar la página ── */
+        #admin-main div:has(> table) { overflow-x: auto; position: relative; }
+        #admin-main table { min-width: 640px; }
+        @@media (min-width:1024px) { #admin-main table { min-width: 0; } }
     </style>
 </head>
 <body class="bg-slate-50" x-data="{ sidebarOpen: false }">
@@ -185,8 +191,10 @@
     {{-- Sidebar --}}
     <aside
         id="admin-sidebar"
-        :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-        class="w-64 bg-white border-r border-slate-200 shadow-xl flex flex-col fixed inset-y-0 left-0 z-40 transition-transform duration-250"
+        :class="sidebarOpen && 'is-open'"
+        @click="if ($event.target.closest('a')) sidebarOpen = false"
+        @keydown.escape.window="sidebarOpen = false"
+        class="w-64 max-w-[85vw] bg-white border-r border-slate-200 shadow-xl flex flex-col fixed inset-y-0 left-0 z-40"
     >
         {{-- Logo --}}
         <div class="flex items-center justify-center py-4 px-5 border-b border-slate-100 shrink-0">
@@ -391,19 +399,15 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
         </button>
-        @if($contact && $contact->icono_1)
-            <img src="{{ Storage::url($contact->icono_1) }}" class="h-9 w-auto object-contain" alt="Logo">
-        @else
-            <span class="font-bold text-sm" style="color:var(--ap)">Admin</span>
-        @endif
+        <img src="{{ $contact && $contact->icono_1 ? Storage::url($contact->icono_1) : asset('img/brand/logo-header.png') }}" class="h-9 w-auto object-contain" alt="X-Urban">
         <a href="{{ url('/') }}" class="p-1.5 rounded-lg hover:bg-slate-100 transition" title="Ver sitio">
             <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
         </a>
     </header>
 
     {{-- Main --}}
-    <main class="lg:ml-64 min-h-screen bg-slate-50">
-        <div class="pt-16 lg:pt-0 p-5 lg:p-7 animate-fadeIn">
+    <main id="admin-main" class="lg:ml-64 min-h-screen bg-slate-50 min-w-0">
+        <div class="px-5 pb-5 pt-20 lg:p-7 animate-fadeIn">
             @yield('content')
             {{ $slot ?? '' }}
         </div>

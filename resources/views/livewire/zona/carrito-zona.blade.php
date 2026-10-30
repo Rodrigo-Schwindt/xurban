@@ -20,7 +20,7 @@
                        class="w-full h-[38px] border border-xu-gray rounded-[4px] pl-[38px] pr-3 text-[15px] focus:outline-none focus:border-xu-blue">
             </label>
 
-            <div class="mt-[24px] overflow-x-auto">
+            <div class="mt-[24px] relative overflow-x-auto">
                 <table class="w-full min-w-[900px] text-[15px] text-black">
                     <thead class="bg-[#f5f5f5]">
                         <tr class="text-left">

@@ -19,7 +19,7 @@
             </div>
         </div>
 
-        <div class="mt-[32px] overflow-x-auto">
+        <div class="mt-[32px] relative overflow-x-auto">
             <table class="w-full min-w-[980px] text-[14px] text-black">
                 <thead class="bg-[#f5f5f5]">
                     <tr class="text-left">
