@@ -9,9 +9,9 @@
 
     <style>
         :root {
-            --admin-primary: #333;
-            --admin-secondary: #333;
-            --admin-accent: #333;
+            --admin-primary: #222969;
+            --admin-secondary: #242F62;
+            --admin-accent: #141832;
         }
 
         @keyframes fadeInUp {
@@ -47,21 +47,18 @@
         $contactData = App\Models\Contact::first();
         @endphp
 
-        <div class="bg-white rounded-2xl shadow-xl border border-pink-100 overflow-hidden animate-fadeInUp">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-fadeInUp">
             
             <div class="gradient-bg px-8 py-8 text-center">
-                @if($contactData && $contactData->icono_2)
-                    <a wire:navigate href="{{ url('/') }}" class="inline-block mb-4">
-                        <img src="{{ Storage::url($contactData->icono_3) }}" 
-                             class="h-25 w-auto object-contain mx-auto"
-                             alt="Logo">
-                    </a>
-                @endif
+                <a href="{{ url('/') }}" class="inline-block">
+                    <img src="{{ $contactData && $contactData->icono_2 ? Storage::url($contactData->icono_2) : asset('img/brand/logo-footer.png') }}"
+                         class="h-16 w-auto object-contain mx-auto" alt="X-Urban">
+                </a>
             </div>
 
             <div class="px-8 py-8">
                 @if($errors->any())
-                    <div class="mb-6 bg-pink-50 border-l-4 border-[var(--admin-primary)] text-[var(--admin-primary)] px-4 py-3 rounded-r-lg flex items-start gap-3">
+                    <div class="mb-6 bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-r-lg flex items-start gap-3">
                         <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
                         </svg>
@@ -158,7 +155,7 @@
                 </form>
             </div>
 
-            <div class="px-8 py-6 bg-pink-50/40 border-t border-pink-100">
+            <div class="px-8 py-6 bg-slate-50 border-t border-slate-100">
                 <a wire:navigate href="{{ url('/') }}" 
                    class="flex items-center justify-center gap-2 text-sm text-gray-600 hover:text-[var(--admin-primary)] transition-colors group">
                     <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -171,7 +168,7 @@
 
         <div class="mt-6 text-center">
             <p class="text-sm text-gray-500">
-                © {{ date('Y') }} Fatan. Todos los derechos reservados.
+                © {{ date('Y') }} X-Urban. Todos los derechos reservados.
             </p>
         </div>
     </div>

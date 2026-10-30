@@ -22,7 +22,7 @@ class CuentaAprobadaMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '¡Tu cuenta ha sido aprobada! - fatan',
+            subject: '¡Tu cuenta ha sido aprobada! - X-Urban',
         );
     }
 

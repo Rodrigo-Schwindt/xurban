@@ -34,7 +34,7 @@ class LoginModal extends Component
     public string $reg_password = '';
     public string $reg_password_confirmation = '';
 
-    protected $listeners = ['open-login-modal' => 'openModal'];
+    protected $listeners = ['open-login-modal' => 'openModal', 'open-login' => 'openModal'];
 
     public function mount(string $variant = 'solid')
     {

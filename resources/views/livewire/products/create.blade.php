@@ -49,17 +49,17 @@
             <div class="flex flex-col justify-end gap-3">
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                     <input id="p-visible" type="checkbox" name="visible" value="1" {{ old('visible', true) ? 'checked' : '' }}
-                           class="w-4 h-4 rounded accent-[#CC0000] border-slate-300 cursor-pointer">
+                           class="w-4 h-4 rounded accent-[#222969] border-slate-300 cursor-pointer">
                     <span class="text-sm font-medium text-slate-700">Visible en el sitio</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                     <input id="p-destacado" type="checkbox" name="destacado" value="1" {{ old('destacado') ? 'checked' : '' }}
-                           class="w-4 h-4 rounded accent-[#CC0000] border-slate-300 cursor-pointer">
+                           class="w-4 h-4 rounded accent-[#222969] border-slate-300 cursor-pointer">
                     <span class="text-sm font-medium text-slate-700">Destacado</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                     <input id="p-cotizacion" type="checkbox" name="solicitar_cotizacion" value="1" {{ old('solicitar_cotizacion') ? 'checked' : '' }}
-                           class="w-4 h-4 rounded accent-[#CC0000] border-slate-300 cursor-pointer">
+                           class="w-4 h-4 rounded accent-[#222969] border-slate-300 cursor-pointer">
                     <span class="text-sm font-medium text-slate-700">Solicitar cotizacion</span>
                 </label>
             </div>
@@ -155,7 +155,7 @@ function previewNewImages(input) {
             div.innerHTML = `
                 <img src="${e.target.result}" class="w-full h-28 object-contain bg-slate-50">
                 <label class="flex items-center gap-1.5 px-2 py-1.5 text-xs cursor-pointer hover:bg-red-50 transition">
-                    <input type="radio" name="cover_radio" value="${i}" ${i===0?'checked':''} onchange="document.getElementById('cover-index').value=${i}" class="accent-[#CC0000]">
+                    <input type="radio" name="cover_radio" value="${i}" ${i===0?'checked':''} onchange="document.getElementById('cover-index').value=${i}" class="accent-[#222969]">
                     <span class="text-slate-600">Portada</span>
                 </label>
             `;

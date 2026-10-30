@@ -36,7 +36,7 @@
                     </td>
                     <td class="px-4 py-3 text-slate-500 hidden sm:table-cell">{{ $u->email }}</td>
                     <td class="px-4 py-3 hidden md:table-cell">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $u->role === 'admin' ? 'bg-red-50 text-[#CC0000]' : 'bg-slate-100 text-slate-600' }}">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $u->role === 'admin' ? 'bg-red-50 text-[#222969]' : 'bg-slate-100 text-slate-600' }}">
                             {{ ucfirst($u->role) }}
                         </span>
                     </td>

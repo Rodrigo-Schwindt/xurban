@@ -1,5 +1,7 @@
 <div>
-    @if(Auth::guard('cliente')->check())
+    {{-- variant="hidden": solo el modal, el disparador vive en el header (evento open-login) --}}
+    @if($variant === 'hidden')
+    @elseif(Auth::guard('cliente')->check())
         @if($variant === 'outline')
         <a
             wire:navigate href="{{ route('cliente.productos') }}"

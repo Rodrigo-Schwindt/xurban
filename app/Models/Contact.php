@@ -22,6 +22,7 @@ class Contact extends Model
         'maps_sale',
         'frame_adm',
         'mail_adm',
+        'horario',
         'wssp',
         'facebook',
         'insta',

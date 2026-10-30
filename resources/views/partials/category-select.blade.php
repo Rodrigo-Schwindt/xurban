@@ -55,7 +55,7 @@
                 <input type="text" x-ref="categorySearch" x-model="query"
                        placeholder="Buscar categoría..."
                        aria-label="Buscar categoría"
-                       class="w-full h-[38px] pl-9 pr-3 rounded-[8px] border border-slate-200 text-[13px] text-slate-700 focus:outline-none focus:border-[#CC0000]">
+                       class="w-full h-[38px] pl-9 pr-3 rounded-[8px] border border-slate-200 text-[13px] text-slate-700 focus:outline-none focus:border-[#222969]">
             </div>
         </div>
 
@@ -64,7 +64,7 @@
                 <button type="button"
                         x-on:click="selectedId = 0; open = false; query = ''"
                         class="w-full text-left px-4 py-2 text-[14px] transition-colors cursor-pointer"
-                        :class="selectedId === 0 ? 'text-[#CC0000] font-semibold bg-red-50' : 'text-slate-700 hover:bg-slate-50'">
+                        :class="selectedId === 0 ? 'text-[#222969] font-semibold bg-red-50' : 'text-slate-700 hover:bg-slate-50'">
                     {{ $clearText }}
                 </button>
             </li>
@@ -79,7 +79,7 @@
                             ]"
                             :style="'padding-left:' + (16 + option.depth * 16) + 'px'">
                         <span class="block text-[14px] leading-tight"
-                              :class="option.id === selectedId ? 'text-[#CC0000] font-semibold' : (option.depth === 0 ? 'text-slate-800 font-semibold' : 'text-slate-600')"
+                              :class="option.id === selectedId ? 'text-[#222969] font-semibold' : (option.depth === 0 ? 'text-slate-800 font-semibold' : 'text-slate-600')"
                               x-text="option.title"></span>
                         <template x-if="option.parentPath">
                             <span class="block text-[11px] text-slate-400 leading-tight mt-0.5" x-text="option.parentPath"></span>

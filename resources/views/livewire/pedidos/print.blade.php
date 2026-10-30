@@ -17,7 +17,7 @@
         .page { max-width: 210mm; margin: 24px auto; background: #fff; padding: 14mm; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
         .toolbar { max-width: 210mm; margin: 24px auto 0; display: flex; justify-content: flex-end; gap: 8px; }
         .toolbar button, .toolbar a { font: inherit; font-size: 13px; padding: 8px 16px; border-radius: 6px; cursor: pointer; text-decoration: none; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
-        .toolbar button.primary { background: #CC0000; border-color: #CC0000; color: #fff; }
+        .toolbar button.primary { background: #222969; border-color: #222969; color: #fff; }
 
         header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid #111; }
         header img { max-height: 60px; max-width: 200px; object-fit: contain; }

@@ -1,4 +1,4 @@
-<footer class="bg-[#222] relative text-white lg:h-[418px] flex flex-col">
+<footer id="site-footer" class="bg-xu-gradient relative text-white flex flex-col">
 
     <div
         x-data="{ show: false, title: '', message: '', type: 'success', timer: null }"
@@ -19,11 +19,11 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-3 scale-[0.98]"
         class="fixed top-5 right-5 z-[9999] w-[calc(100vw-2.5rem)] max-w-[380px] rounded-2xl border bg-white/95 shadow-[0_18px_50px_rgba(0,0,0,0.18)] backdrop-blur-md overflow-hidden"
-        :class="type === 'success' ? 'border-[#F00]/30' : 'border-red-300'"
+        :class="type === 'success' ? 'border-xu-blue/30' : 'border-red-300'"
     >
         <div class="flex items-start gap-3 p-4">
             <div class="mt-0.5 flex h-9 w-9 items-center justify-center rounded-full"
-                 :class="type === 'success' ? 'bg-[#F00]/10 text-[#F00]' : 'bg-red-100 text-red-600'">
+                 :class="type === 'success' ? 'bg-xu-blue/10 text-xu-blue' : 'bg-red-100 text-red-600'">
                 <svg x-show="type === 'success'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
@@ -42,244 +42,126 @@
             </button>
         </div>
         <div class="h-[3px] w-full"
-             :class="type === 'success' ? 'bg-[#F00]/20' : 'bg-red-100'">
+             :class="type === 'success' ? 'bg-xu-blue/20' : 'bg-red-100'">
             <div class="h-full animate-toast-progress"
-                 :class="type === 'success' ? 'bg-gradient-to-r from-[#F00] to-[#cc0000]' : 'bg-red-500'"></div>
+                 :class="type === 'success' ? 'bg-gradient-to-r from-xu-dark to-xu-blue' : 'bg-red-500'"></div>
         </div>
     </div>
 
-    <div class="flex-1 py-8 lg:py-0 overflow-hidden">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-0">
-            <div class="flex flex-col lg:flex-row lg:max-w-[1224px] lg:mx-auto lg:mt-[61px] gap-8 lg:gap-0"
-                 x-data="{ animate: false }"
-                 x-init="setTimeout(() => animate = true, 100)"
-                 x-show="animate"
-                 x-transition:enter="transition ease-out duration-500"
-                 x-transition:enter-start="opacity-0 transform translate-y-4"
-                 x-transition:enter-end="opacity-100 transform translate-y-0">
-                
-                @if($contactData && ($contactData->icono_1 || $contactData->icono_3))
-                <div class="text-center lg:text-left w-full lg:w-auto">
-                    @if($contactData->icono_3)
-                    <a wire:navigate href="{{ url('/') }}" class="inline-block">
-                        <img src="{{ Storage::url($contactData->icono_3) }}" 
-                             alt="Logo"
-                             class="w-fit h-[114px] object-contain cursor-pointer mx-auto lg:mx-0">
-                    </a>
-                    @endif
-                </div>
-                @endif
-                
-                <div class="text-center lg:text-left lg:pl-[145px] flex flex-col sm:flex-row gap-8 sm:gap-12 lg:gap-0 w-full lg:w-auto">
-                        <div class="mx-auto lg:mx-0 w-full sm:w-auto">
-                            <h3 class="text-white font-inter text-[20px] sm:text-[20px] font-bold leading-normal mb-4 lg:mb-[24px]">Secciones</h3>
-                            <ul class="text-white font-inter text-[14px] sm:text-[17px] font-normal leading-normal space-y-2 lg:space-y-0 opacity-75">
-                                <li><a wire:navigate href="/nosotros" class="hover:underline block lg:mb-[9px]">Nosotros</a></li>
-                                <li><a wire:navigate href="/productos" class="hover:underline block lg:mb-[9px]">Productos</a></li>                            
-                                <li><a wire:navigate href="/novedades" class="hover:underline block lg:mb-[9px]">Novedades</a></li>
-                                <li><a wire:navigate href="/contacto" class="hover:underline block ">Contacto</a></li>
-                            </ul>
-                        </div>
-                    
-                    
-                </div>
+    @php
+        $c = $contactData;
+        $logoFooter = $c?->icono_2 ? Storage::url($c->icono_2) : asset('img/brand/logo-footer.png');
+        $wsspNumero = $c?->wssp ? preg_replace('/[^0-9]/', '', $c->wssp) : null;
+        $socials = [
+            ['url' => $c?->insta,    'label' => 'Instagram'],
+            ['url' => $c?->facebook, 'label' => 'Facebook'],
+            ['url' => $c?->youtube,  'label' => 'YouTube'],
+            ['url' => $c?->linkedin, 'label' => 'LinkedIn'],
+        ];
+        $footerCategories = \App\Models\ProductCategory::visible()->roots()->ordered()->get();
+    @endphp
 
-                <div class="text-center lg:text-left lg:pl-[38px] w-full lg:w-auto z-5 relative">
-                        <h3 class="text-white font-inter text-[20px] sm:text-[20px] font-semibold leading-normal mb-4 lg:mb-[23px]">Suscribite al Newsletter</h3>
-
-                        <form wire:submit.prevent="subscribe" class="w-full max-w-[288px] mx-auto lg:mx-0">
-                            <div class="relative flex items-center w-[270px] h-[45px] rounded-[6px] border border-[#E5E5E5] p-2 mb-4 lg:mb-[28px]">
-                                <input 
-                                    type="email"
-                                    wire:model="newsletterEmail"
-                                    placeholder="Email"
-                                    class="bg-transparent text-white placeholder-white/90 text-[14px] w-full focus:outline-none pl-[8px] z-5 relative"
-                                />
-                                <button 
-                                    type="submit" 
-                                    class="absolute z-10 right-3 text-[#FF0000] cursor-pointer transition-transform duration-200 hover:translate-x-[3px] flex items-center justify-center"
-                                    aria-label="Suscribirse">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" class="pointer-events-none">
-                                        <path d="M5 12H19M19 12L12 5M19 12L12 19"
-                                              stroke="currentColor" stroke-width="2"
-                                              stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                </button>
-                            </div>
-                        
-                            @error('newsletterEmail')
-                                <p class="text-red-400 text-sm mt-2 text-center lg:text-left">{{ $message }}</p>
-                            @enderror
-                        </form>
-
-                        @if($hasSocialMedia)
-                        <h3 class="text-white font-inter text-[18px] sm:text-[20px] font-semibold leading-normal mb-4 lg:mb-[19px]">Seguinos en</h3>
-                        <div class="flex items-center gap-3 justify-center lg:justify-start ">
-                            @if($contactData->insta)
-                            <a href="{{ $contactData->insta }}" target="_blank" class="hover:opacity-70 transition-opacity" aria-label="Instagram">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
-                                </svg>
-                            </a>
+    <div class="max-w-[1224px] w-full mx-auto px-4 xl:px-0 pt-[55px] pb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_1fr] gap-10 lg:gap-x-[46px]">
+        {{-- Marca + redes --}}
+        <div class="flex flex-col items-center sm:items-start">
+            <a wire:navigate href="{{ route('home') }}">
+                <img src="{{ $logoFooter }}" alt="X-Urban, su decisión más segura" class="w-[241px] h-auto object-contain">
+            </a>
+            @if($hasSocialMedia)
+                {{-- Íconos tal cual el Figma (un solo SVG); cada cuarto es un link --}}
+                <div class="relative mt-[25px] sm:ml-[32px] w-[120px] h-[22px]">
+                    <img src="{{ asset('img/icons/social-footer.svg') }}" alt="" width="120" height="22">
+                    <div class="absolute inset-0 grid grid-cols-4">
+                        @foreach($socials as $s)
+                            @if($s['url'])
+                                <a href="{{ $s['url'] }}" target="_blank" rel="noopener" aria-label="{{ $s['label'] }}" class="block hover:bg-white/10 rounded"></a>
+                            @else
+                                <span></span>
                             @endif
-                            @if($contactData->facebook)
-                            <a href="{{ $contactData->facebook }}" target="_blank" class="hover:opacity-70 transition-opacity" aria-label="Facebook">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                                </svg>
-                            </a>
-                            @endif
-                            @if($contactData->linkedin)
-                            <a href="{{ $contactData->linkedin }}" target="_blank" class="hover:opacity-70 transition-opacity" aria-label="LinkedIn">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
-                                    <rect x="2" y="9" width="4" height="12"/>
-                                    <circle cx="4" cy="4" r="2"/>
-                                </svg>
-                            </a>
-                            @endif
-                            @if($contactData->youtube)
-                            <a href="{{ $contactData->youtube }}" target="_blank" class="hover:opacity-70 transition-opacity" aria-label="YouTube">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
-                                    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/>
-                                </svg>
-                            </a>
-                            @endif
-                        </div>
-                        @endif
-                </div>
-
-                <div class="text-center lg:text-left lg:ml-[31px]  w-full lg:w-auto mt-8 lg:mt-0 max-[650px]:mt-[0px]">
-                    <h3 class="text-white font-inter text-[18px] sm:text-[20px] font-semibold leading-normal mb-4 lg:mb-[19px]">
-                        Datos de contacto
-                    </h3>
-                
-                    <div class="text-white font-montserrat text-[14px] flex flex-col gap-4 lg:gap-[17px] items-center lg:items-start mx-auto">
-
-                        @if($contactData?->direction_adm)
-                        <div class="flex items-start text-[#FF0000] max-w-[348px] w-full justify-center lg:justify-start">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0 mt-1">
-                                <path d="M16.6663 8.33329C16.6663 13.3333 9.99967 18.3333 9.99967 18.3333C9.99967 18.3333 3.33301 13.3333 3.33301 8.33329C3.33301 6.56518 4.03539 4.86949 5.28563 3.61925C6.53587 2.36901 8.23156 1.66663 9.99967 1.66663C11.7678 1.66663 13.4635 2.36901 14.7137 3.61925C15.964 4.86949 16.6663 6.56518 16.6663 8.33329Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M10 10.8334C11.3807 10.8334 12.5 9.71409 12.5 8.33337C12.5 6.95266 11.3807 5.83337 10 5.83337C8.61929 5.83337 7.5 6.95266 7.5 8.33337C7.5 9.71409 8.61929 10.8334 10 10.8334Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($contactData->direction_adm) }}" target="_blank" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3 break-words">
-                                {{ $contactData->direction_adm }}
-                            </a>
-                        </div>
-                        @endif
-                        
-                        @if($contactData?->phone_amd)
-                        <div class="flex items-center max-w-[318px] w-full justify-center lg:justify-start">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
-                                <path d="M3.33301 3.33334H6.66634L8.33301 7.50001L6.24967 8.75001C7.12399 10.5217 8.47797 11.8757 10.2497 12.75L11.4997 10.6667L15.6663 12.3333V15.6667C15.6663 16.1087 15.4907 16.5326 15.1782 16.8452C14.8656 17.1577 14.4417 17.3333 13.9997 17.3333C10.7434 17.1217 7.67399 15.6992 5.40263 13.4278C3.13126 11.1565 1.70878 8.08707 1.49967 4.83334C1.49967 4.39131 1.67527 3.96739 1.98783 3.65483C2.30039 3.34227 2.72431 3.16667 3.16634 3.16667L3.33301 3.33334Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <a href="tel:{{ $contactData->phone_amd }}" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3">
-                                {{ $contactData->phone_amd }}
-                            </a>
-                        </div>
-                        @endif
-
-                        @if($contactData?->phone_sale)
-                        <div class="flex items-center max-w-[318px] w-full justify-center lg:justify-start">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
-                                <path d="M3.33301 3.33334H6.66634L8.33301 7.50001L6.24967 8.75001C7.12399 10.5217 8.47797 11.8757 10.2497 12.75L11.4997 10.6667L15.6663 12.3333V15.6667C15.6663 16.1087 15.4907 16.5326 15.1782 16.8452C14.8656 17.1577 14.4417 17.3333 13.9997 17.3333C10.7434 17.1217 7.67399 15.6992 5.40263 13.4278C3.13126 11.1565 1.70878 8.08707 1.49967 4.83334C1.49967 4.39131 1.67527 3.96739 1.98783 3.65483C2.30039 3.34227 2.72431 3.16667 3.16634 3.16667L3.33301 3.33334Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <a href="tel:{{ $contactData->phone_sale }}" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3">
-                                {{ $contactData->phone_sale }}
-                            </a>
-                        </div>
-                        @endif
-
-                        @if($contactData?->maps_adm)
-                        <div class="flex items-center max-w-[318px] w-full justify-center lg:justify-start">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
-                                <path d="M3.33301 3.33334H6.66634L8.33301 7.50001L6.24967 8.75001C7.12399 10.5217 8.47797 11.8757 10.2497 12.75L11.4997 10.6667L15.6663 12.3333V15.6667C15.6663 16.1087 15.4907 16.5326 15.1782 16.8452C14.8656 17.1577 14.4417 17.3333 13.9997 17.3333C10.7434 17.1217 7.67399 15.6992 5.40263 13.4278C3.13126 11.1565 1.70878 8.08707 1.49967 4.83334C1.49967 4.39131 1.67527 3.96739 1.98783 3.65483C2.30039 3.34227 2.72431 3.16667 3.16634 3.16667L3.33301 3.33334Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <a href="tel:{{ $contactData->maps_adm }}" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3">
-                                {{ $contactData->maps_adm }}
-                            </a>
-                        </div>
-                        @endif
-
-                        @if($contactData?->maps_sale)
-                        <div class="flex items-center max-w-[318px] w-full justify-center lg:justify-start">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
-                                <path d="M3.33301 3.33334H6.66634L8.33301 7.50001L6.24967 8.75001C7.12399 10.5217 8.47797 11.8757 10.2497 12.75L11.4997 10.6667L15.6663 12.3333V15.6667C15.6663 16.1087 15.4907 16.5326 15.1782 16.8452C14.8656 17.1577 14.4417 17.3333 13.9997 17.3333C10.7434 17.1217 7.67399 15.6992 5.40263 13.4278C3.13126 11.1565 1.70878 8.08707 1.49967 4.83334C1.49967 4.39131 1.67527 3.96739 1.98783 3.65483C2.30039 3.34227 2.72431 3.16667 3.16634 3.16667L3.33301 3.33334Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <a href="tel:{{ $contactData->maps_sale }}" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3">
-                                {{ $contactData->maps_sale }}
-                            </a>
-                        </div>
-                        @endif
-                        
-                        @if($contactData?->wssp)
-                        <div class="flex items-center max-w-[318px] w-full justify-center lg:justify-start">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF0000" xmlns="http://www.w3.org/2000/svg" class="flex-shrink-0">
-                                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.27.86 5.83 2.41a8.18 8.18 0 0 1 2.42 5.83c0 4.54-3.7 8.24-8.25 8.24-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24zm4.52 9.34c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.31-.01-.47-.01-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/>
-                            </svg>
-                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $contactData->wssp) }}" target="_blank" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3">
-                                {{ $contactData->wssp }}
-                            </a>
-                        </div>
-                        @endif
-
-                        @if($contactData?->mail_adm)
-                        <div class="flex items-center max-w-[318px] w-full justify-center lg:justify-start">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" class="flex-shrink-0">
-                                <path d="M16.667 3.33334H3.33366C2.41318 3.33334 1.66699 4.07954 1.66699 5.00001V15C1.66699 15.9205 2.41318 16.6667 3.33366 16.6667H16.667C17.5875 16.6667 18.3337 15.9205 18.3337 15V5.00001C18.3337 4.07954 17.5875 3.33334 16.667 3.33334Z" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M18.3337 5.83334L10.8587 10.5833C10.6014 10.7445 10.3039 10.83 10.0003 10.83C9.69673 10.83 9.39926 10.7445 9.14199 10.5833L1.66699 5.83334" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <a href="mailto:{{ $contactData->mail_adm }}" class="text-white font-montserrat text-[14px] sm:text-[16px] font-normal leading-[150%] ml-3 break-all">
-                                {{ $contactData->mail_adm }}
-                            </a>
-                        </div>
-                        @endif
-                        
+                        @endforeach
                     </div>
                 </div>
-            </div>
+            @endif
+        </div>
+
+        {{-- Links institucionales --}}
+        <nav class="flex flex-col gap-[23px] text-[16px] items-center sm:items-start">
+            <a wire:navigate href="{{ route('nosotros') }}" class="hover:opacity-70">Nosotros</a>
+            <a wire:navigate href="{{ url('/donde-comprar') }}" class="hover:opacity-70">Distribuidores</a>
+            <a wire:navigate href="{{ url('/calidad') }}" class="hover:opacity-70">Certificaciones</a>
+            <a wire:navigate href="{{ route('novedades.public') }}" class="hover:opacity-70">Blog</a>
+            <a wire:navigate href="{{ route('contacto') }}" class="hover:opacity-70">Contacto</a>
+        </nav>
+
+        {{-- Categorías --}}
+        <nav class="flex flex-col gap-[23px] text-[16px] items-center sm:items-start">
+            @foreach($footerCategories as $cat)
+                <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}" class="hover:opacity-70">{{ $cat->title }}</a>
+            @endforeach
+            @if(Auth::guard('cliente')->check())
+                <a wire:navigate href="{{ route('cliente.productos') }}" class="hover:opacity-70">Zona privada</a>
+            @else
+                <button type="button" @click="Livewire.dispatch('open-login')" class="text-left hover:opacity-70 cursor-pointer">Zona privada</button>
+            @endif
+        </nav>
+
+        {{-- Contacto + newsletter --}}
+        <div class="lg:justify-self-end lg:w-[258px]">
+            <p class="text-[20px] mb-[22px]">Información de Contacto</p>
+            <ul class="flex flex-col gap-[17px] text-[16px]">
+                @if($c?->direction_adm)
+                    <li class="flex gap-[10px] items-start">
+                        <img src="{{ asset('img/icons/pin.svg') }}" alt="" class="w-[18px] h-[18px] mt-[2px] shrink-0">
+                        @if($c->maps_adm)
+                            <a href="{{ $c->maps_adm }}" target="_blank" rel="noopener" class="hover:opacity-70 tracking-[-0.16px]">{{ $c->direction_adm }}</a>
+                        @else
+                            <span class="tracking-[-0.16px]">{{ $c->direction_adm }}</span>
+                        @endif
+                    </li>
+                @endif
+                @if($c?->mail_adm)
+                    <li class="flex gap-[10px] items-center">
+                        <img src="{{ asset('img/icons/mail.svg') }}" alt="" class="w-[18px] h-[16px] shrink-0">
+                        <a href="mailto:{{ $c->mail_adm }}" class="hover:opacity-70 break-all">{{ $c->mail_adm }}</a>
+                    </li>
+                @endif
+                @if($c?->phone_amd)
+                    <li class="flex gap-[10px] items-center">
+                        <img src="{{ asset('img/icons/phone.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0">
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $c->phone_amd) }}" class="hover:opacity-70">{{ $c->phone_amd }}</a>
+                    </li>
+                @endif
+                @if($wsspNumero)
+                    <li class="flex gap-[10px] items-center">
+                        <img src="{{ asset('img/icons/whatsapp-line.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0">
+                        <a href="https://wa.me/{{ $wsspNumero }}" target="_blank" rel="noopener" class="hover:opacity-70">{{ $c->wssp }}</a>
+                    </li>
+                @endif
+                @if($c?->horario)
+                    <li class="flex gap-[10px] items-center">
+                        <img src="{{ asset('img/icons/clock.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0">
+                        <span>{{ $c->horario }}</span>
+                    </li>
+                @endif
+            </ul>
+
+            <form wire:submit.prevent="subscribe" class="mt-7">
+                <label for="footer-newsletter" class="block text-[14px] opacity-80 mb-2">Suscribite a nuestras novedades</label>
+                <div class="flex h-[40px] rounded overflow-hidden border border-white/40 focus-within:border-white">
+                    <input id="footer-newsletter" type="email" wire:model="newsletterEmail" placeholder="Tu email"
+                           class="flex-1 min-w-0 bg-transparent px-3 text-[14px] text-white placeholder-white/60 focus:outline-none">
+                    <button type="submit" class="px-4 bg-white text-xu-dark text-[14px] font-medium hover:bg-white/90 cursor-pointer" wire:loading.attr="disabled">Enviar</button>
+                </div>
+                @error('newsletterEmail') <p class="text-[12px] text-red-300 mt-1">{{ $message }}</p> @enderror
+            </form>
         </div>
     </div>
 
-    <div class="py-6 lg:py-0 lg:h-[64px] bg-black/5 flex items-center border-t border-white/10 lg:border-0"
-         x-data="{ animate: false }"
-         x-init="setTimeout(() => animate = true, 300)"
-         x-show="animate"
-         x-transition:enter="transition ease-out duration-400"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-0">
-            <div class="flex flex-col lg:flex-row justify-between items-center gap-3 lg:gap-0 text-center lg:text-left lg:max-w-[1224px] lg:mx-auto w-full">
-                <div class="text-white font-montserrat text-[12px] sm:text-[14px] opacity-80 z-5 relative">
-                    © Copyright 2026 <strong>Fatan</strong>. Todos los derechos reservados
-                </div>
-                <div class="text-white font-karla text-[11px] sm:text-[12px] lg:text-sm opacity-80 z-5 relative">
-                    <a href="https://osole.com.ar" target="_blank" rel="noopener noreferrer">
-                        By <strong>Osole</strong>
-                    </a>                            
-                </div>
-            </div>
+    {{-- Barra legal --}}
+    <div class="bg-black/10">
+        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[22px] flex flex-col sm:flex-row gap-2 justify-between items-center text-[14px] opacity-80">
+            <p>© Copyright {{ date('Y') }} X Urban. Todos los derechos reservados</p>
+            <span>by Osole</span>
         </div>
     </div>
-
-    
-
-    <style>
-        .animate-toast-progress {
-            animation: toastProgress 4.2s linear forwards;
-            transform-origin: left center;
-        }
-
-        @keyframes toastProgress {
-            from { transform: scaleX(1); }
-            to { transform: scaleX(0); }
-        }
-
-        [x-cloak] {
-            display: none !important;
-        }
-    </style>
 </footer>

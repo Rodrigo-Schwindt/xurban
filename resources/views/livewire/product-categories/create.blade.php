@@ -39,11 +39,11 @@
             <p class="f-hint">Se usa en cards de categorias con solicitar cotizacion.</p>
         </div>
         <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="pc-visible" type="checkbox" name="visible" value="1" {{ old('visible', true) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#CC0000]">
+            <input id="pc-visible" type="checkbox" name="visible" value="1" {{ old('visible', true) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
             <span class="text-sm font-medium text-slate-700">Visible en el sitio</span>
         </label>
         <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="pc-cotizacion" type="checkbox" name="solicitar_cotizacion" value="1" {{ old('solicitar_cotizacion') ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#CC0000]">
+            <input id="pc-cotizacion" type="checkbox" name="solicitar_cotizacion" value="1" {{ old('solicitar_cotizacion') ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
             <span class="text-sm font-medium text-slate-700">Solicitar cotizacion</span>
         </label>
         <div class="flex gap-3 pt-2 border-t border-slate-100">

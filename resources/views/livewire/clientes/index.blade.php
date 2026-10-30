@@ -12,7 +12,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <h2 class="text-[20px] font-bold text-slate-800">Clientes</h2>
             <a href="{{ route('clientes.create') }}"
-               class="px-5 py-2 bg-[#CC0000] text-white rounded-md text-sm font-medium hover:bg-[#990000] transition cursor-pointer">
+               class="px-5 py-2 bg-[#222969] text-white rounded-md text-sm font-medium hover:bg-[#990000] transition cursor-pointer">
                 + Nuevo cliente
             </a>
         </div>
@@ -21,9 +21,9 @@
             <input type="text" name="search" id="search-input"
                    value="{{ request('search') }}"
                    placeholder="Buscar por nombre, usuario, email, CUIT..."
-                   class="flex-1 h-[40px] px-4 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-[#CC0000]">
+                   class="flex-1 h-[40px] px-4 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-[#222969]">
             <button type="submit"
-                class="px-5 h-[40px] bg-[#CC0000] text-white rounded-md text-sm hover:bg-[#990000] transition cursor-pointer">
+                class="px-5 h-[40px] bg-[#222969] text-white rounded-md text-sm hover:bg-[#990000] transition cursor-pointer">
                 Buscar
             </button>
             @if(request('search'))

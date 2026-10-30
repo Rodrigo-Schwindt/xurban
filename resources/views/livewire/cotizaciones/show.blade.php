@@ -8,7 +8,7 @@
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <a href="{{ route('admin.cotizaciones.index') }}" class="text-sm text-slate-500 hover:text-[#CC0000] inline-flex items-center gap-1 mb-2">
+            <a href="{{ route('admin.cotizaciones.index') }}" class="text-sm text-slate-500 hover:text-[#222969] inline-flex items-center gap-1 mb-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 Volver
             </a>
@@ -38,16 +38,16 @@
                 </div>
                 <div>
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Email</p>
-                    <a href="mailto:{{ $cotizacion->email }}" class="text-[#CC0000] hover:underline">{{ $cotizacion->email }}</a>
+                    <a href="mailto:{{ $cotizacion->email }}" class="text-[#222969] hover:underline">{{ $cotizacion->email }}</a>
                 </div>
                 <div>
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Celular</p>
-                    <a href="tel:{{ $cotizacion->celular }}" class="text-[#CC0000] hover:underline">{{ $cotizacion->celular }}</a>
+                    <a href="tel:{{ $cotizacion->celular }}" class="text-[#222969] hover:underline">{{ $cotizacion->celular }}</a>
                 </div>
                 @if($cotizacion->cliente)
                 <div>
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Cliente registrado</p>
-                    <a href="{{ route('clientes.edit', $cotizacion->cliente) }}" class="text-[#CC0000] hover:underline">{{ $cotizacion->cliente->nombre }}</a>
+                    <a href="{{ route('clientes.edit', $cotizacion->cliente) }}" class="text-[#222969] hover:underline">{{ $cotizacion->cliente->nombre }}</a>
                 </div>
                 @endif
             </div>

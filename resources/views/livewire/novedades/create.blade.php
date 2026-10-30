@@ -31,7 +31,7 @@
             </div>
             <div class="flex items-end pb-0.5">
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input type="checkbox" name="destacado" class="w-4 h-4 rounded accent-[#CC0000]">
+                    <input type="checkbox" name="destacado" class="w-4 h-4 rounded accent-[#222969]">
                     <span class="text-sm font-medium text-slate-700">Destacado</span>
                 </label>
             </div>
@@ -43,7 +43,7 @@
                 @foreach($categories as $cat)
                 <label class="flex items-center gap-2.5 px-2 py-1.5 cursor-pointer hover:bg-red-50 rounded-lg transition select-none">
                     <input type="checkbox" name="selectedCategories[]" value="{{ $cat->id }}"
-                           class="w-4 h-4 rounded accent-[#CC0000]">
+                           class="w-4 h-4 rounded accent-[#222969]">
                     <span class="text-sm text-slate-700">{{ $cat->title }}</span>
                 </label>
                 @endforeach

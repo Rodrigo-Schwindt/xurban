@@ -29,4 +29,4 @@
 <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
 <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
 <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
-<meta name="theme-color" content="#ff0000">
+<meta name="theme-color" content="#141832">

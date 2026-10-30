@@ -15,8 +15,8 @@ class Seo
         $routeId = request()->route('id');
 
         $title = self::title(null);
-        $description = 'Fatan - Buloneria y fijaciones.';
-        $keywords = 'fatan, buloneria, fijaciones, ferreteria industrial';
+        $description = 'X-Urban - Soluciones integrales para trabajo en altura e izaje.';
+        $keywords = 'x-urban, proteccion en altura, sujecion de cargas, izaje de cargas, lineas de vida';
         $image = asset('favicon.png');
         $type = 'website';
         $robots = 'index, follow';
@@ -60,17 +60,17 @@ class Seo
             $title = self::title('Contacto');
         } elseif ($routeName === 'cotizaciones.create') {
             $title = self::title('Solicitar cotizacion');
-            $description = 'Formulario para solicitar cotizaciones de cortes y trabajos a medida en Fatan.';
-            $keywords = 'fatan, cotizacion, trabajos a medida, cortes';
+            $description = 'Formulario para solicitar cotizaciones de productos X-Urban.';
+            $keywords = 'X-Urban, cotizacion, proteccion en altura, izaje';
         } elseif (Str::startsWith((string) $routeName, 'cliente.')) {
             $title = self::title(self::privateTitle((string) $routeName));
-            $description = 'Zona privada de clientes Fatan.';
-            $keywords = 'fatan, zona privada';
+            $description = 'Zona privada de clientes X-Urban.';
+            $keywords = 'X-Urban, zona privada';
             $robots = 'noindex, nofollow';
         } elseif (request()->is('admin*') || $routeName === 'login') {
             $title = self::title('Panel Administrativo');
-            $description = 'Panel administrativo Fatan.';
-            $keywords = 'fatan, admin';
+            $description = 'Panel administrativo X-Urban.';
+            $keywords = 'X-Urban, admin';
             $robots = 'noindex, nofollow';
         }
 
@@ -95,7 +95,7 @@ class Seo
     {
         return config('app.name') && config('app.name') !== 'Laravel'
             ? config('app.name')
-            : 'Fatan';
+            : 'X-Urban';
     }
 
     public static function title(?string $page = null): string
@@ -133,7 +133,7 @@ class Seo
     private static function productKeywords(Product $product): string
     {
         return collect()
-            ->push('fatan')
+            ->push('X-Urban')
             ->push($product->codigo)
             ->push($product->title)
             ->push($product->category?->title)

@@ -117,7 +117,7 @@
                 {{-- Anterior --}}
                 @if($cur > 1)
                 <a href="#" data-page="{{ $cur - 1 }}" aria-label="Anterior"
-                   class="ajax-page inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">
+                   class="ajax-page inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#222969] hover:text-[#222969] transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </a>
                 @else
@@ -127,27 +127,27 @@
                 @endif
 
                 @if($start > 1)
-                <a href="#" data-page="1" class="ajax-page inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">1</a>
+                <a href="#" data-page="1" class="ajax-page inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#222969] hover:text-[#222969] transition-colors">1</a>
                 <span class="inline-flex items-center justify-center h-9 min-w-9 px-1 text-slate-400 select-none">…</span>
                 @endif
 
                 @for($i = $start; $i <= $end; $i++)
                     @if($i == $cur)
-                    <span aria-current="page" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg bg-[#CC0000] text-white text-sm font-semibold select-none">{{ $i }}</span>
+                    <span aria-current="page" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg bg-[#222969] text-white text-sm font-semibold select-none">{{ $i }}</span>
                     @else
-                    <a href="#" data-page="{{ $i }}" class="ajax-page inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">{{ $i }}</a>
+                    <a href="#" data-page="{{ $i }}" class="ajax-page inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#222969] hover:text-[#222969] transition-colors">{{ $i }}</a>
                     @endif
                 @endfor
 
                 @if($end < $last)
                 <span class="inline-flex items-center justify-center h-9 min-w-9 px-1 text-slate-400 select-none">…</span>
-                <a href="#" data-page="{{ $last }}" class="ajax-page inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">{{ $last }}</a>
+                <a href="#" data-page="{{ $last }}" class="ajax-page inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#222969] hover:text-[#222969] transition-colors">{{ $last }}</a>
                 @endif
 
                 {{-- Siguiente --}}
                 @if($cur < $last)
                 <a href="#" data-page="{{ $cur + 1 }}" aria-label="Siguiente"
-                   class="ajax-page inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">
+                   class="ajax-page inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#222969] hover:text-[#222969] transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
                 @else

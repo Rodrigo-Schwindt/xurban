@@ -14,6 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\IsAdmin::class,
         ]);
+
+        // Invitados en la zona privada → home con el modal de ingreso; el resto → login del admin
+        $middleware->redirectGuestsTo(fn ($request) => $request->is('zona-privada*')
+            ? route('cliente.login')
+            : route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

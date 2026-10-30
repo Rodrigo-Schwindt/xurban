@@ -50,15 +50,15 @@
             </div>
             <div class="flex flex-col justify-end gap-3">
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input id="p-visible" type="checkbox" name="visible" value="1" {{ old('visible', $product->visible) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#CC0000]">
+                    <input id="p-visible" type="checkbox" name="visible" value="1" {{ old('visible', $product->visible) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
                     <span class="text-sm font-medium text-slate-700">Visible en el sitio</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input id="p-destacado" type="checkbox" name="destacado" value="1" {{ old('destacado', $product->destacado) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#CC0000]">
+                    <input id="p-destacado" type="checkbox" name="destacado" value="1" {{ old('destacado', $product->destacado) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
                     <span class="text-sm font-medium text-slate-700">Destacado</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input id="p-cotizacion" type="checkbox" name="solicitar_cotizacion" value="1" {{ old('solicitar_cotizacion', $product->solicitar_cotizacion) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#CC0000]">
+                    <input id="p-cotizacion" type="checkbox" name="solicitar_cotizacion" value="1" {{ old('solicitar_cotizacion', $product->solicitar_cotizacion) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
                     <span class="text-sm font-medium text-slate-700">Solicitar cotizacion</span>
                 </label>
             </div>
@@ -98,13 +98,13 @@
                     <img src="{{ Storage::url($img->image) }}" class="w-full h-28 object-contain bg-slate-50">
                     <div class="p-2 space-y-1.5">
                         <label class="flex items-center gap-1.5 text-xs cursor-pointer">
-                            <input type="radio" name="cover_image" value="{{ $img->id }}" {{ $img->is_cover ? 'checked' : '' }} class="accent-[#CC0000]">
+                            <input type="radio" name="cover_image" value="{{ $img->id }}" {{ $img->is_cover ? 'checked' : '' }} class="accent-[#222969]">
                             <span class="text-slate-600">Portada</span>
                         </label>
                         <div class="flex items-center gap-1">
                             <span class="text-xs text-slate-400">Orden:</span>
                             <input type="text" name="image_orden[{{ $img->id }}]" value="{{ $img->orden }}"
-                                   class="w-14 border border-slate-200 rounded px-1.5 py-0.5 text-xs f-input-mono focus:outline-none focus:border-[#CC0000]">
+                                   class="w-14 border border-slate-200 rounded px-1.5 py-0.5 text-xs f-input-mono focus:outline-none focus:border-[#222969]">
                         </div>
                         <button type="button" onclick="deleteImage({{ $img->id }})"
                                 class="text-xs text-red-400 hover:text-red-600 cursor-pointer transition">Eliminar</button>
@@ -188,7 +188,7 @@ function previewNewImages(input) {
             div.className = 'relative border border-slate-200 rounded-lg overflow-hidden bg-white';
             div.innerHTML = `
                 <img src="${e.target.result}" alt="Nueva imagen" class="w-full h-28 object-contain bg-slate-50">
-                <div class="p-2"><label class="flex items-center gap-1.5 text-xs cursor-pointer"><input type="radio" name="new_cover_radio" value="${i}" onchange="document.getElementById('cover-index').value=${i}" class="accent-[#CC0000]"> <span class="text-slate-600">Portada</span></label></div>
+                <div class="p-2"><label class="flex items-center gap-1.5 text-xs cursor-pointer"><input type="radio" name="new_cover_radio" value="${i}" onchange="document.getElementById('cover-index').value=${i}" class="accent-[#222969]"> <span class="text-slate-600">Portada</span></label></div>
             `;
             container.appendChild(div);
         };

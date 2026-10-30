@@ -27,7 +27,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🎉 ¡Bienvenido a fatan!</h1>
+            <h1>🎉 ¡Bienvenido a X-Urban!</h1>
         </div>
         
         <div class="content">
@@ -91,7 +91,7 @@
                     Si tienes alguna pregunta o necesitas asistencia, no dudes en contactarnos:
                 </p>
                 <ul class="info-list">
-                    <li>📧 Email: {{ $data['contacto_email'] ?? 'info@fatan.com' }}</li>
+                    <li>📧 Email: {{ $data['contacto_email'] ?? 'info@x-urban.com.ar' }}</li>
                     @if(!empty($data['contacto_telefono']))
                     <li>📞 Teléfono: {{ $data['contacto_telefono'] }}</li>
                     @endif
@@ -104,7 +104,7 @@
 
         <div class="footer">
             <p>Este es un correo automático, por favor no respondas a este mensaje.</p>
-            <p>&copy; {{ date('Y') }} fatan. Todos los derechos reservados.</p>
+            <p>&copy; {{ date('Y') }} X-Urban. Todos los derechos reservados.</p>
         </div>
     </div>
 </body>

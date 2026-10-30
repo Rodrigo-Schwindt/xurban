@@ -105,6 +105,14 @@
                     <label class="f-label" for="mail_adm">Email</label>
                     <input type="email" id="mail_adm" name="mail_adm" value="{{ $contact->mail_adm ?? '' }}" class="f-input">
                 </div>
+                <div>
+                    <label class="f-label" for="horario">Horario de atención</label>
+                    <input type="text" id="horario" name="horario" value="{{ $contact->horario ?? '' }}" class="f-input" placeholder="Lunes a Viernes: 8hs a 18hs">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="f-label" for="maps_adm">Link de Google Maps (dirección)</label>
+                    <input type="url" id="maps_adm" name="maps_adm" value="{{ $contact->maps_adm ?? '' }}" class="f-input" placeholder="https://maps.app.goo.gl/...">
+                </div>
             </div>
         </div>
 

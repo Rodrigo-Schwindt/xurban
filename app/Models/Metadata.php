@@ -59,7 +59,7 @@ class Metadata extends Model
         $description = static::cleanText(
             $producto->title
             ?: $producto->codigo
-            ?: 'Fatan - Buloneria y fijaciones'
+            ?: 'X-Urban - Soluciones integrales para trabajo en altura e izaje.'
         );
 
         return new static([
@@ -72,7 +72,7 @@ class Metadata extends Model
     private static function productKeywords(Product $producto): string
     {
         $keywords = collect()
-            ->push('Fatan')
+            ->push('X-Urban')
             ->push($producto->codigo)
             ->push($producto->title)
             ->push($producto->category?->title)

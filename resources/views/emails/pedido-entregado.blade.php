@@ -60,7 +60,7 @@
             </div>
 
             <div class="footer">
-                Gracias por elegir fatan. Este es un correo automatico, por favor no respondas a este mensaje.
+                Gracias por elegir X-Urban. Este es un correo automatico, por favor no respondas a este mensaje.
             </div>
         </div>
     </div>

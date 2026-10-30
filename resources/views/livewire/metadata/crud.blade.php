@@ -150,33 +150,33 @@ const NOVEDADES_DATA = @json($novedades->map(fn($n) => ['id' => $n->id, 'label' 
                 </span>
                 @else
                 <a href="{{ $items->previousPageUrl() }}" rel="prev" aria-label="Anterior"
-                   class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">
+                   class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#222969] hover:text-[#222969] transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                 </a>
                 @endif
 
                 @if($items->currentPage() > 3)
-                <a href="{{ $items->url(1) }}" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">1</a>
+                <a href="{{ $items->url(1) }}" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#222969] hover:text-[#222969] transition-colors">1</a>
                 <span class="inline-flex items-center justify-center h-9 min-w-9 px-1 text-slate-400 select-none">…</span>
                 @endif
 
                 @foreach($items->getUrlRange(max(1, $items->currentPage() - 2), min($items->lastPage(), $items->currentPage() + 2)) as $page => $url)
                     @if($page === $items->currentPage())
-                    <span aria-current="page" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg bg-[#CC0000] text-white text-sm font-semibold select-none">{{ $page }}</span>
+                    <span aria-current="page" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg bg-[#222969] text-white text-sm font-semibold select-none">{{ $page }}</span>
                     @else
-                    <a href="{{ $url }}" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">{{ $page }}</a>
+                    <a href="{{ $url }}" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#222969] hover:text-[#222969] transition-colors">{{ $page }}</a>
                     @endif
                 @endforeach
 
                 @if($items->currentPage() < $items->lastPage() - 2)
                 <span class="inline-flex items-center justify-center h-9 min-w-9 px-1 text-slate-400 select-none">…</span>
-                <a href="{{ $items->url($items->lastPage()) }}" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">{{ $items->lastPage() }}</a>
+                <a href="{{ $items->url($items->lastPage()) }}" class="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-lg border border-slate-200 text-slate-600 text-sm hover:border-[#222969] hover:text-[#222969] transition-colors">{{ $items->lastPage() }}</a>
                 @endif
 
                 {{-- Siguiente --}}
                 @if($items->hasMorePages())
                 <a href="{{ $items->nextPageUrl() }}" rel="next" aria-label="Siguiente"
-                   class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#CC0000] hover:text-[#CC0000] transition-colors">
+                   class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-slate-200 text-slate-600 hover:border-[#222969] hover:text-[#222969] transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                 </a>
                 @else
@@ -321,7 +321,7 @@ function makeCombo(data, inputId, dropdownId, clearBtnId, emptyId) {
             el.className = [
                 'w-full text-left px-3 py-2 text-sm text-slate-700',
                 'hover:bg-slate-50 transition',
-                d.id == selectedId ? 'bg-red-50 font-medium text-[#CC0000]' : ''
+                d.id == selectedId ? 'bg-red-50 font-medium text-[#222969]' : ''
             ].join(' ');
             el.addEventListener('mousedown', e => {
                 e.preventDefault();

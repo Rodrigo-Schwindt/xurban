@@ -20,10 +20,10 @@
 
     <style>
         :root {
-            --ap: #CC0000;
-            --as: #FF3333;
-            --aa: #FF4444;
-            --ap-light: rgba(204,0,0,.12);
+            --ap: #222969;
+            --as: #242F62;
+            --aa: #141832;
+            --ap-light: rgba(34,41,105,.12);
         }
 
         /* ── animations ── */
@@ -44,11 +44,11 @@
             font-size:.875rem; font-weight:500;
             transition:all .18s;
         }
-        .nav-item:hover:not(.active-link) { background:#fff5f5; }
+        .nav-item:hover:not(.active-link) { background:#f1f3fa; }
         .active-link {
             background:linear-gradient(135deg, var(--ap), var(--aa));
             color:#fff !important;
-            box-shadow:0 3px 10px rgba(204,0,0,.25);
+            box-shadow:0 3px 10px rgba(34,41,105,.25);
         }
         .submenu-item { padding-left:44px; font-size:.82rem; color:#6b7280; }
         .submenu-item:hover { color:var(--as); }
@@ -65,9 +65,9 @@
         .btn-primary {
             background:linear-gradient(135deg, var(--ap), var(--as));
             color:#fff;
-            box-shadow:0 2px 6px rgba(204,0,0,.22);
+            box-shadow:0 2px 6px rgba(34,41,105,.22);
         }
-        .btn-primary:hover { filter:brightness(1.08); box-shadow:0 4px 12px rgba(204,0,0,.32); }
+        .btn-primary:hover { filter:brightness(1.08); box-shadow:0 4px 12px rgba(34,41,105,.32); }
         .btn-ghost {
             background:#f8fafc; color:#475569;
             border:1px solid #e2e8f0;
@@ -124,13 +124,13 @@
 
         /* ── upload zone ── */
         .upload-zone {
-            border:2px dashed #ffb3b3; border-radius:.75rem;
-            background:linear-gradient(135deg,#fff8f8,#fff);
+            border:2px dashed #b8bdd9; border-radius:.75rem;
+            background:linear-gradient(135deg,#f7f8fc,#fff);
             padding:1.5rem; text-align:center; cursor:pointer;
             transition:all .2s;
         }
-        .upload-zone:hover { border-color:var(--ap); background:#ffe5e5; }
-        .upload-zone svg { color:#ffaaaa; margin:0 auto .5rem; }
+        .upload-zone:hover { border-color:var(--ap); background:#e6e9f4; }
+        .upload-zone svg { color:#9aa1c8; margin:0 auto .5rem; }
         .upload-zone p { font-size:.875rem; color:#9ca3af; }
 
         .upload-hint {
@@ -186,20 +186,13 @@
     <aside
         id="admin-sidebar"
         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-        class="w-64 bg-white border-r border-red-100 shadow-xl flex flex-col fixed inset-y-0 left-0 z-40 transition-transform duration-250"
+        class="w-64 bg-white border-r border-slate-200 shadow-xl flex flex-col fixed inset-y-0 left-0 z-40 transition-transform duration-250"
     >
         {{-- Logo --}}
-        <div class="flex items-center justify-center py-4 px-5 border-b border-red-50 shrink-0">
-            @if($contact && $contact->icono_2)
-                <a href="{{ url('/') }}">
-                    <img src="{{ Storage::url($contact->icono_2) }}" class="h-16 w-auto object-contain" alt="Logo">
-                </a>
-            @else
-                <div class="h-10 w-28 rounded-lg flex items-center justify-center text-white font-bold text-sm"
-                     style="background:linear-gradient(135deg,var(--ap),var(--aa));">
-                    ADMIN
-                </div>
-            @endif
+        <div class="flex items-center justify-center py-4 px-5 border-b border-slate-100 shrink-0">
+            <a href="{{ url('/') }}" title="Ver sitio">
+                <img src="{{ $contact && $contact->icono_1 ? Storage::url($contact->icono_1) : asset('img/brand/logo-header.png') }}" class="h-14 w-auto object-contain" alt="X-Urban">
+            </a>
         </div>
 
         {{-- Nav --}}
@@ -255,7 +248,7 @@
                 </div>
             </div>
 
-            <div class="h-px bg-pink-100 my-2"></div>
+            <div class="h-px bg-slate-200 my-2"></div>
             <a href="{{ route('clientes.index') }}" class="nav-item {{ request()->routeIs('clientes.*') ? 'active-link' : 'text-gray-700' }}">
                 <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('clientes.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 Clientes
@@ -283,7 +276,7 @@
                 <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.pedidos.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 <span class="flex-1">Pedidos</span>
                 @if($pedidosPendientes > 0)
-                <span class="ml-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#CC0000] text-white text-[11px] font-semibold">{{ $pedidosPendientes }}</span>
+                <span class="ml-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#222969] text-white text-[11px] font-semibold">{{ $pedidosPendientes }}</span>
                 @endif
             </a>
 
@@ -292,7 +285,7 @@
                 Listas de precios
             </a>
 
-            <div class="h-px bg-pink-100 my-2"></div>
+            <div class="h-px bg-slate-200 my-2"></div>
 
             <a href="{{ route('admin.contacto') }}" class="nav-item {{ request()->routeIs('admin.contacto') ? 'active-link' : 'text-gray-700' }}">
                 <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.contacto') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -320,7 +313,7 @@
         </nav>
 
         {{-- Logout --}}
-        <div class="p-3 border-t border-red-100 shrink-0">
+        <div class="p-3 border-t border-slate-100 shrink-0">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn btn-primary w-full justify-center py-2.5">
@@ -332,8 +325,8 @@
     </aside>
 
     {{-- Mobile top header --}}
-    <header class="lg:hidden fixed top-0 left-0 right-0 z-20 bg-white border-b border-red-100 shadow-sm flex items-center justify-between px-4 py-3">
-        <button @click="sidebarOpen = !sidebarOpen" class="p-1.5 rounded-lg hover:bg-red-50 transition" aria-label="Menú">
+    <header class="lg:hidden fixed top-0 left-0 right-0 z-20 bg-white border-b border-slate-200 shadow-sm flex items-center justify-between px-4 py-3">
+        <button @click="sidebarOpen = !sidebarOpen" class="p-1.5 rounded-lg hover:bg-slate-100 transition" aria-label="Menú">
             <svg class="w-6 h-6" style="color:var(--ap)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
@@ -343,7 +336,7 @@
         @else
             <span class="font-bold text-sm" style="color:var(--ap)">Admin</span>
         @endif
-        <a href="{{ url('/') }}" class="p-1.5 rounded-lg hover:bg-red-50 transition" title="Ver sitio">
+        <a href="{{ url('/') }}" class="p-1.5 rounded-lg hover:bg-slate-100 transition" title="Ver sitio">
             <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
         </a>
     </header>

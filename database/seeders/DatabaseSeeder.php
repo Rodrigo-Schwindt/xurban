@@ -18,5 +18,7 @@ class DatabaseSeeder extends Seeder
                 'role'     => 'admin',
             ]
         );
+
+        $this->call(XUrbanContenidoSeeder::class);
     }
 }
