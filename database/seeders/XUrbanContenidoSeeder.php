@@ -63,7 +63,7 @@ class XUrbanContenidoSeeder extends Seeder
     /** Copia un asset del seeder al disco public y devuelve la ruta guardada (busca .jpg o .png) */
     private function subir(string $carpeta, string $nombre, string $destino): ?string
     {
-        foreach (['jpg', 'png'] as $ext) {
+        foreach (['jpg', 'png', 'svg'] as $ext) {
             $origen = database_path("seeders/assets/{$carpeta}/{$nombre}.{$ext}");
             if (is_file($origen)) {
                 $ruta = "{$destino}/{$nombre}.{$ext}";
@@ -177,9 +177,12 @@ class XUrbanContenidoSeeder extends Seeder
             }
 
             if ($producto->characteristics()->doesntExist()) {
+                // Columnas de la tabla técnica del frame "Sujeción de cargas B" (Tensor y Terminal con ícono)
                 $producto->characteristics()->createMany([
-                    ['nombre' => 'Largo (m)', 'valor' => '3m', 'orden' => '1'],
-                    ['nombre' => 'CMR', 'valor' => '750 kg', 'orden' => '2'],
+                    ['nombre' => 'Tensor', 'valor' => 'Crique', 'imagen' => $this->subir('caracteristicas', 'tensor', 'characteristics'), 'orden' => '1'],
+                    ['nombre' => 'Terminal', 'valor' => 'Gancho S', 'imagen' => $this->subir('caracteristicas', 'terminal', 'characteristics'), 'orden' => '2'],
+                    ['nombre' => 'Largo (m)', 'valor' => '3m', 'orden' => '3'],
+                    ['nombre' => 'CMR', 'valor' => '750 kg', 'orden' => '4'],
                 ]);
             }
         }

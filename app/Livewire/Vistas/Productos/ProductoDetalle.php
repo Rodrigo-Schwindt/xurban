@@ -28,7 +28,7 @@ class ProductoDetalle extends Component
             ->where('product_category_id', $this->product->product_category_id)
             ->where('id', '!=', $this->product->id)
             ->inRandomOrder()
-            ->limit(4)
+            ->limit(3)
             ->get();
 
         // Un distribuidor logueado ve la ficha dentro de la zona privada y con su precio en USD

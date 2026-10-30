@@ -26,9 +26,9 @@
         <span class="w-[104px] h-full shrink-0 bg-[#f8f8f8] flex items-center justify-center">
             <img src="{{ $iconoUrl }}" alt="" class="max-h-[49px] max-w-[88px] object-contain">
         </span>
-        <span class="flex-1 px-[24px] text-[16px] text-black truncate">{{ $titulo }}</span>
+        <span class="flex-1 px-[18px] text-[16px] leading-[normal] text-black truncate">{{ $titulo }}</span>
         @if($url)
-            <img src="{{ asset('img/icons/download.svg') }}" alt="Descargar" width="16" height="16" class="mr-[24px] shrink-0 group-hover:translate-y-0.5 transition-transform">
+            <img src="{{ asset('img/icons/download.svg') }}" alt="Descargar" width="16" height="16" class="mr-[28px] shrink-0 group-hover:translate-y-0.5 transition-transform">
         @endif
     </{{ $tag }}>
 @endif
