@@ -7,10 +7,10 @@
     ) : '';
 
     $topLinks = [
-        ['label' => 'Certificados de calidad', 'href' => url('/zona-privada/certificados'), 'active' => 'zona-privada/certificados*'],
+        ['label' => 'Certificados de calidad', 'href' => route('cliente.certificados'), 'active' => 'zona-privada/certificados*'],
         ['label' => 'Cuenta corriente',        'href' => route('cliente.cuenta-corriente'),  'active' => 'zona-privada/cuenta-corriente*'],
         ['label' => 'Info de pagos',           'href' => route('cliente.info-pagos'),        'active' => 'zona-privada/info-pagos*'],
-        ['label' => 'Descargas',               'href' => url('/zona-privada/descargas'),     'active' => 'zona-privada/descargas*'],
+        ['label' => 'Descargas',               'href' => route('cliente.descargas'),     'active' => 'zona-privada/descargas*'],
         ['label' => 'Lista de precios',        'href' => route('cliente.precios'),           'active' => 'zona-privada/precios*'],
     ];
     $bottomLinks = [

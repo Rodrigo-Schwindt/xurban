@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $money = fn ($v) => '$' . number_format((float) $v, 2, ',', '.');
+    $money = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
     [$estadoClasses, $estadoLabel] = [
         'entregado' => ['bg-green-100 text-green-700', 'Entregado'],
         'cancelado' => ['bg-slate-100 text-slate-600', 'Cancelado'],
@@ -175,7 +175,9 @@
                 <div class="flex justify-between"><dt class="text-slate-500">Entrega</dt><dd>{{ $money($pedido->costo_entrega) }}</dd></div>
                 @endif
                 @if((float) $pedido->iva_monto > 0)
-                <div class="flex justify-between"><dt class="text-slate-500">IVA ({{ (float) $pedido->iva_porcentaje }}%)</dt><dd>{{ $money($pedido->iva_monto) }}</dd></div>
+@foreach(($pedido->iva_detalle ?: ((float) $pedido->iva_monto > 0 ? [(string) (float) $pedido->iva_porcentaje => $pedido->iva_monto] : [])) as $ivaAlic => $ivaMonto)
+                <div class="flex justify-between"><dt class="text-slate-500">IVA ({{ (float) $ivaAlic }}%)</dt><dd>{{ $money($ivaMonto) }}</dd></div>
+@endforeach
                 @endif
                 <div class="flex justify-between pt-2 border-t border-slate-100 text-base font-semibold text-slate-800">
                     <dt>Total</dt><dd>{{ $money($pedido->total) }}</dd>

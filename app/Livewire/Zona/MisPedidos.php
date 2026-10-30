@@ -41,28 +41,24 @@ class MisPedidos extends Component
         }
 
         $clienteId = Auth::guard('cliente')->id();
+        $agregados = 0;
 
+        // A precio actual y solo lo que sigue disponible para distribuidores
         foreach ($pedido->items as $item) {
-            if (! $item->producto) {
-                continue;
-            }
-
-            $existente = Carrito::where('cliente_id', $clienteId)
-                ->where('producto_id', $item->producto_id)
-                ->first();
-
-            if ($existente) {
-                $existente->increment('cantidad', $item->cantidad);
-            } else {
-                Carrito::create([
-                    'cliente_id'      => $clienteId,
-                    'producto_id'     => $item->producto_id,
-                    'cantidad'        => $item->cantidad,
-                    'precio_unitario' => $item->producto->precio ?? 0,
-                ]);
+            if ($item->producto && $item->producto->visible && $item->producto->vendibleDistribuidor()) {
+                Carrito::agregar($clienteId, $item->producto, (int) $item->cantidad);
+                $agregados++;
             }
         }
 
+        if (! $agregados) {
+            $this->dispatch('show-toast', ['message' => 'Los productos de ese pedido ya no están disponibles.', 'type' => 'error']);
+            return;
+        }
+
+        $this->redirectRoute('cliente.carrito', navigate: true);
+        session()->flash('toast', ['message' => "Agregamos {$agregados} producto(s) al carrito.", 'type' => 'success']);
+        return;
         $this->dispatch('show-toast', ['message' => 'Productos agregados al carrito', 'type' => 'success']);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Livewire\Vistas\Productos;
 
 use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -30,6 +31,12 @@ class ProductoDetalle extends Component
             ->limit(4)
             ->get();
 
-        return view('livewire.vistas.productos.producto-detalle', compact('related'));
+        // Un distribuidor logueado ve la ficha dentro de la zona privada y con su precio en USD
+        $cliente = Auth::guard('cliente')->user();
+        $cliente?->loadMissing('categoriaDescuentos');
+
+        return view('livewire.vistas.productos.producto-detalle', compact('related', 'cliente'))
+            ->layout($cliente ? 'layouts.zone' : 'layouts.public')
+            ->title($this->product->title . ' | X-Urban');
     }
 }

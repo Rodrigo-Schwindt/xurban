@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 class LoginModal extends Component
 {
@@ -163,24 +164,28 @@ class LoginModal extends Component
             return;
         }
 
-        // Intentar con email
-        if (Auth::guard('cliente')->attempt([
-            'email'    => $this->username,
-            'password' => $this->password,
-            'activo'   => true,
-        ], $this->remember)) {
-            return redirect()->route('cliente.productos');
+        // Límite de intentos por usuario + IP (en fatan no había ninguno)
+        $clave = 'login-cliente:' . mb_strtolower(trim($this->username)) . '|' . request()->ip();
+        if (RateLimiter::tooManyAttempts($clave, 5)) {
+            $this->error = 'Demasiados intentos. Probá de nuevo en ' . RateLimiter::availableIn($clave) . ' segundos.';
+            return;
         }
 
-        // Intentar con usuario
-        if (Auth::guard('cliente')->attempt([
-            'usuario'  => $this->username,
-            'password' => $this->password,
-            'activo'   => true,
-        ], $this->remember)) {
-            return redirect()->route('cliente.productos');
+        // Se acepta email o nombre de usuario
+        foreach (['email', 'usuario'] as $campo) {
+            if (Auth::guard('cliente')->attempt([
+                $campo     => $this->username,
+                'password' => $this->password,
+                'activo'   => true,
+            ], $this->remember)) {
+                RateLimiter::clear($clave);
+                session()->regenerate();
+
+                return redirect()->route('cliente.productos');
+            }
         }
 
+        RateLimiter::hit($clave, 60);
         $this->error = 'Las credenciales no coinciden o el usuario está deshabilitado.';
         $this->password = '';
     }

@@ -111,16 +111,30 @@ class SitioPublicoTest extends TestCase
         $this->assertSame($producto->id, Cotizacion::first()->product_id);
     }
 
-    public function test_sin_sesion_el_carrito_abre_el_login(): void
+    public function test_el_publico_suma_al_carrito_de_la_tienda_sin_cuenta(): void
     {
-        Livewire::test(AgregarAlCarrito::class, ['productId' => Product::first()->id])
+        $producto = Product::first();
+
+        Livewire::test(AgregarAlCarrito::class, ['productId' => $producto->id])
+            ->call('incrementar')
+            ->call('agregar')
+            ->assertDispatched('abrir-carrito')
+            ->call('agregar');
+
+        $this->assertSame(3, \App\Support\CarritoTienda::items()[$producto->id]);
+        $this->assertSame(0, Carrito::count()); // no toca el carrito de distribuidores
+    }
+
+    public function test_en_la_zona_sin_sesion_el_carrito_abre_el_login(): void
+    {
+        Livewire::test(AgregarAlCarrito::class, ['productId' => Product::first()->id, 'zona' => true])
             ->call('agregar')
             ->assertDispatched('open-login');
 
         $this->assertSame(0, Carrito::count());
     }
 
-    public function test_un_distribuidor_suma_productos_al_carrito(): void
+    public function test_un_distribuidor_suma_productos_al_pedido_en_usd(): void
     {
         $cliente = Cliente::create([
             'usuario' => 'dist', 'password' => bcrypt('secreto'), 'nombre' => 'Distribuidor Test',
@@ -130,27 +144,33 @@ class SitioPublicoTest extends TestCase
 
         $this->actingAs($cliente, 'cliente');
 
-        Livewire::test(AgregarAlCarrito::class, ['productId' => $producto->id])
+        Livewire::test(AgregarAlCarrito::class, ['productId' => $producto->id, 'zona' => true])
             ->call('incrementar')
             ->call('agregar')
             ->call('agregar');
 
-        $this->assertSame(3, Carrito::where('cliente_id', $cliente->id)->where('producto_id', $producto->id)->value('cantidad'));
+        $item = Carrito::where('cliente_id', $cliente->id)->where('producto_id', $producto->id)->first();
+        $this->assertSame(3, $item->cantidad);
+        $this->assertEquals(10, (float) $item->precio_unitario); // precio_usd del seeder
     }
 
-    public function test_los_productos_que_se_consultan_no_van_al_carrito(): void
+    public function test_los_productos_que_se_consultan_no_van_al_carrito_de_la_tienda(): void
     {
-        $cliente = Cliente::create([
-            'usuario' => 'dist2', 'password' => bcrypt('secreto'), 'nombre' => 'Distribuidor Test',
-            'email' => 'dist2@example.com', 'activo' => true,
-        ]);
         $proteccion = ProductCategory::where('title', 'Protección en altura')->first();
         $producto = Product::create(['title' => 'Arnés', 'product_category_id' => $proteccion->id, 'visible' => true, 'precio' => 1000]);
 
-        $this->actingAs($cliente, 'cliente');
+        Livewire::test(AgregarAlCarrito::class, ['productId' => $producto->id])->call('agregar');
+
+        $this->assertSame([], \App\Support\CarritoTienda::items());
+    }
+
+    public function test_sin_stock_no_se_puede_comprar_en_la_tienda(): void
+    {
+        $producto = Product::first();
+        $producto->update(['con_stock' => false]);
 
         Livewire::test(AgregarAlCarrito::class, ['productId' => $producto->id])->call('agregar');
 
-        $this->assertSame(0, Carrito::count());
+        $this->assertSame([], \App\Support\CarritoTienda::items());
     }
 }

@@ -36,6 +36,27 @@ class XUrbanContenidoSeeder extends Seeder
         $this->distribuidores();
         $this->novedades();
         $this->slider();
+        $this->tienda();
+    }
+
+    /** Zonas de envío y datos de la tienda de ejemplo (editables en Admin → Tienda: pagos y envíos) */
+    private function tienda(): void
+    {
+        if (\App\Models\ZonaEnvio::doesntExist()) {
+            \App\Models\ZonaEnvio::create(['nombre' => 'AMBA', 'cp_desde' => 1000, 'cp_hasta' => 1999, 'costo' => 8000, 'demora' => '24 a 48 hs', 'activo' => true]);
+            \App\Models\ZonaEnvio::create(['nombre' => 'Interior del país', 'cp_desde' => 2000, 'cp_hasta' => 9999, 'costo' => 15000, 'demora' => '3 a 5 días hábiles', 'activo' => true]);
+        }
+
+        $config = \App\Models\CarritoConfig::first() ?? new \App\Models\CarritoConfig();
+        $config->tienda_envio_gratis_desde ??= 100000;
+        // Formas de entrega del carrito de distribuidores (costo 0 = se coordina)
+        $config->tipos_entrega = $config->tipos_entrega ?: [
+            ['nombre' => 'Retiro por fábrica', 'costo' => 0],
+            ['nombre' => 'Envío AMBA', 'costo' => 0],
+            ['nombre' => 'Envío expreso (Interior del país)', 'costo' => 0],
+        ];
+        $config->tienda_info_transferencia ??= '<p>Titular: X-Urban<br>Banco: (completar)<br>CBU: (completar)<br>Alias: (completar)<br>CUIT: (completar)</p>';
+        $config->save();
     }
 
     /** Copia un asset del seeder al disco public y devuelve la ruta guardada (busca .jpg o .png) */
@@ -147,6 +168,7 @@ class XUrbanContenidoSeeder extends Seeder
                 'visible' => true,
                 'destacado' => true,
                 'precio' => 150000,
+                'precio_usd' => 10,
             ]);
 
             if ($producto->images()->doesntExist() && ($ruta = $this->subir('productos', $codigo, 'products'))) {

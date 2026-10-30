@@ -56,9 +56,22 @@
                 <input id="p-orden" type="text" name="orden" value="{{ old('orden', $product->orden) }}" class="f-input f-input-mono" placeholder="AA">
             </div>
             <div>
-                <label for="p-precio" class="f-label">Precio por unidad ($)</label>
+                <label for="p-precio" class="f-label">Precio tienda online ($ pesos, IVA incluido)</label>
                 <input id="p-precio" type="number" name="precio" value="{{ old('precio', $product->precio) }}" min="0" step="0.01" class="f-input">
-                <p class="f-hint">Sin precio (o con "Solicitar cotización") el sitio muestra el botón <b>Consultar</b> en vez del carrito.</p>
+                <p class="f-hint">Lo paga el público en la tienda. Sin precio (o con "Solicitar cotización") se muestra <b>Consultar</b>.</p>
+            </div>
+            <div>
+                <label for="p-precio-usd" class="f-label">Precio distribuidores (USD de lista, sin IVA)</label>
+                <input id="p-precio-usd" type="number" name="precio_usd" value="{{ old('precio_usd', $product->precio_usd) }}" min="0" step="0.01" class="f-input">
+                <p class="f-hint">En la zona privada se le aplican los descuentos de cada cliente. Sin precio el distribuidor ve "Consultar precio".</p>
+            </div>
+            <div>
+                <label for="p-iva" class="f-label">Alícuota de IVA (pedidos de distribuidores)</label>
+                <select id="p-iva" name="iva" class="f-select">
+                    @foreach(['21' => '21%', '10.5' => '10,5%', '27' => '27%', '0' => 'Exento'] as $valor => $label)
+                        <option value="{{ $valor }}" @selected((float) old('iva', $product->iva ?? 21) === (float) $valor)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
                 <label for="p-unidades" class="f-label">Unidades por paquete</label>
@@ -68,6 +81,10 @@
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                     <input type="checkbox" name="visible" value="1" {{ old('visible', $editando ? $product->visible : true) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
                     <span class="text-sm font-medium text-slate-700">Visible en el sitio</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" name="con_stock" value="1" {{ old('con_stock', $editando ? $product->con_stock : true) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
+                    <span class="text-sm font-medium text-slate-700">Con stock</span>
                 </label>
                 <label class="flex items-center gap-2.5 cursor-pointer select-none">
                     <input type="checkbox" name="destacado" value="1" {{ old('destacado', $product->destacado) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">

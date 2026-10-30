@@ -314,6 +314,34 @@
                 Listas de precios
             </a>
 
+            <a href="{{ route('admin.ordenes-compra.index') }}" class="nav-item {{ request()->routeIs('admin.ordenes-compra.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.ordenes-compra.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                <span class="flex-1">Órdenes de compra</span>
+                @if($ocNuevas = \App\Models\OrdenCompra::whereNull('leida_at')->count())
+                <span class="ml-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#222969] text-white text-[11px] font-semibold">{{ $ocNuevas }}</span>
+                @endif
+            </a>
+
+            <a href="{{ route('admin.certificados-lote.index') }}" class="nav-item {{ request()->routeIs('admin.certificados-lote.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.certificados-lote.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                Certificados por lote
+            </a>
+
+            <div class="h-px bg-slate-200 my-2"></div>
+
+            {{-- Tienda online (consumidor final) --}}
+            <a href="{{ route('admin.ventas.index') }}" class="nav-item {{ request()->routeIs('admin.ventas.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.ventas.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span class="flex-1">Ventas tienda online</span>
+                @if($ventasPorPreparar = \App\Models\Venta::where('estado', 'pagada')->count())
+                <span class="ml-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#222969] text-white text-[11px] font-semibold" title="Pagadas para preparar">{{ $ventasPorPreparar }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.tienda.config') }}" class="nav-item {{ request()->routeIs('admin.tienda.*') ? 'active-link' : 'text-gray-700' }}">
+                <svg class="w-4.5 h-4.5 shrink-0" style="{{ request()->routeIs('admin.tienda.*') ? '' : 'color:var(--as)' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+                Tienda: pagos y envíos
+            </a>
+
             <div class="h-px bg-slate-200 my-2"></div>
 
             <a href="{{ route('admin.contacto') }}" class="nav-item {{ request()->routeIs('admin.contacto') ? 'active-link' : 'text-gray-700' }}">

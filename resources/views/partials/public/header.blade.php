@@ -62,6 +62,9 @@
             @endif
         </nav>
 
+        <div class="lg:hidden ml-auto mr-1 flex items-center">
+            @include('partials.public.boton-carrito', ['icono' => 'brightness-0 w-[22px] h-[22px]'])
+        </div>
         <button @click="open = true" class="lg:hidden flex flex-col justify-center items-end gap-[6px] w-[38px] h-[38px]" aria-label="Abrir menú">
             <span class="block w-8 h-[3px] bg-xu-blue rounded"></span>
             <span class="block w-6 h-[3px] bg-xu-blue rounded"></span>
@@ -90,17 +93,12 @@
                     <a wire:navigate href="{{ route('cliente.productos') }}" title="Zona privada">
                         <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18">
                     </a>
-                    <a wire:navigate href="{{ route('cliente.carrito') }}" title="Carrito">
-                        <img src="{{ asset('img/icons/cart.svg') }}" alt="" width="18" height="18">
-                    </a>
                 @else
-                    <button type="button" @click="Livewire.dispatch('open-login')" title="Ingresar">
+                    <button type="button" @click="Livewire.dispatch('open-login')" title="Ingresar (distribuidores)">
                         <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18">
                     </button>
-                    <button type="button" @click="Livewire.dispatch('open-login')" title="Carrito">
-                        <img src="{{ asset('img/icons/cart.svg') }}" alt="" width="18" height="18">
-                    </button>
                 @endif
+                @include('partials.public.boton-carrito')
                 <span class="block w-px h-[32px] bg-white/70"></span>
                 <button type="button" @click="search = !search; $nextTick(() => $refs.q?.focus())" title="Buscar">
                     <img src="{{ asset('img/icons/search.svg') }}" alt="" width="18" height="18">

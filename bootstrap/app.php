@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\IsAdmin::class,
         ]);
 
+        // Mercado Pago llama al webhook sin token CSRF (la autenticidad se verifica contra su API)
+        $middleware->validateCsrfTokens(except: ['webhooks/mercadopago']);
+
         // Invitados en la zona privada → home con el modal de ingreso; el resto → login del admin
         $middleware->redirectGuestsTo(fn ($request) => $request->is('zona-privada*')
             ? route('cliente.login')

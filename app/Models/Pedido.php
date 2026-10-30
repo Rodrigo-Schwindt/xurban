@@ -11,12 +11,13 @@ class Pedido extends Model
         'archivo_path', 'archivo_nombre',
         'subtotal', 'descuento_porcentaje', 'descuento_monto',
         'descuento_pago', 'total',
-        'tipo_entrega', 'costo_entrega', 'iva_porcentaje', 'iva_monto',
+        'tipo_entrega', 'costo_entrega', 'iva_porcentaje', 'iva_monto', 'iva_detalle',
         'fecha_compra', 'fecha_entrega', 'entregado', 'fecha_entregado', 'cancelado',
     ];
 
     protected $casts = [
         'entregado' => 'boolean',
+        'iva_detalle' => 'array',
         'cancelado' => 'boolean',
         'fecha_compra' => 'datetime',
         'fecha_entregado' => 'datetime',

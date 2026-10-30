@@ -1,5 +1,5 @@
 @php
-    $money = fn ($v) => '$' . number_format((float) $v, 2, ',', '.');
+    $money = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
     $pct = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',') . '%';
     $cliente = $pedido->cliente;
     $montoDescPago = (float) $pedido->subtotal * (float) $pedido->descuento_pago / 100;
@@ -116,7 +116,9 @@
                     <tr><td class="right">Entrega</td><td class="right">{{ $money($pedido->costo_entrega) }}</td></tr>
                     @endif
                     @if((float) $pedido->iva_monto > 0)
-                    <tr><td class="right">IVA ({{ $pct($pedido->iva_porcentaje) }})</td><td class="right">{{ $money($pedido->iva_monto) }}</td></tr>
+@foreach(($pedido->iva_detalle ?: ((float) $pedido->iva_monto > 0 ? [(string) (float) $pedido->iva_porcentaje => $pedido->iva_monto] : [])) as $ivaAlic => $ivaMonto)
+                    <tr><td class="right">IVA ({{ $pct($ivaAlic) }})</td><td class="right">{{ $money($ivaMonto) }}</td></tr>
+@endforeach
                     @endif
                     <tr class="grand-total"><td class="right">TOTAL</td><td class="right">{{ $money($pedido->total) }}</td></tr>
                 </table>

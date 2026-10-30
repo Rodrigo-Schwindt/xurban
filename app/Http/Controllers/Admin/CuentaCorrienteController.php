@@ -29,6 +29,16 @@ class CuentaCorrienteController extends Controller
         return view('livewire.cuenta-corriente.index', compact('clientes', 'clienteSeleccionado', 'movimientos'));
     }
 
+    /** Columnas de la cuenta corriente del Figma (vencimiento, tipo y saldos) */
+    private const REGLAS_EXTRA = [
+        'vencimiento'           => 'nullable|date',
+        'tipo'                  => 'nullable|string|max:20',
+        'haber'                 => 'nullable|numeric',
+        'saldo'                 => 'nullable|numeric',
+        'importe_origen'        => 'nullable|numeric',
+        'importe_moneda_origen' => 'nullable|numeric',
+    ];
+
     public function store(Request $request)
     {
         $request->validate([
@@ -38,7 +48,7 @@ class CuentaCorrienteController extends Controller
             'numero_factura' => 'nullable|string|max:255',
             'importe'        => 'required|numeric|min:0',
             'archivo'        => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
-        ]);
+        ] + self::REGLAS_EXTRA);
 
         $archivo = $request->file('archivo');
         $path    = $archivo->store('cuenta-corriente', 'public');
@@ -51,7 +61,7 @@ class CuentaCorrienteController extends Controller
             'importe'        => $request->importe,
             'archivo_path'   => $path,
             'archivo_nombre' => $archivo->getClientOriginalName(),
-        ]);
+        ] + $request->only(array_keys(self::REGLAS_EXTRA)));
 
         return redirect()->route('admin.cuenta-corriente', ['cliente' => $request->cliente_id])
             ->with('success', 'Movimiento agregado correctamente');
@@ -65,13 +75,19 @@ class CuentaCorrienteController extends Controller
             'numero_factura' => 'nullable|string|max:255',
             'importe'        => 'required|numeric|min:0',
             'archivo'        => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
-        ]);
+        ] + self::REGLAS_EXTRA);
 
         $movimiento = CuentaCorriente::findOrFail($id);
         $movimiento->fecha          = $request->fecha;
         $movimiento->numero_pedido  = $request->numero_pedido;
         $movimiento->numero_factura = $request->numero_factura;
         $movimiento->importe        = $request->importe;
+        // Solo se tocan las columnas extra que vienen en el formulario (la tabla edita algunas)
+        foreach (array_keys(self::REGLAS_EXTRA) as $campo) {
+            if ($request->exists($campo)) {
+                $movimiento->{$campo} = $request->input($campo) === '' ? null : $request->input($campo);
+            }
+        }
 
         if ($request->hasFile('archivo')) {
             if ($movimiento->archivo_path) {

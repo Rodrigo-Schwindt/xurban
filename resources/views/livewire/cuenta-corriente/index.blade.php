@@ -76,6 +76,34 @@
                 </button>
             </div>
         </div>
+        {{-- Columnas que muestra la cuenta corriente de la zona privada (Figma) --}}
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2" for="cc-venc">Vencimiento</label>
+                <input id="cc-venc" type="date" name="vencimiento" value="{{ old('vencimiento') }}" class="f-input">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2" for="cc-tipo">Tipo</label>
+                <input id="cc-tipo" type="text" name="tipo" value="{{ old('tipo') }}" class="f-input" placeholder="RCC, FAC, NC…">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2" for="cc-haber">Haber</label>
+                <input id="cc-haber" type="number" step="0.01" name="haber" value="{{ old('haber') }}" class="f-input">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2" for="cc-saldo">Saldo</label>
+                <input id="cc-saldo" type="number" step="0.01" name="saldo" value="{{ old('saldo') }}" class="f-input">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2" for="cc-orig">Importe origen</label>
+                <input id="cc-orig" type="number" step="0.01" name="importe_origen" value="{{ old('importe_origen') }}" class="f-input">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2" for="cc-mon">Bruto moneda origen</label>
+                <input id="cc-mon" type="number" step="0.01" name="importe_moneda_origen" value="{{ old('importe_moneda_origen') }}" class="f-input">
+            </div>
+        </div>
+        <p class="f-hint">El "Saldo vencido" del distribuidor suma los saldos con vencimiento pasado.</p>
         @if($errors->any())
         <p class="text-sm text-red-600">Revisá los campos obligatorios (fecha, importe y archivo).</p>
         @endif
@@ -94,6 +122,9 @@
                         <th class="p-3 text-left">Nº de pedido</th>
                         <th class="p-3 text-left">Nº de factura</th>
                         <th class="p-3 text-left w-[150px]">Importe</th>
+                        <th class="p-3 text-left w-[150px]">Vencimiento</th>
+                        <th class="p-3 text-left w-[90px]">Tipo</th>
+                        <th class="p-3 text-left w-[130px]">Saldo</th>
                         <th class="p-3 text-left">Archivo</th>
                         <th class="p-3 text-center w-[160px]">Acciones</th>
                     </tr>
@@ -119,6 +150,18 @@
                                 <input type="number" name="importe" value="{{ $mov->importe }}" step="0.01" min="0" form="form-mov-{{ $mov->id }}"
                                        class="w-full pl-6 pr-2 py-1.5 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm">
                             </div>
+                        </td>
+                        <td class="p-3">
+                            <input type="date" name="vencimiento" value="{{ $mov->vencimiento?->format('Y-m-d') }}" form="form-mov-{{ $mov->id }}" aria-label="Vencimiento"
+                                   class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm {{ $mov->vencido ? 'text-red-600' : '' }}">
+                        </td>
+                        <td class="p-3">
+                            <input type="text" name="tipo" value="{{ $mov->tipo }}" form="form-mov-{{ $mov->id }}" aria-label="Tipo"
+                                   class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm">
+                        </td>
+                        <td class="p-3">
+                            <input type="number" step="0.01" name="saldo" value="{{ $mov->saldo }}" form="form-mov-{{ $mov->id }}" aria-label="Saldo"
+                                   class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm">
                         </td>
                         <td class="p-3">
                             <a href="{{ \Storage::url($mov->archivo_path) }}" target="_blank"

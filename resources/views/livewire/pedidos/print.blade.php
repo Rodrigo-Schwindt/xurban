@@ -1,5 +1,5 @@
 @php
-    $money = fn ($v) => '$' . number_format((float) $v, 2, ',', '.');
+    $money = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
     $estadoLabel = ['entregado' => 'Entregado', 'cancelado' => 'Cancelado', 'pendiente' => 'Pendiente'][$pedido->estado];
     $fechaCompra = $pedido->fecha_compra ?? $pedido->created_at;
     $cliente = $pedido->cliente;
@@ -153,7 +153,9 @@
             <div><span>Entrega</span><span>{{ $money($pedido->costo_entrega) }}</span></div>
             @endif
             @if((float) $pedido->iva_monto > 0)
-            <div><span>IVA ({{ (float) $pedido->iva_porcentaje }}%)</span><span>{{ $money($pedido->iva_monto) }}</span></div>
+@foreach(($pedido->iva_detalle ?: ((float) $pedido->iva_monto > 0 ? [(string) (float) $pedido->iva_porcentaje => $pedido->iva_monto] : [])) as $ivaAlic => $ivaMonto)
+            <div><span>IVA ({{ (float) $ivaAlic }}%)</span><span>{{ $money($ivaMonto) }}</span></div>
+@endforeach
             @endif
             <div class="total"><span>Total</span><span>{{ $money($pedido->total) }}</span></div>
         </div>

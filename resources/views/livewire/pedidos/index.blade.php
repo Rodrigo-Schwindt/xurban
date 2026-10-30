@@ -80,7 +80,7 @@
                     </td>
                     <td class="px-4 py-3 text-center hidden lg:table-cell">{{ $pedido->items_count }}</td>
                     <td class="px-4 py-3 text-right whitespace-nowrap font-medium">
-                        ${{ number_format((float) $pedido->total, 2, ',', '.') }}
+                        USD {{ number_format((float) $pedido->total, 2, ',', '.') }}
                     </td>
                     <td class="px-4 py-3 text-center">
                         @php

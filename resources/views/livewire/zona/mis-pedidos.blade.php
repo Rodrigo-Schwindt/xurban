@@ -1,112 +1,54 @@
-<div x-data="{ show: false }"
-    x-init="setTimeout(() => show = true, 50)"
-    x-show="show"
-    x-transition:enter="transition ease-out duration-500"
-    x-transition:enter-start="opacity-0 transform -translate-y-4"
-    x-transition:enter-end="opacity-100 transform translate-y-0">
-    <div class=" py-[24px]">
-        <div class="max-w-[1224px] mx-auto px-4 lg:px-0">
-            <nav class="flex items-center gap-2 text-[13px]">
-                <a wire:navigate href="{{ route('cliente.productos') }}" class="text-black font-bold">Inicio</a>
-                <span class="text-black">/</span>
-                <span class="text-black">Histórico de pedidos</span>
-            </nav>
-        </div>
-    </div>
+<div>
+    @php $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.'); @endphp
 
-    <div class="max-w-[1224px] mx-auto px-4 lg:px-0 py-12">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[95px] pb-[100px]">
+        <h1 class="sr-only">Mis pedidos</h1>
 
         @if($pedidos->isEmpty())
-        <div class="text-center py-20">
-            <svg class="w-14 h-14 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-            </svg>
-            <p class="text-[#777] text-[16px]">Todavía no tenés pedidos</p>
-            <a wire:navigate href="{{ route('cliente.productos') }}"
-               class="mt-4 inline-block px-8 h-[44px] leading-[44px] rounded-[4px] bg-[#F00] text-white text-[15px] hover:bg-[#cc0000] transition-colors">
-                Ver productos
-            </a>
-        </div>
+            <div class="py-20 text-center">
+                <p class="text-[18px] text-black">Todavía no hiciste pedidos.</p>
+                <x-btn :href="route('cliente.productos')" wire:navigate class="mt-6">Ver productos</x-btn>
+            </div>
         @else
-        <div class="overflow-x-auto rounded-t-[8px]">
-            <table class="w-full border-collapse min-w-[880px]">
-                <thead>
-                    <tr class="bg-[#202020] h-[52px] text-[14px] sm:text-[16px] text-white">
-                        <th class="text-left w-[72px] sm:w-[100px]"></th>
-                        <th class="text-left pl-1">Fecha</th>
-                        <th class="text-left px-4 whitespace-nowrap">Nº de pedido</th>
-                        <th class="text-left px-4 whitespace-nowrap">Estado</th>
-                        <th class="text-left px-4 whitespace-nowrap">Importe</th>
-                        <th class="text-right pr-4 w-[320px]"></th>
-                    </tr>
-                </thead>
-
-                <tbody class="bg-white">
-                    <tr><td colspan="6" class="h-[14px]"></td></tr>
-
-                    @foreach($pedidos as $pedido)
-                    <tr class="h-[72px]">
-                        {{-- Icono --}}
-                        <td class="pr-18 pb-[10px]">
-                            <div class="w-[80px] h-[80px] rounded-[6px] bg-[#F5F5F5] flex items-center justify-center">
-                               <svg xmlns="http://www.w3.org/2000/svg" width="43" height="43" viewBox="0 0 43 43" fill="none">
-  <path d="M10.7497 39.4167V7.16667C10.7497 6.21631 11.1272 5.30488 11.7992 4.63287C12.4712 3.96086 13.3826 3.58334 14.333 3.58334H28.6663C29.6167 3.58334 30.5281 3.96086 31.2001 4.63287C31.8721 5.30488 32.2497 6.21631 32.2497 7.16667V39.4167M10.7497 39.4167H32.2497M10.7497 39.4167H7.16634C6.21598 39.4167 5.30455 39.0391 4.63254 38.3671C3.96054 37.6951 3.58301 36.7837 3.58301 35.8333V25.0833C3.58301 24.133 3.96054 23.2215 4.63254 22.5495C5.30455 21.8775 6.21598 21.5 7.16634 21.5H10.7497M32.2497 39.4167H35.833C36.7834 39.4167 37.6948 39.0391 38.3668 38.3671C39.0388 37.6951 39.4163 36.7837 39.4163 35.8333V19.7083C39.4163 18.758 39.0388 17.8465 38.3668 17.1745C37.6948 16.5025 36.7834 16.125 35.833 16.125H32.2497M17.9163 10.75H25.083M17.9163 17.9167H25.083M17.9163 25.0833H25.083M17.9163 32.25H25.083" stroke="#FF0000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-                            </div>
-                        </td>
-
-                        {{-- Fecha --}}
-                        <td class="pl-1 text-black font-inter text-[14px] sm:text-[16px] font-normal whitespace-nowrap">
-                            {{ $pedido->fecha_compra?->format('d/m/Y') ?? '—' }}
-                        </td>
-
-                        {{-- Nº de pedido --}}
-                        <td class="px-4 text-black/70 font-inter text-[14px] sm:text-[16px] whitespace-nowrap">
-                            {{ $pedido->numero_pedido }}
-                        </td>
-
-                        {{-- Estado --}}
-                        <td class="px-4 whitespace-nowrap">
-                            @if($pedido->cancelado)
-                                <span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[12px] font-medium">Cancelado</span>
-                            @elseif($pedido->entregado)
-                                <span class="px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 text-[12px] font-medium">Entregado</span>
-                            @else
-                                <span class="px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-[12px] font-medium">En proceso</span>
-                            @endif
-                        </td>
-
-                        {{-- Importe --}}
-                        <td class="px-4 text-black font-inter text-[14px] sm:text-[16px] whitespace-nowrap">
-                            $ {{ number_format($pedido->total, 2, ',', '.') }}
-                        </td>
-
-                        {{-- Acciones --}}
-                        <td class="">
-                            <div class="flex items-center justify-end gap-[25px] pr-4">
-                                <a wire:navigate href="{{ route('cliente.pedido.detalle', $pedido->id) }}"
-                                   class="inline-flex items-center justify-center w-[138px] h-[44px] px-6 rounded-[4px] border border-[#F00] text-[#F00] text-[14px] sm:text-[15px] font-normal hover:bg-[#F00] hover:text-white transition-colors whitespace-nowrap">
-                                    Ver detalle
-                                </a>
-                                <button wire:click="recomprar({{ $pedido->id }})"
-                                        class="inline-flex items-center justify-center w-[138px] h-[44px] px-6 rounded-[4px] bg-[#F00] text-white text-[14px] sm:text-[15px] font-normal hover:bg-[#cc0000] transition-colors cursor-pointer whitespace-nowrap">
-                                    Recomprar
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td colspan="6">
-                            <div class="w-full h-px bg-[#E5E5E5]"></div>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="mt-8">{{ $pedidos->links() }}</div>
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[820px] text-[15px] text-black">
+                    <thead class="bg-[#f5f5f5]">
+                        <tr class="text-left">
+                            <th class="py-[15px] w-[90px]"></th>
+                            <th class="py-[15px] font-medium">N° de pedido</th>
+                            <th class="py-[15px] font-medium">Fecha de compra</th>
+                            <th class="py-[15px] font-medium text-right pr-10">Importe</th>
+                            <th class="py-[15px] font-medium">Estado</th>
+                            <th class="py-[15px]"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-xu-line border-b border-xu-line">
+                        @foreach($pedidos as $pedido)
+                            @php
+                                [$estado, $color] = $pedido->cancelado ? ['Cancelado', 'text-slate-500'] : ($pedido->entregado ? ['Entregado', 'text-green-700'] : ['Pendiente', 'text-red-600']);
+                            @endphp
+                            <tr wire:key="mp-{{ $pedido->id }}">
+                                <td class="py-[6px]">
+                                    <span class="size-[70px] flex items-center justify-center bg-[#f8f8f8] rounded-[4px] text-xu-deep">
+                                        <svg class="w-[28px] h-[28px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/></svg>
+                                    </span>
+                                </td>
+                                <td>{{ $pedido->numero_pedido }}</td>
+                                <td>{{ $pedido->fecha_compra?->format('d/m/Y') ?? $pedido->created_at->format('d/m/Y') }}</td>
+                                <td class="text-right pr-10 whitespace-nowrap">{{ $usd($pedido->total) }}</td>
+                                <td class="{{ $color }}">{{ $estado }}</td>
+                                <td>
+                                    <div class="flex justify-end gap-[16px]">
+                                        <x-btn :href="route('cliente.pedido.detalle', $pedido->id)" wire:navigate class="w-[148px]">Ver detalle</x-btn>
+                                        <x-btn variant="outline" wire:click="recomprar({{ $pedido->id }})" class="w-[148px]">Recomprar</x-btn>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-10">{{ $pedidos->links('vendor.pagination.xurban') }}</div>
         @endif
-    </div>
+    </section>
 </div>

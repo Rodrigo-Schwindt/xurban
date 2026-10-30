@@ -34,6 +34,9 @@
         {{-- Única instancia del modal de ingreso; se abre con el evento "open-login" --}}
         <livewire:auth.login-modal variant="hidden" />
 
+        {{-- Carrito lateral de la tienda (se abre con el evento "abrir-carrito") --}}
+        <livewire:vistas.tienda.carrito-lateral />
+
         @livewireScripts
 
         @if(session('openLoginModal'))

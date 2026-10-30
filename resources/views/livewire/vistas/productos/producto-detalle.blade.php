@@ -2,7 +2,8 @@
     @php
         $p = $product;
         $imagenes = $p->images->sortByDesc('is_cover')->values();
-        $consulta = $p->requiresQuote() || ! $p->precio;
+        $consulta = ! $p->vendibleOnline();
+        $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
         $migas = [];
         for ($c = $p->category; $c; $c = $c->parent) {
             array_unshift($migas, ['label' => $c->title, 'href' => route('productos.public', ['category' => $c->id])]);
@@ -65,8 +66,32 @@
             @endif
 
             <div class="mt-auto pt-[32px]">
-                @if($consulta)
+                @if($cliente)
+                    {{-- Zona privada: precio de lista en USD con los descuentos del distribuidor --}}
+                    @if($p->vendibleDistribuidor())
+                        @php $neto = $cliente->precioConDescuento((float) $p->precio_usd, $p->product_category_id); $etiqueta = $cliente->etiquetaDescuento($p->product_category_id); @endphp
+                        <dl class="text-[18px] space-y-[8px] max-w-[420px] ml-auto">
+                            <div class="flex justify-between"><dt>Precio por unidad</dt><dd>{{ $usd($p->precio_usd) }}</dd></div>
+                            <div class="flex justify-between text-green-700"><dt>Descuento @if($etiqueta)<span class="text-[13px]">({{ $etiqueta }})</span>@endif</dt><dd>{{ $usd($neto) }}</dd></div>
+                            <div class="flex justify-between font-semibold"><dt>Subtotal</dt><dd>{{ $usd($neto) }}</dd></div>
+                        </dl>
+                        <div class="mt-[14px] flex items-center justify-end gap-3">
+                            @unless($p->con_stock)<span class="text-[13px] text-red-600">Sin stock: se entrega a pedido</span>@endunless
+                            <div class="w-[180px]">
+                                <livewire:vistas.productos.agregar-al-carrito :product-id="$p->id" :zona="true" :key="'detalle-zona-'.$p->id" />
+                            </div>
+                        </div>
+                    @else
+                        <x-btn :href="route('cotizaciones.create', ['product' => $p->id])" wire:navigate class="w-[170px]">Consultar precio</x-btn>
+                    @endif
+                @elseif($consulta)
                     <x-btn :href="route('cotizaciones.create', ['product' => $p->id])" wire:navigate class="w-[170px]">Consultar</x-btn>
+                @elseif(! $p->con_stock)
+                    <div class="flex flex-col items-end gap-[10px]">
+                        <p class="text-[28px] font-semibold text-black">${{ number_format((float) $p->precio, 2, ',', '.') }}</p>
+                        <p class="text-[15px] text-red-600">Sin stock por el momento</p>
+                        <x-btn variant="outline" :href="route('cotizaciones.create', ['product' => $p->id])" wire:navigate class="w-[220px]">Avisarme / consultar</x-btn>
+                    </div>
                 @else
                     <div class="flex flex-col items-end gap-[14px]">
                         <p class="text-[28px] font-semibold text-black">${{ number_format((float) $p->precio, 2, ',', '.') }}</p>
@@ -131,7 +156,7 @@
             <h2 class="text-[26px] md:text-[28px] font-semibold text-black">Productos relacionados</h2>
             <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($related as $rel)
-                    <x-product-card :product="$rel" />
+                    <x-product-card :product="$rel" :zona="(bool) $cliente" />
                 @endforeach
             </div>
         </section>

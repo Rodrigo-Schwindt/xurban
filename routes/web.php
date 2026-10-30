@@ -56,10 +56,20 @@ use App\Http\Controllers\Admin\DocumentoController as AdminDocumentoController;
 use App\Http\Controllers\Admin\UsoController as AdminUsoController;
 use App\Http\Controllers\Admin\SolicitudCertificadoController as AdminSolicitudCertificadoController;
 use App\Http\Controllers\Admin\PaginaController as AdminPaginaController;
+use App\Http\Controllers\Admin\VentaController as AdminVentaController;
+use App\Http\Controllers\Admin\TiendaConfigController as AdminTiendaConfigController;
+use App\Http\Controllers\Admin\ZonaEnvioController as AdminZonaEnvioController;
+use App\Http\Controllers\Admin\CertificadoLoteController as AdminCertificadoLoteController;
+use App\Http\Controllers\Admin\OrdenCompraController as AdminOrdenCompraController;
+use App\Http\Controllers\Tienda\MercadoPagoWebhookController;
+use App\Livewire\Vistas\Tienda\Checkout;
+use App\Livewire\Vistas\Tienda\CompraEstado;
+use App\Livewire\Zona\CertificadosZona;
+use App\Livewire\Zona\DescargasZona;
 
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Sitio público (Livewire)
@@ -80,6 +90,11 @@ use App\Http\Controllers\Admin\PaginaController as AdminPaginaController;
     Route::get('/contacto', ContactPage::class)->name('contacto');
     Route::get('/solicitar-cotizacion', SolicitarCotizacion::class)->name('cotizaciones.create');
 
+// Tienda pública (consumidor final)
+    Route::get('/carrito', Checkout::class)->name('tienda.checkout');
+    Route::get('/compra/{token}', CompraEstado::class)->name('tienda.compra');
+    Route::post('/webhooks/mercadopago', MercadoPagoWebhookController::class)->name('webhooks.mercadopago');
+
 // Admin — requiere usuario logueado con rol admin/user
 Route::middleware('admin')->group(function () {
     Route::get('/admin', fn() => redirect()->route('sliders.index'))->name('admin');
@@ -94,6 +109,16 @@ Route::middleware('admin')->group(function () {
         Route::get('solicitudes-certificado/{solicitud}', [AdminSolicitudCertificadoController::class, 'show'])->name('solicitudes-certificado.show');
         Route::patch('solicitudes-certificado/{solicitud}/estado', [AdminSolicitudCertificadoController::class, 'updateEstado'])->name('solicitudes-certificado.estado');
         Route::delete('solicitudes-certificado/{solicitud}', [AdminSolicitudCertificadoController::class, 'destroy'])->name('solicitudes-certificado.destroy');
+        Route::get('ventas', [AdminVentaController::class, 'index'])->name('ventas.index');
+        Route::get('ventas/{venta}', [AdminVentaController::class, 'show'])->name('ventas.show');
+        Route::patch('ventas/{venta}/estado', [AdminVentaController::class, 'updateEstado'])->name('ventas.estado');
+        Route::get('tienda', [AdminTiendaConfigController::class, 'edit'])->name('tienda.config');
+        Route::put('tienda', [AdminTiendaConfigController::class, 'update'])->name('tienda.config.update');
+        Route::resource('zonas-envio', AdminZonaEnvioController::class)->except(['show', 'create', 'edit'])->parameters(['zonas-envio' => 'zona']);
+        Route::resource('certificados-lote', AdminCertificadoLoteController::class)->except('show')->parameters(['certificados-lote' => 'certificado']);
+        Route::get('ordenes-compra', [AdminOrdenCompraController::class, 'index'])->name('ordenes-compra.index');
+        Route::patch('ordenes-compra/{orden}/estado', [AdminOrdenCompraController::class, 'updateEstado'])->name('ordenes-compra.estado');
+        Route::delete('ordenes-compra/{orden}', [AdminOrdenCompraController::class, 'destroy'])->name('ordenes-compra.destroy');
         Route::get('paginas/{slug}', [AdminPaginaController::class, 'edit'])->name('paginas.edit');
         Route::put('paginas/{slug}', [AdminPaginaController::class, 'update'])->name('paginas.update');
     });
@@ -225,7 +250,7 @@ Route::delete('/admin/mensajes-contacto/{mensaje}', [ContactoMensajeController::
 
 // Zona privada — login/logout
 Route::get('/zona-privada/login', [ClienteAuthController::class, 'showLoginForm'])->name('cliente.login');
-Route::post('/zona-privada/login', [ClienteAuthController::class, 'login'])->name('cliente.login.post');
+Route::post('/zona-privada/login', [ClienteAuthController::class, 'login'])->middleware('throttle:10,1')->name('cliente.login.post');
 Route::post('/zona-privada/logout', [ClienteAuthController::class, 'logout'])->name('cliente.logout');
 
 // Zona privada — páginas protegidas
@@ -237,6 +262,9 @@ Route::middleware('auth:cliente')->prefix('zona-privada')->group(function () {
     Route::get('/pedidos/{id}', DetallePedido::class)->name('cliente.pedido.detalle');
     Route::get('/precios', Precios::class)->name('cliente.precios');
     Route::get('/cuenta-corriente', CuentaCorriente::class)->name('cliente.cuenta-corriente');
+    Route::get('/certificados', CertificadosZona::class)->name('cliente.certificados');
+    Route::get('/descargas', DescargasZona::class)->name('cliente.descargas');
+    Route::post('/orden-compra', [CarritoController::class, 'subirOrdenCompra'])->name('cliente.orden-compra');
     Route::get('/info-pagos', [PagoController::class, 'index'])->name('cliente.info-pagos');
     Route::post('/info-pagos', [PagoController::class, 'enviar'])->name('cliente.info-pagos.enviar');
 });

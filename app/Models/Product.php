@@ -9,7 +9,7 @@ class Product extends Model
     protected $fillable = [
         'codigo', 'product_category_id', 'title', 'descripcion', 'orden', 'visible', 'destacado',
         'ficha_tecnica', 'instructivo', 'declaracion_jurada', 'certificaciones', 'licencia',
-        'solicitar_cotizacion', 'precio', 'unidades_por_paquete',
+        'solicitar_cotizacion', 'precio', 'precio_usd', 'iva', 'con_stock', 'unidades_por_paquete',
     ];
 
     protected $casts = [
@@ -17,6 +17,8 @@ class Product extends Model
         'destacado' => 'boolean',
         'solicitar_cotizacion' => 'boolean',
         'precio' => 'decimal:2',
+        'precio_usd' => 'decimal:2',
+        'con_stock' => 'boolean',
     ];
 
     public function category()
@@ -91,6 +93,18 @@ class Product extends Model
         $category = $this->relationLoaded('category') ? $this->category : $this->category()->first();
 
         return $category ? $category->requiresQuote() : false;
+    }
+
+    /** Se vende en la tienda pública (precio en pesos y no es de "Consultar") */
+    public function vendibleOnline(): bool
+    {
+        return (float) $this->precio > 0 && ! $this->requiresQuote();
+    }
+
+    /** Los distribuidores lo pueden pedir desde la zona privada (tiene precio en USD) */
+    public function vendibleDistribuidor(): bool
+    {
+        return (float) $this->precio_usd > 0;
     }
 
     public function getCoverUrlAttribute()

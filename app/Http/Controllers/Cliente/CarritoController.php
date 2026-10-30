@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Cliente;
 use App\Http\Controllers\Controller;
 use App\Mail\PedidoMail;
 use App\Models\Carrito;
-use App\Models\CarritoConfig;
 use App\Models\Contact;
+use App\Models\OrdenCompra;
 use App\Models\Pedido;
-use App\Models\PedidoItem;
-use App\Models\Product;
+use App\Support\PedidoDistribuidor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,120 +22,54 @@ class CarritoController extends Controller
     public function realizarPedido(Request $request)
     {
         $request->validate([
-            'forma_pago'   => 'nullable|integer|min:0',
             'tipo_entrega' => 'nullable|integer|min:0',
             'mensaje'      => 'nullable|string|max:2000',
             'archivo'      => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
 
         $cliente = Auth::guard('cliente')->user();
-        $items   = Carrito::where('cliente_id', $cliente->id)
-            ->with('producto')
-            ->get();
+        $calculo = PedidoDistribuidor::calcular($cliente, $request->filled('tipo_entrega') ? $request->integer('tipo_entrega') : null);
 
-        if ($items->isEmpty()) {
+        if ($calculo['lineas']->isEmpty()) {
             return back()->withErrors(['carrito' => 'El carrito está vacío']);
         }
 
-        $config = CarritoConfig::first();
-
-        // Forma de pago seleccionada y su descuento
-        $formasPago    = $config?->formas_pago ?? [];
-        $formaPagoSel  = $formasPago[$request->integer('forma_pago')] ?? null;
-        $descuentoPago = (float) ($formaPagoSel['descuento'] ?? 0);
-        $nombrePago    = $formaPagoSel['nombre'] ?? null;
-
-        $cliente->loadMissing('categoriaDescuentos');
-
-        // Calcular subtotal y armar items (descuento por ítem según su categoría)
-        $subtotal        = 0;
-        $subtotalSinDesc = 0;
-        $pedidoItems     = [];
-
-        foreach ($items as $item) {
-            $producto = $item->producto;
-            if (! $producto) {
-                continue;
-            }
-
-            $precioUd         = (float) $producto->precio;
-            $unidades         = (int) ($producto->unidades_por_paquete ?? 0);
-            $precioBolsa      = $unidades > 0 ? $precioUd * $unidades : $precioUd;
-            $descItem         = $cliente->porcentajeDescuento($producto->product_category_id);
-            $precioConDesc    = $cliente->precioConDescuento($precioBolsa, $producto->product_category_id);
-            $subtotalItem     = $precioConDesc * $item->cantidad;
-            $subtotal        += $subtotalItem;
-            $subtotalSinDesc += $precioBolsa * $item->cantidad;
-
-            $pedidoItems[] = [
-                'producto_id'         => $producto->id,
-                'nombre_producto'     => $producto->title,
-                'cantidad'            => $item->cantidad,
-                'precio_unitario'     => $precioBolsa,
-                'descuento_porcentaje' => $descItem,
-                'subtotal'            => $subtotalItem,
-            ];
-        }
-
-        // Descuento agregado del pedido (combinado de todos los ítems)
-        $descuentoMonto = $subtotalSinDesc - $subtotal;
-        $descuentoPorc  = $subtotalSinDesc > 0 ? round($descuentoMonto / $subtotalSinDesc * 100, 2) : 0;
-
-        // Aplicar descuento de pago sobre el subtotal ya con descuento de cliente
-        $montoDescPago = $subtotal * ($descuentoPago / 100);
-
-        // Tipo de entrega seleccionado y su costo
-        $tiposEntrega   = $config?->tipos_entrega ?? [];
-        $entregaIndex   = $request->integer('tipo_entrega');
-        $tipoEntrega    = $tiposEntrega[$entregaIndex] ?? null;
-        $costoEntrega   = (float) ($tipoEntrega['costo'] ?? 0);
-        $nombreEntrega  = $tipoEntrega['nombre'] ?? null;
-
-        // IVA sobre la base (subtotal con descuentos + costo de entrega)
-        $ivaPorcentaje = (float) ($config?->iva ?? 0);
-        $baseImponible = $subtotal - $montoDescPago + $costoEntrega;
-        $ivaMonto      = $baseImponible * ($ivaPorcentaje / 100);
-
-        $total = $baseImponible + $ivaMonto;
-
-        $pedido = DB::transaction(function () use (
-            $request, $cliente, $pedidoItems, $subtotal,
-            $descuentoPorc, $descuentoMonto, $descuentoPago, $nombrePago,
-            $nombreEntrega, $costoEntrega, $ivaPorcentaje, $ivaMonto, $total
-        ) {
-            $archivePath   = null;
-            $archiveNombre = null;
-
-            if ($request->hasFile('archivo')) {
-                $archivo       = $request->file('archivo');
-                $archivePath   = $archivo->store('pedidos/archivos', 'public');
-                $archiveNombre = $archivo->getClientOriginalName();
-            }
+        $pedido = DB::transaction(function () use ($request, $cliente, $calculo) {
+            $archivo = $request->file('archivo');
+            $ivas = $calculo['ivas'];
 
             $pedido = Pedido::create([
-                'numero_pedido'       => Pedido::generarNumeroPedido(),
-                'cliente_id'          => $cliente->id,
-                'forma_pago'          => $nombrePago,
-                'mensaje'             => $request->mensaje,
-                'archivo_path'        => $archivePath,
-                'archivo_nombre'      => $archiveNombre,
-                'subtotal'            => $subtotal,
-                'descuento_porcentaje' => $descuentoPorc,
-                'descuento_monto'     => $descuentoMonto,
-                'descuento_pago'      => $descuentoPago,
-                'tipo_entrega'        => $nombreEntrega,
-                'costo_entrega'       => $costoEntrega,
-                'iva_porcentaje'      => $ivaPorcentaje,
-                'iva_monto'           => $ivaMonto,
-                'total'               => $total,
-                'fecha_compra'        => now(),
+                'numero_pedido'        => Pedido::generarNumeroPedido(),
+                'cliente_id'           => $cliente->id,
+                'forma_pago'           => null,
+                'mensaje'              => $request->mensaje,
+                'archivo_path'         => $archivo?->store('pedidos/archivos', 'public'),
+                'archivo_nombre'       => $archivo?->getClientOriginalName(),
+                'subtotal'             => $calculo['subtotal'],
+                'descuento_porcentaje' => $calculo['subtotalLista'] > 0 ? round($calculo['descuento'] / $calculo['subtotalLista'] * 100, 2) : 0,
+                'descuento_monto'      => $calculo['descuento'],
+                'descuento_pago'       => 0,
+                'tipo_entrega'         => $calculo['entrega']['nombre'] ?? null,
+                'costo_entrega'        => $calculo['costoEntrega'],
+                // Con alícuotas mezcladas queda 0: el detalle real está en iva_detalle
+                'iva_porcentaje'       => count($ivas) === 1 ? (float) array_key_first($ivas) : 0,
+                'iva_monto'            => $calculo['ivaTotal'],
+                'iva_detalle'          => $ivas,
+                'total'                => $calculo['total'],
+                'fecha_compra'         => now(),
             ]);
 
-            foreach ($pedidoItems as $item) {
-                $pedido->items()->create($item);
+            foreach ($calculo['lineas'] as $l) {
+                $pedido->items()->create([
+                    'producto_id'          => $l['producto']->id,
+                    'nombre_producto'      => trim(($l['producto']->codigo ? $l['producto']->codigo . ' - ' : '') . $l['producto']->title),
+                    'cantidad'             => $l['item']->cantidad,
+                    'precio_unitario'      => $l['lista'],
+                    'descuento_porcentaje' => $l['descuento'],
+                    'subtotal'             => $l['subtotal'],
+                ]);
             }
 
-            // Vaciar carrito
             Carrito::where('cliente_id', $cliente->id)->delete();
 
             return $pedido;
@@ -147,6 +80,43 @@ class CarritoController extends Controller
 
         return redirect()->route('cliente.pedidos')
             ->with('toast', ['message' => '¡Pedido realizado exitosamente!', 'type' => 'success']);
+    }
+
+    public function subirOrdenCompra(Request $request)
+    {
+        $request->validate([
+            'archivo'    => 'required|file|mimes:pdf,xls,xlsx,csv,jpg,jpeg,png|max:10240',
+            'comentario' => 'nullable|string|max:2000',
+        ]);
+
+        $cliente = Auth::guard('cliente')->user();
+        $archivo = $request->file('archivo');
+
+        $orden = OrdenCompra::create([
+            'cliente_id'     => $cliente->id,
+            'archivo_path'   => $archivo->store('ordenes-compra', 'public'),
+            'archivo_nombre' => $archivo->getClientOriginalName(),
+            'comentario'     => $request->comentario,
+        ]);
+
+        defer(function () use ($orden, $cliente) {
+            $destino = optional(Contact::first())->mail_adm ?: config('mail.from.address');
+            if (! $destino) {
+                return;
+            }
+            try {
+                Mail::raw(
+                    "El distribuidor {$cliente->nombre} ({$cliente->email}) subió una orden de compra.\n\n"
+                    . 'Comentario: ' . ($orden->comentario ?: '-') . "\n\n"
+                    . 'Ver en el admin: ' . route('admin.ordenes-compra.index'),
+                    fn ($m) => $m->to($destino)->subject("Nueva orden de compra - {$cliente->nombre}")
+                );
+            } catch (\Throwable $e) {
+                Log::error('Error al avisar orden de compra: ' . $e->getMessage(), ['orden_id' => $orden->id]);
+            }
+        });
+
+        return back()->with('toast', ['message' => 'Recibimos tu orden de compra. Te confirmamos el pedido a la brevedad.', 'type' => 'success']);
     }
 
     /** Aviso al admin y confirmación al cliente. Un mail que falla no afecta al otro ni al pedido. */
