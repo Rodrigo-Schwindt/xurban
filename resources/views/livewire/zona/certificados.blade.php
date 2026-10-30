@@ -1,16 +1,16 @@
 <div>
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[95px] pb-[100px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[78px] pb-[123px]">
         <h1 class="sr-only">Certificados de calidad</h1>
 
         <form wire:submit="buscar" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_288px] gap-[24px] items-end">
             <div>
-                <label for="cert-codigo" class="block text-[15px] text-black">Código producto</label>
-                <input id="cert-codigo" type="text" wire:model="codigo" class="mt-[8px] w-full h-[38px] border border-xu-gray rounded-[4px] px-3 text-[15px] focus:outline-none focus:border-xu-blue" placeholder="Ej. 30350001">
+                <label for="cert-codigo" class="block text-[16px] leading-[24px] text-black">Código producto</label>
+                <input id="cert-codigo" type="text" wire:model="codigo" class="mt-[8px] w-full h-[38px] border border-xu-gray rounded-[4px] px-3 text-[16px] focus:outline-none focus:border-xu-blue" placeholder="Ej. 30350001">
                 @error('codigo') <p class="mt-1 text-[13px] text-red-600">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label for="cert-lote" class="block text-[15px] text-black">N° de lote</label>
-                <input id="cert-lote" type="text" wire:model="lote" class="mt-[8px] w-full h-[38px] border border-xu-gray rounded-[4px] px-3 text-[15px] focus:outline-none focus:border-xu-blue">
+                <label for="cert-lote" class="block text-[16px] leading-[24px] text-black">N° de lote</label>
+                <input id="cert-lote" type="text" wire:model="lote" class="mt-[8px] w-full h-[38px] border border-xu-gray rounded-[4px] px-3 text-[16px] focus:outline-none focus:border-xu-blue">
                 @error('lote') <p class="mt-1 text-[13px] text-red-600">{{ $message }}</p> @enderror
             </div>
             <x-btn type="submit" wire:loading.attr="disabled">Buscar</x-btn>
@@ -19,7 +19,7 @@
         @if($buscado)
             @if($certificado)
                 @php $url = Storage::url($certificado->archivo); @endphp
-                <div class="mt-[80px] max-w-[808px] mx-auto grid grid-cols-1 sm:grid-cols-2 border border-xu-line rounded-[4px] overflow-hidden">
+                <div class="mt-[78px] max-w-[808px] mx-auto grid grid-cols-1 sm:grid-cols-[392px_1fr] sm:h-[392px] border border-xu-line rounded-[4px] overflow-hidden">
                     <div class="bg-[#f8f8f8] aspect-[4/3] sm:aspect-auto flex items-center justify-center p-6">
                         @if($certificado->product?->cover_url)
                             <img src="{{ $certificado->product->cover_url }}" alt="" class="max-h-[260px] object-contain">
@@ -28,7 +28,7 @@
                         @endif
                     </div>
                     <div class="p-[24px] flex flex-col justify-center">
-                        <h2 class="pb-[12px] border-b border-xu-line text-[22px] font-semibold text-black">Certificado de calidad</h2>
+                        <h2 class="pb-[14px] border-b border-xu-line text-[24px] leading-[normal] font-semibold text-black">Certificado de calidad</h2>
                         <p class="mt-3 text-[14px] text-xu-text">
                             Producto {{ $certificado->codigo }}@if($certificado->product) — {{ $certificado->product->title }}@endif<br>
                             Lote {{ $certificado->lote }}@if($certificado->fecha) · {{ $certificado->fecha->format('d/m/Y') }}@endif

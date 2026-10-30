@@ -5,50 +5,54 @@
         $saldoVencido = $movimientos->filter->vencido->sum(fn ($m) => (float) $m->saldo);
     @endphp
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[95px] pb-[100px]">
+    {{-- Frame "Cuenta corriente": saldos de 392×74, encabezado 52px y filas de 55px --}}
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[109px] pb-[170px]">
         <h1 class="sr-only">Cuenta corriente</h1>
 
         <div class="flex flex-col sm:flex-row gap-[24px]">
-            <div class="sm:w-[392px] bg-[#f8f8f8] border border-xu-line rounded-[4px] px-[13px] py-[12px]">
-                <p class="text-[18px] text-red-600">Saldo vencido</p>
-                <p class="mt-1 text-[15px] font-semibold text-red-600">{{ $ars($saldoVencido) }}</p>
+            <div class="sm:w-[392px] h-[74px] bg-[#f8f8f8] border border-xu-line rounded-[4px] px-[12px] pt-[15px]">
+                <p class="text-[20px] leading-[normal] text-red-600">Saldo vencido</p>
+                <p class="mt-[4px] text-[16px] leading-[normal] font-semibold text-red-600">{{ $ars($saldoVencido) }}</p>
             </div>
-            <div class="sm:w-[392px] bg-[#f8f8f8] border border-xu-line rounded-[4px] px-[13px] py-[12px]">
-                <p class="text-[18px] text-black">Saldo total</p>
-                <p class="mt-1 text-[15px] font-semibold text-black">{{ $ars($saldoTotal) }}</p>
+            <div class="sm:w-[392px] h-[74px] bg-[#f8f8f8] border border-xu-line rounded-[4px] px-[12px] pt-[15px]">
+                <p class="text-[20px] leading-[normal] text-black">Saldo total</p>
+                <p class="mt-[4px] text-[16px] leading-[normal] font-semibold text-black">{{ $ars($saldoTotal) }}</p>
             </div>
         </div>
 
-        <div class="mt-[32px] relative overflow-x-auto">
-            <table class="w-full min-w-[980px] text-[14px] text-black">
+        <div class="mt-[24px] relative overflow-x-auto">
+            <table class="w-full min-w-[1000px] lg:table-fixed text-[16px] leading-[23px] text-black">
+                <colgroup>
+                    <col class="lg:w-[146px]"><col class="lg:w-[168px]"><col class="lg:w-[84px]"><col class="lg:w-[86px]"><col class="lg:w-[190px]"><col class="lg:w-[140px]"><col class="lg:w-[154px]"><col class="lg:w-[200px]"><col class="lg:w-[56px]">
+                </colgroup>
                 <thead class="bg-[#f5f5f5]">
-                    <tr class="text-left">
-                        <th class="py-[14px] px-2 font-medium">Emisión</th>
-                        <th class="py-[14px] px-2 font-medium">Vencimiento</th>
-                        <th class="py-[14px] px-2 font-medium">Tipo</th>
-                        <th class="py-[14px] px-2 font-medium text-right">Número</th>
-                        <th class="py-[14px] px-2 font-medium text-right">Haber PS</th>
-                        <th class="py-[14px] px-2 font-medium text-right">Saldo PS</th>
-                        <th class="py-[14px] px-2 font-medium text-right">Importe origen</th>
-                        <th class="py-[14px] px-2 font-medium text-right leading-tight">Importe bruto<br>moneda origen</th>
-                        <th class="py-[14px] w-[50px]"></th>
+                    <tr class="h-[52px] leading-[normal]">
+                        <th class="pl-[5px] font-medium text-left">Emisión</th>
+                        <th class="pl-[5px] font-medium text-left">Vencimiento</th>
+                        <th class="pl-[5px] font-medium text-left">Tipo</th>
+                        <th class="font-medium text-right">Número</th>
+                        <th class="pl-[62px] font-medium text-left">Haber PS</th>
+                        <th class="pl-[13px] font-medium text-left">Saldo PS</th>
+                        <th class="pl-[6px] font-medium text-left">Importe origen</th>
+                        <th class="pr-[31px] font-medium text-right">Importe bruto<br>moneda origen</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-xu-line border-b border-xu-line">
                     @forelse($movimientos as $m)
-                        <tr wire:key="cc-{{ $m->id }}" class="{{ $m->vencido ? 'text-red-600' : '' }}">
-                            <td class="py-[14px] px-2">{{ $m->fecha?->format('d/m/Y') }}</td>
-                            <td class="py-[14px] px-2">{{ $m->vencimiento?->format('d/m/Y') ?? '—' }}</td>
-                            <td class="py-[14px] px-2">{{ $m->tipo ?: '—' }}</td>
-                            <td class="py-[14px] px-2 text-right">{{ $m->numero_factura ?: $m->numero_pedido }}</td>
-                            <td class="py-[14px] px-2 text-right">{{ $ars($m->haber ?? $m->importe) }}</td>
-                            <td class="py-[14px] px-2 text-right">{{ $ars($m->saldo) }}</td>
-                            <td class="py-[14px] px-2 text-right">{{ $ars($m->importe_origen ?? $m->importe) }}</td>
-                            <td class="py-[14px] px-2 text-right">{{ $ars($m->importe_moneda_origen) }}</td>
-                            <td class="text-center">
+                        <tr wire:key="cc-{{ $m->id }}" class="h-[55px] {{ $m->vencido ? 'text-red-600' : '' }}">
+                            <td class="pl-[5px]">{{ $m->fecha?->format('d/m/Y') }}</td>
+                            <td class="pl-[5px]">{{ $m->vencimiento?->format('d/m/Y') ?? '—' }}</td>
+                            <td class="pl-[5px]">{{ $m->tipo ?: '—' }}</td>
+                            <td class="text-right">{{ $m->numero_factura ?: $m->numero_pedido }}</td>
+                            <td class="pl-[63px] whitespace-nowrap">{{ $ars($m->haber ?? $m->importe) }}</td>
+                            <td class="pl-[5px] whitespace-nowrap">{{ $ars($m->saldo) }}</td>
+                            <td class="pl-[25px] whitespace-nowrap">{{ $ars($m->importe_origen ?? $m->importe) }}</td>
+                            <td class="pr-[31px] text-right whitespace-nowrap">{{ $ars($m->importe_moneda_origen) }}</td>
+                            <td class="pl-[26px]">
                                 @if($m->archivo_path)
-                                    <button type="button" wire:click="descargar({{ $m->id }})" class="p-1 hover:text-xu-blue cursor-pointer" aria-label="Descargar comprobante">
-                                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+                                    <button type="button" wire:click="descargar({{ $m->id }})" class="block hover:text-xu-blue cursor-pointer" aria-label="Descargar comprobante">
+                                        <svg class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
                                     </button>
                                 @endif
                             </td>
