@@ -52,7 +52,7 @@
             <div class="gradient-bg px-8 py-8 text-center">
                 <a href="{{ url('/') }}" class="inline-block">
                     <img src="{{ $contactData && $contactData->icono_2 ? Storage::url($contactData->icono_2) : asset('img/brand/logo-footer.png') }}"
-                         class="h-16 w-auto object-contain mx-auto" alt="X-Urban">
+                         class="h-12 w-auto object-contain mx-auto" alt="X-Urban">
                 </a>
             </div>
 

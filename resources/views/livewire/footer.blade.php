@@ -65,7 +65,7 @@
         {{-- Marca + redes --}}
         <div class="flex flex-col items-center sm:items-start">
             <a wire:navigate href="{{ route('home') }}">
-                <img src="{{ $logoFooter }}" alt="X-Urban, su decisión más segura" class="w-[241px] h-auto object-contain">
+                <img src="{{ $logoFooter }}" alt="X-Urban, su decisión más segura" class="w-[241px] h-[59px] object-contain">
             </a>
             @if($hasSocialMedia)
                 {{-- Íconos tal cual el Figma (un solo SVG); cada cuarto es un link --}}
