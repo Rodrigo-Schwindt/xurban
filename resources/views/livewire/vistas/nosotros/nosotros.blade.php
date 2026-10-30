@@ -14,31 +14,31 @@
     @endphp
 
     {{-- Quiénes somos --}}
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[61px] pb-[60px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-6 items-center">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[60px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-6 items-start">
         <div class="aspect-[600/480] rounded-[4px] overflow-hidden bg-slate-100">
             @if($n?->image)
                 <img src="{{ Storage::url($n->image) }}" alt="{{ $n->title ?: 'Quiénes somos' }}" class="size-full object-cover">
             @endif
         </div>
-        <div class="lg:pl-[24px]">
-            <h1 class="text-[28px] md:text-[30px] font-semibold text-[#111010]">{{ $n?->title ?: 'Quiénes somos' }}</h1>
+        <div class="lg:pt-[52px]">
+            <h1 class="text-[28px] md:text-[30px] leading-[normal] font-semibold text-[#111010]">{{ $n?->title ?: 'Quiénes somos' }}</h1>
             @if($n?->description)
-                <div class="xu-rich mt-[30px] text-[16px] leading-[1.5] text-black">{!! $n->description !!}</div>
+                <div class="xu-rich mt-[32px] text-[16px] leading-[1.5] text-black">{!! $n->description !!}</div>
             @endif
         </div>
     </section>
 
     {{-- ¿Por qué elegirnos? --}}
     @if($tarjetas->isNotEmpty())
-        <section class="bg-[#f8f8f8] py-[60px] md:pb-[79px]">
+        <section class="bg-[#f8f8f8] py-[60px] md:pt-[68px] md:pb-[79px]">
             <div class="max-w-[1224px] mx-auto px-4 xl:px-0">
-                <h2 class="text-[26px] md:text-[32px] font-semibold text-[#111010]">{{ $n?->title_4 ?: '¿Por qué elegirnos?' }}</h2>
-                <div class="mt-[32px] grid grid-cols-1 md:grid-cols-3 gap-6">
+                <h2 class="text-[26px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">{{ $n?->title_4 ?: '¿Por qué elegirnos?' }}</h2>
+                <div class="mt-[26px] grid grid-cols-1 md:grid-cols-3 gap-6">
                     @foreach($tarjetas as $t)
-                        <article class="bg-white rounded-[4px] min-h-[392px] px-[24px] pt-[61px] pb-8 flex flex-col items-center text-center">
+                        <article class="bg-white rounded-[4px] min-h-[392px] px-[24px] pt-[61px] pb-[24px] flex flex-col items-center text-center">
                             <img src="{{ $t['icono'] }}" alt="" width="60" height="60" class="size-[60px] object-contain">
-                            <h3 class="mt-[29px] text-[24px] font-semibold text-[#111010]">{{ $t['titulo'] }}</h3>
-                            <div class="xu-rich mt-[10px] text-[16px] leading-[1.5] text-black">{!! $t['texto'] !!}</div>
+                            <h3 class="mt-[32px] text-[24px] leading-[normal] font-semibold text-[#111010]">{{ $t['titulo'] }}</h3>
+                            <div class="xu-rich mt-[7px] text-[16px] leading-[1.5] text-black">{!! $t['texto'] !!}</div>
                         </article>
                     @endforeach
                 </div>
@@ -48,7 +48,7 @@
 
     {{-- Imagen / video final --}}
     @if($media)
-        <section class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[55px]">
+        <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[55px] pb-[65px]">
             <div class="aspect-[1224/582] rounded-[4px] overflow-hidden bg-slate-100">
                 @if($mediaEsVideo)
                     <video src="{{ Storage::url($media) }}" controls playsinline preload="metadata" class="size-full object-cover"></video>
