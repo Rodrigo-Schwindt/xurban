@@ -1,99 +1,61 @@
-<div class="w-full overflow-hidden">
+<div>
+    <x-breadcrumb :items="[['label' => 'Nosotros']]" />
 
-    {{-- Banner --}}
-    <div class="relative w-full overflow-hidden" style="height:350px;">
-        @if($nosotros?->image_banner)
-        <img src="{{ Storage::url($nosotros->image_banner) }}"
-             alt="Nosotros"
-             class="absolute inset-0 w-full h-full object-cover object-center">
-        @else
-        <div class="absolute inset-0 bg-[#2a2a2a]"></div>
-        @endif
-        <div class="absolute inset-0" style="background:linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.45) 100%);"></div>
+    @php
+        $n = $nosotros;
+        // title_1..3 / description_1..3 / image_1..3 = tarjetas Misión, Visión, Valores (image_N es el ícono)
+        $tarjetas = collect([1, 2, 3])->map(fn ($i) => [
+            'titulo' => $n?->{"title_$i"} ?: ['Misión', 'Visión', 'Valores'][$i - 1],
+            'texto'  => $n?->{"description_$i"},
+            'icono'  => $n?->{"image_$i"} ? Storage::url($n->{"image_$i"}) : asset('img/icons/' . ['mision', 'vision', 'valores'][$i - 1] . '.svg'),
+        ])->filter(fn ($t) => filled($t['texto']));
+        $media = $n?->image_4;
+        $mediaEsVideo = $media && preg_match('/\.(mp4|webm|ogg)$/i', $media);
+    @endphp
 
-        <div class="relative h-full max-w-[1224px] mx-auto px-6 lg:px-0 flex flex-col justify-between">
-            <nav class="flex items-center gap-1 text-[13px] text-white/70" style="padding-top:124px;">
-                <a wire:navigate href="/" class="hover:text-white transition-colors">Inicio</a>
-                <span class="mx-1">/</span>
-                <span class="text-white/90">Nosotros</span>
-            </nav>
-            <h1 class="text-white text-[40px] font-bold leading-[120%] pb-[86px]">Nosotros</h1>
+    {{-- Quiénes somos --}}
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[61px] pb-[60px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-6 items-center">
+        <div class="aspect-[600/480] rounded-[4px] overflow-hidden bg-slate-100">
+            @if($n?->image)
+                <img src="{{ Storage::url($n->image) }}" alt="{{ $n->title ?: 'Quiénes somos' }}" class="size-full object-cover">
+            @endif
         </div>
-    </div>
-
-    {{-- Sección principal: imagen + texto --}}
-    <section class="py-[72px] max-w-[1224px] mx-auto px-6 lg:px-0">
-        <div class="grid grid-cols-1 min-[1000px]:grid-cols-2 gap-[48px] items-start">
-
-            <div class="w-full overflow-hidden" style="height:600px;">
-                @if($nosotros?->image)
-                <img src="{{ Storage::url($nosotros->image) }}"
-                     alt="{{ $nosotros->title ?? 'Nosotros' }}"
-                     class="w-full h-full object-cover">
-                @endif
-            </div>
-
-            <div class="flex flex-col justify-center">
-                <h2 class="text-[#111] text-[32px] font-semibold leading-[120%] mb-[28px]">
-                    {{ html_entity_decode($nosotros->title ?? '¿Quienes somos?') }}
-                </h2>
-                <div class="text-[#202020] text-[16px] nosotros-desc max-w-[530px]">
-                    {!! str_replace('&nbsp;', ' ', $nosotros->description ?? '') !!}
-                </div>
-            </div>
-
+        <div class="lg:pl-[24px]">
+            <h1 class="text-[28px] md:text-[30px] font-semibold text-[#111010]">{{ $n?->title ?: 'Quiénes somos' }}</h1>
+            @if($n?->description)
+                <div class="xu-rich mt-[30px] text-[16px] leading-[1.5] text-black">{!! $n->description !!}</div>
+            @endif
         </div>
     </section>
 
-    {{-- Sección ¿Por qué elegirnos? --}}
-    @if($nosotros?->title_1 || $nosotros?->title_2 || $nosotros?->title_3)
-    <section class="bg-[#f8f8f8] py-[72px]"
-             x-data="{ shown: false }"
-             x-intersect.once.threshold.0.1="shown = true">
-
-        <div class="max-w-[1224px] mx-auto px-6 lg:px-0">
-            <h2 class="text-[#111] text-[28px] font-bold leading-[120%] mb-[40px]">
-                ¿Por qué elegirnos?
-            </h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-[24px]">
-
-                @foreach([
-                    ['title' => $nosotros->title_1, 'desc' => $nosotros->description_1, 'img' => $nosotros->image_1],
-                    ['title' => $nosotros->title_2, 'desc' => $nosotros->description_2, 'img' => $nosotros->image_2],
-                    ['title' => $nosotros->title_3, 'desc' => $nosotros->description_3, 'img' => $nosotros->image_3],
-                ] as $i => $card)
-                @if($card['title'])
-                <div class="bg-white border border-[#e5e5e5] min-h-[392px] px-[24px] pt-[58px] pb-[12px] flex flex-col transition-all duration-700 ease-out"
-                     :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'"
-                     :style="'transition-delay: {{ $i * 100 }}ms'">
-
-                    @if($card['img'])
-                    <div class="w-[56px] h-[56px] mb-[35px]">
-                        <img src="{{ asset('storage/' . $card['img']) }}"
-                             alt="{{ $card['title'] }}"
-                             class="w-full h-full object-contain">
-                    </div>
-                    @endif
-
-                    <h3 class="text-[#111] text-[24px] font-semibold leading-[120%] mb-[21px]">
-                        {{ html_entity_decode($card['title']) }}
-                    </h3>
-
-                    <div class="text-[#2A2A2A] text-[14px] font-normal leading-[150%]">
-                        {!! str_replace('&nbsp;', ' ', $card['desc'] ?? '') !!}
-                    </div>
+    {{-- ¿Por qué elegirnos? --}}
+    @if($tarjetas->isNotEmpty())
+        <section class="bg-[#f8f8f8] py-[60px] md:pb-[79px]">
+            <div class="max-w-[1224px] mx-auto px-4 xl:px-0">
+                <h2 class="text-[26px] md:text-[32px] font-semibold text-[#111010]">{{ $n?->title_4 ?: '¿Por qué elegirnos?' }}</h2>
+                <div class="mt-[32px] grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach($tarjetas as $t)
+                        <article class="bg-white rounded-[4px] min-h-[392px] px-[24px] pt-[61px] pb-8 flex flex-col items-center text-center">
+                            <img src="{{ $t['icono'] }}" alt="" width="60" height="60" class="size-[60px] object-contain">
+                            <h3 class="mt-[29px] text-[24px] font-semibold text-[#111010]">{{ $t['titulo'] }}</h3>
+                            <div class="xu-rich mt-[10px] text-[16px] leading-[1.5] text-black">{!! $t['texto'] !!}</div>
+                        </article>
+                    @endforeach
                 </div>
-                @endif
-                @endforeach
-
             </div>
-        </div>
-    </section>
+        </section>
     @endif
 
-    <style>
-        .nosotros-desc p { margin-bottom: 1rem; display: block; }
-    </style>
-
+    {{-- Imagen / video final --}}
+    @if($media)
+        <section class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[55px]">
+            <div class="aspect-[1224/582] rounded-[4px] overflow-hidden bg-slate-100">
+                @if($mediaEsVideo)
+                    <video src="{{ Storage::url($media) }}" controls playsinline preload="metadata" class="size-full object-cover"></video>
+                @else
+                    <img src="{{ Storage::url($media) }}" alt="" loading="lazy" class="size-full object-cover">
+                @endif
+            </div>
+        </section>
+    @endif
 </div>

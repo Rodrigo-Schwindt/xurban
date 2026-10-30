@@ -25,6 +25,27 @@
 
 [x-cloak] { display: none !important; }
 
+/* Texto enriquecido cargado desde el admin (CKEditor) */
+.xu-rich p { margin-bottom: .9em; }
+.xu-rich p:last-child { margin-bottom: 0; }
+.xu-rich a { color: var(--color-xu-blue); text-decoration: underline; }
+.xu-rich ul { list-style: disc; padding-left: 1.25rem; margin-bottom: .9em; }
+.xu-rich ol { list-style: decimal; padding-left: 1.25rem; margin-bottom: .9em; }
+.xu-rich h2, .xu-rich h3 { font-weight: 600; margin: 1.2em 0 .5em; color: #111010; }
+.xu-rich h2 { font-size: 1.5rem; }
+.xu-rich h3 { font-size: 1.25rem; }
+.xu-rich img { border-radius: 4px; margin: 1em 0; }
+.xu-rich strong, .xu-rich b { font-weight: 600; }
+
+/* Listas con el check del Figma (líneas de vida) */
+.xu-check-list p { margin-bottom: .4em; }
+.xu-check-list ul { list-style: none; padding: 0; margin: 0; }
+.xu-check-list li { position: relative; padding-left: 25px; }
+.xu-check-list li::before {
+    content: ''; position: absolute; left: 0; top: 5px; width: 13px; height: 13px;
+    background: url('/img/icons/check-circle.svg') no-repeat center / contain;
+}
+
 /* Barra de progreso de los toasts (usada en footer y zona privada) */
 @keyframes toast-progress { from { width: 100%; } to { width: 0%; } }
 .animate-toast-progress { animation: toast-progress 4.2s linear forwards; }

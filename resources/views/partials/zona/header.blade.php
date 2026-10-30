@@ -31,7 +31,7 @@
         <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[22px] text-[15px] xl:text-[16px] text-black">
             @foreach($topLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
-                   class="whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'font-bold text-xu-blue' : '' }}">
+                   class="relative whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'after:absolute after:left-0 after:right-0 after:-bottom-[8px] after:h-[2px] after:rounded-full after:bg-xu-deep' : '' }}">
                     {{ $link['label'] }}
                 </a>
             @endforeach

@@ -3,76 +3,338 @@
 namespace Database\Seeders;
 
 use App\Models\Contact;
+use App\Models\Distribuidor;
+use App\Models\Documento;
+use App\Models\LineaVida;
+use App\Models\Nosotros;
+use App\Models\NovCategories;
+use App\Models\Novedades;
+use App\Models\Pagina;
+use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductImage;
+use App\Models\Sliders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Contenido inicial tomado del Figma de X-Urban (datos de contacto y árbol de categorías).
- * Es idempotente: se puede correr varias veces sin duplicar.
+ * Contenido inicial tomado del Figma de X-Urban: datos de contacto, categorías,
+ * líneas de vida, textos institucionales y algunos ejemplos (productos, distribuidores, notas).
+ * Es idempotente: no pisa lo que ya se haya cargado desde el admin.
  */
 class XUrbanContenidoSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->contacto();
+        $categorias = $this->categorias();
+        $this->productos($categorias['Sujeción de cargas']);
+        $this->lineasVida();
+        $this->paginas($categorias['Sujeción de cargas']);
+        $this->nosotros();
+        $this->documentos();
+        $this->distribuidores();
+        $this->novedades();
+        $this->slider();
+    }
+
+    /** Copia un asset del seeder al disco public y devuelve la ruta guardada (busca .jpg o .png) */
+    private function subir(string $carpeta, string $nombre, string $destino): ?string
+    {
+        foreach (['jpg', 'png'] as $ext) {
+            $origen = database_path("seeders/assets/{$carpeta}/{$nombre}.{$ext}");
+            if (is_file($origen)) {
+                $ruta = "{$destino}/{$nombre}.{$ext}";
+                Storage::disk('public')->put($ruta, file_get_contents($origen));
+                return $ruta;
+            }
+        }
+
+        return null;
+    }
+
+    private function contacto(): void
+    {
         $contact = Contact::first() ?? new Contact();
-        $contact->fill([
+        foreach ([
             'direction_adm' => 'Manuel Blanco Encalada 3037 (B1824) Lanús',
             'mail_adm'      => 'info@x-urban.com.ar',
             'phone_amd'     => '+(54 9) 11 5046 0000',
             'wssp'          => '+(54 9) 11 2265 6290',
             'horario'       => 'Lunes a Viernes: 8hs a 18hs',
-        ])->save();
+            'frame_adm'     => 'https://www.google.com/maps?q=Manuel+Blanco+Encalada+3037,+Lan%C3%BAs,+Buenos+Aires&output=embed',
+        ] as $campo => $valor) {
+            $contact->{$campo} = $contact->{$campo} ?: $valor;
+        }
+        $contact->save();
+    }
+
+    /** @return array<string, ProductCategory> raíces por título */
+    private function categorias(): array
+    {
+        // Líneas de vida dejó de ser categoría: ahora es una sección propia
+        ProductCategory::whereNull('parent_id')->where('title', 'Lineas de vida')->doesntHave('products')->doesntHave('children')->delete();
 
         $arbol = [
-            'Protección en altura' => [
-                'Arneses y cinturones'                  => 'arneses-y-cinturones.png',
-                'Sistema anticaídas'                    => 'sistema-anticaidas.png',
-                'Puntos de anclaje'                     => 'puntos-de-anclaje.png',
-                'Kit´s & accesorios'                    => 'kits-y-accesorios.png',
-                'Trabajo en altura & acceso por cuerda' => 'trabajo-en-altura-y-acceso-por-cuerda.png',
-            ],
-            'Izajes de cargas' => [
-                'Accesorios'               => 'izajes-accesorios.png',
-                'Eslingas standard CS 7:1' => 'eslingas-standard-cs-7-1.png',
-            ],
-            'Sujeción de cargas' => [
-                'Accesorios'         => 'sujecion-accesorios.png',
-                'Accesorios cadenas' => 'accesorios-cadenas.png',
-                'Accesorios loneros' => 'accesorios-loneros.png',
-                'Equipos de 100 mm'  => 'equipos-de-100-mm.png',
-                'Equipos de 25 mm'   => 'equipos-de-25-mm.png',
-                'Equipos de 50 mm'   => 'equipos-de-50-mm.png',
-                'Eslingas 4x4'       => 'eslingas-4x4.png',
-            ],
-            'Lineas de vida' => [],
+            'Protección en altura' => ['imagen' => 'proteccion-en-altura', 'cotiza' => true, 'hijos' => [
+                'Arneses y cinturones'                  => 'arneses-y-cinturones',
+                'Sistema anticaídas'                    => 'sistema-anticaidas',
+                'Puntos de anclaje'                     => 'puntos-de-anclaje',
+                'Kit´s & accesorios'                    => 'kits-y-accesorios',
+                'Trabajo en altura & acceso por cuerda' => 'trabajo-en-altura-y-acceso-por-cuerda',
+            ]],
+            'Izajes de cargas' => ['imagen' => 'izajes-de-cargas', 'cotiza' => true, 'hijos' => [
+                'Accesorios'               => 'izajes-accesorios',
+                'Eslingas standard CS 7:1' => 'eslingas-standard-cs-7-1',
+            ]],
+            'Sujeción de cargas' => ['imagen' => 'sujecion-de-cargas', 'cotiza' => false, 'hijos' => [
+                'Accesorios'         => 'sujecion-accesorios',
+                'Accesorios cadenas' => 'accesorios-cadenas',
+                'Accesorios loneros' => 'accesorios-loneros',
+                'Equipos de 100 mm'  => 'equipos-de-100-mm',
+                'Equipos de 25 mm'   => 'equipos-de-25-mm',
+                'Equipos de 50 mm'   => 'equipos-de-50-mm',
+                'Eslingas 4x4'       => 'eslingas-4x4',
+            ]],
         ];
 
-        $ordenRaiz = 1;
-        foreach ($arbol as $titulo => $hijos) {
+        $raices = [];
+        $orden = 1;
+        foreach ($arbol as $titulo => $def) {
             $raiz = ProductCategory::firstOrCreate(
                 ['title' => $titulo, 'parent_id' => null],
-                ['orden' => (string) $ordenRaiz, 'visible' => true]
+                ['orden' => (string) $orden, 'visible' => true, 'solicitar_cotizacion' => $def['cotiza']]
             );
-            $ordenRaiz++;
+            if (! $raiz->image) {
+                $raiz->update(['image' => $this->subir('categorias', $def['imagen'], 'product-categories')]);
+            }
+            $raices[$titulo] = $raiz;
+            $orden++;
 
             $ordenHijo = 1;
-            foreach ($hijos as $tituloHijo => $imagen) {
+            foreach ($def['hijos'] as $tituloHijo => $imagen) {
                 $hijo = ProductCategory::firstOrCreate(
                     ['title' => $tituloHijo, 'parent_id' => $raiz->id],
                     ['orden' => str_pad((string) $ordenHijo, 2, '0', STR_PAD_LEFT), 'visible' => true]
                 );
                 $ordenHijo++;
-
                 if (! $hijo->image) {
-                    $origen = database_path('seeders/assets/categorias/' . $imagen);
-                    if (is_file($origen)) {
-                        $destino = 'product-categories/' . $imagen;
-                        Storage::disk('public')->put($destino, file_get_contents($origen));
-                        $hijo->update(['image' => $destino]);
-                    }
+                    $hijo->update(['image' => $this->subir('categorias', $imagen, 'product-categories')]);
                 }
             }
         }
+
+        return $raices;
+    }
+
+    /** Ejemplos de la home del Figma (Sujeción de cargas → Equipos de 25 mm) */
+    private function productos(ProductCategory $sujecion): void
+    {
+        $categoria = $sujecion->children()->where('title', 'Equipos de 25 mm')->first() ?? $sujecion;
+
+        $ejemplos = [
+            ['40100002', 'Equipo 25mm con hebilla y gancho "S"'],
+            ['40100005', 'Equipo 25mm con crique y Terminal "S"'],
+            ['40100053', 'Equipo 25mm con crique y Terminal "J"'],
+            ['40100054', 'Equipo Circular 25mm con hebilla'],
+        ];
+
+        foreach ($ejemplos as $i => [$codigo, $titulo]) {
+            $producto = Product::firstOrCreate(['codigo' => $codigo], [
+                'title' => $titulo,
+                'product_category_id' => $categoria->id,
+                'orden' => (string) ($i + 1),
+                'visible' => true,
+                'destacado' => true,
+                'precio' => 150000,
+            ]);
+
+            if ($producto->images()->doesntExist() && ($ruta = $this->subir('productos', $codigo, 'products'))) {
+                ProductImage::create(['product_id' => $producto->id, 'image' => $ruta, 'is_cover' => true, 'orden' => '1']);
+            }
+
+            if ($producto->characteristics()->doesntExist()) {
+                $producto->characteristics()->createMany([
+                    ['nombre' => 'Largo (m)', 'valor' => '3m', 'orden' => '1'],
+                    ['nombre' => 'CMR', 'valor' => '750 kg', 'orden' => '2'],
+                ]);
+            }
+        }
+    }
+
+    private function lineasVida(): void
+    {
+        $beneficios = '<ul>'
+            . '<li>Máxima seguridad: protección continua contra caídas en trabajos en altura.</li>'
+            . '<li>Mayor eficiencia: permite desplazamientos seguros y sin interrupciones.</li>'
+            . '<li>Cumplimiento normativo: sistema certificados bajo IRAM 3626 y EN 795.</li>'
+            . '<li>Fácil instalación y mantenimiento: diseñados para una instalación rápida y de bajo mantenimiento.</li>'
+            . '<li>Ideal para transportes: solución segura y robusta para camiones, bateas y cisternas.</li>'
+            . '<li>Durabilidad y resistencia: estructura de alta resistencia para uso intensivo</li>'
+            . '</ul>';
+
+        $lineas = [
+            ['Líneas de vida rígidas', 'Estación de trabajo en altura para transporte.', 'lineas-de-vida-rigidas', $beneficios],
+            ['Estación de enlonado doble 12 metros', 'Empresa de Transporte Don Pedro — Bahía Blanca.', 'estacion-de-enlonado-doble', null],
+            ['Estación de enlonado 12 metros', 'Agrofina — Planta Zárate.', 'estacion-de-enlonado', null],
+            ['Línea de vida Interfix R', 'Placo Saint-Gobain — Planta San Juan.', 'interfix-r', null],
+            ['Línea de vida Interfix M', 'Toyota — Planta Zárate.', 'interfix-m', null],
+            ['Línea de vida Poste', 'Mercedes-Benz — Planta Virrey del Pino.', 'poste', null],
+        ];
+
+        foreach ($lineas as $i => [$titulo, $subtitulo, $imagen, $descripcion]) {
+            $linea = LineaVida::firstOrCreate(['titulo' => $titulo], [
+                'subtitulo' => $subtitulo,
+                'descripcion' => $descripcion,
+                'orden' => (string) ($i + 1),
+                'visible' => true,
+            ]);
+            if (! $linea->imagen) {
+                $linea->update(['imagen' => $this->subir('lineas', $imagen, 'lineas-vida')]);
+            }
+        }
+    }
+
+    private function paginas(ProductCategory $sujecion): void
+    {
+        $textoEmpresa = '<p>X-URBAN es una empresa dedicada a la fabricación de productos para la Seguridad en Trabajo en Altura, Izaje y Sujeción de Carga que desde su predio de más de 8000m2 ubicado en Lanús, realiza de principio a fin todos los procesos productivos bajo el cumplimiento de los mas altos estándares de calidad.</p>';
+
+        $home = Pagina::slug('home');
+        if (! $home->exists) {
+            $home->fill(['extra' => [
+                'stats_titulo' => 'Experiencia que protege. Innovación que impulsa.',
+                'stats' => [
+                    ['icono' => 'experiencia',           'destacado' => '+50 años',             'texto' => 'de experiencia en la industria'],
+                    ['icono' => 'superficie-productiva', 'destacado' => '+8.150 m²',            'texto' => 'de superficie productiva'],
+                    ['icono' => 'fabricacion-seguridad', 'destacado' => 'Fabricación integral', 'texto' => 'de soluciones de seguridad industrial'],
+                ],
+                'categoria_destacada_id' => $sujecion->id,
+                'distribuidores_titulo' => 'Conocé nuestros distribuidores',
+                'distribuidores_imagen' => $this->subir('home', 'distribuidores', 'paginas'),
+            ]])->save();
+        }
+
+        $calidad = Pagina::slug('calidad');
+        if (! $calidad->exists) {
+            $calidad->fill([
+                'titulo' => 'Compromiso de calidad',
+                'texto' => '<p>X-Urban es la única empresa de la región que posee su planta de producción con la posibilidad de hacer sus productos de manera integral. Y, para ofrecerle la mayor calidad a los usuarios estamos comprometidos en cumplir diariamente con los requerimientos exigidos por los Organismos de Normalización y Certificación.</p>',
+                'imagen' => $this->subir('home', 'calidad', 'paginas'),
+            ])->save();
+        }
+
+        $res = Pagina::slug('res-18-25');
+        if (! $res->exists) {
+            $res->fill([
+                'texto' => $textoEmpresa,
+                'imagen' => $this->subir('home', 'nosotros-quienes', 'paginas'),
+            ])->save();
+        }
+
+        Pagina::slug('experiencia-de-usuario')->save();
+    }
+
+    private function nosotros(): void
+    {
+        $n = Nosotros::first() ?? new Nosotros();
+        if ($n->exists && $n->title) {
+            return;
+        }
+
+        $n->fill([
+            'title' => 'Quiénes somos',
+            'description' => '<p>X-URBAN es una empresa dedicada a la fabricación de productos para la Seguridad en Trabajo en Altura, Izaje y Sujeción de Carga que desde su predio de más de 8000m2 ubicado en Lanús, realiza de principio a fin todos los procesos productivos bajo el cumplimiento de los mas altos estándares de calidad.</p>',
+            'image' => $this->subir('home', 'nosotros-quienes', 'nosotros'),
+            'title_1' => 'Misión',
+            'description_1' => 'Desarrollar y fabricar soluciones confiables para la seguridad en trabajos en altura, izaje y sujeción de cargas, combinando innovación, calidad y experiencia industrial para brindar productos que protejan a las personas, las cargas y las operaciones de nuestros clientes.',
+            'title_2' => 'Visión',
+            'description_2' => 'Ser una empresa referente en soluciones de seguridad industrial en Argentina y la región, reconocida por la calidad de nuestros productos, la innovación constante y la capacidad de ofrecer soluciones integrales adaptadas a las necesidades de cada industria.',
+            'title_3' => 'Valores',
+            'description_3' => 'Seguridad, Calidad, Innovación, Compromiso, Confianza, Trabajo en equipo',
+            'title_4' => '¿Por que elegirnos?',
+            'image_4' => $this->subir('home', 'nosotros-equipo', 'nosotros'),
+        ])->save();
+    }
+
+    private function documentos(): void
+    {
+        $docs = [
+            ['calidad', 'Políticas de calidad', null],
+            ['calidad', 'Certificados ISO 9001', 'icono-tuv'],
+        ];
+
+        foreach ($docs as $i => [$seccion, $titulo, $icono]) {
+            Documento::firstOrCreate(['seccion' => $seccion, 'titulo' => $titulo], [
+                'icono' => $icono ? $this->subir('home', $icono, 'documentos/iconos') : null,
+                'orden' => (string) ($i + 1),
+                'visible' => true,
+            ]);
+        }
+    }
+
+    /** Ejemplos del Figma (dirección aproximada en el mapa) */
+    private function distribuidores(): void
+    {
+        $lista = [
+            ['BOMBEROMANÍA', 'Pres. Luis Sáenz Peña 236', 'Ciudad Autónoma de Buenos Aires', '01152528940', null, 'https://www.bomberomania.com.ar/', -34.6106, -58.3878],
+            ['ESCALERAS MIL', 'Av. Caseros 1980', 'Ciudad Autónoma de Buenos Aires', '4306 - 1111 / 1589', 'info@escalerasmil.com', null, -34.6366, -58.3925],
+            ['SEGUCUER S.A.', 'Av. Caseros 1980', 'Ciudad Autónoma de Buenos Aires', '2059 - 4083 / 4306 - 5782', 'ventas@segucuer.com.ar', null, -34.6280, -58.3902],
+            ['GAED S.A.', 'Av. Caseros 1980', 'Ciudad Autónoma de Buenos Aires', '4301 - 1045', null, null, -34.6455, -58.3820],
+        ];
+
+        foreach ($lista as $i => [$nombre, $direccion, $provincia, $tel, $email, $web, $lat, $lng]) {
+            Distribuidor::firstOrCreate(['nombre' => $nombre], [
+                'direccion' => $direccion, 'provincia' => $provincia, 'telefono' => $tel,
+                'email' => $email, 'web' => $web, 'lat' => $lat, 'lng' => $lng,
+                'orden' => (string) ($i + 1), 'visible' => true,
+            ]);
+        }
+    }
+
+    private function novedades(): void
+    {
+        // Restos del "banner global" que fatan guardaba como una novedad vacía
+        Novedades::where('title', 'Banner global')->whereNull('image')
+            ->where(fn ($q) => $q->whereNull('description')->orWhere('description', ''))
+            ->delete();
+
+        $cats = collect(['Empresa', 'Eventos', 'Carreras'])->mapWithKeys(fn ($t, $i) => [
+            $t => NovCategories::firstOrCreate(['title' => $t], ['orden' => (string) ($i + 1)]),
+        ]);
+
+        $notas = [
+            ['Innovación en seguridad industrial', 'Descubrí cómo la evolución en el diseño de nuestros componentes de izaje optimiza la seguridad y la productividad en cada operación.', 'innovacion'],
+            ['Claves para la inspección y mantenimiento en altura', 'Una guía práctica para identificar el desgaste prematuro en arneses y líneas de vida antes de que se convierta en un riesgo.', 'inspeccion'],
+            ['Nueva línea de productos certificados', 'Presentamos nuestra última incorporación en sistemas de sujeción y protección, certificada bajo las normas vigentes.', 'certificados'],
+        ];
+
+        foreach ($notas as $i => [$titulo, $texto, $imagen]) {
+            $nota = Novedades::firstOrCreate(['title' => $titulo], [
+                'description' => "<p>{$texto}</p>",
+                'orden' => (string) ($i + 1),
+                'destacado' => true,
+            ]);
+            if (! $nota->image) {
+                $nota->update(['image' => $this->subir('novedades', $imagen, 'novedades')]);
+            }
+            $nota->novcategories()->syncWithoutDetaching([$cats['Empresa']->id]);
+        }
+    }
+
+    private function slider(): void
+    {
+        if (Sliders::exists()) {
+            return;
+        }
+
+        Sliders::create([
+            'title' => 'Protección sin límites',
+            'description' => 'Soluciones integrales para trabajo en altura e izaje.',
+            'image' => $this->subir('home', 'nosotros-equipo', 'sliders'),
+            'orden' => '1',
+            'url' => '/nosotros',
+            'button_text' => 'Conocé más',
+            'button_target' => '_self',
+        ]);
     }
 }

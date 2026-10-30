@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Vistas\Productos;
 
-use Livewire\Component;
-use Livewire\Attributes\Layout;
 use App\Models\Product;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
 
+/** Ficha de producto (frames "… B" del Figma) */
 #[Layout('layouts.public')]
 class ProductoDetalle extends Component
 {
@@ -13,7 +14,10 @@ class ProductoDetalle extends Component
 
     public function mount($id)
     {
-        $this->product = Product::with(['category.parent.parent.parent.parent', 'images', 'characteristics'])->findOrFail($id);
+        // Solo productos visibles: en fatan cualquier producto oculto se podía abrir por URL
+        $this->product = Product::visible()
+            ->with(['category.parent.parent.parent.parent', 'images', 'characteristics', 'features'])
+            ->findOrFail($id);
     }
 
     public function render()

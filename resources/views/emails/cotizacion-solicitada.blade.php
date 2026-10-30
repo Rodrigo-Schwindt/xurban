@@ -32,10 +32,15 @@
             <div class="section">
                 <h2>Trabajo a cotizar</h2>
                 <div class="row"><span class="label">Cantidad:</span> {{ number_format($cotizacion->cantidad, 0, ',', '.') }}</div>
+                @if($cotizacion->empresa)
+                <div class="row"><span class="label">Empresa:</span> {{ $cotizacion->empresa }}</div>
+                @endif
+                @if($cotizacion->diametro_mm)
                 <div class="row"><span class="label">Diametro:</span> {{ number_format((float) $cotizacion->diametro_mm, 2, ',', '.') }} mm</div>
                 <div class="row"><span class="label">Largo:</span> {{ number_format((float) $cotizacion->largo_mm, 2, ',', '.') }} mm</div>
                 <div class="row"><span class="label">Material:</span> {{ $cotizacion->calidad_material }}</div>
                 <div class="row"><span class="label">Terminacion:</span> {{ $cotizacion->terminacion_superficial }}</div>
+                @endif
                 <div class="row"><span class="label">Producto:</span> {{ $cotizacion->producto_label }}</div>
                 @if($cotizacion->categoria_label)
                 <div class="row"><span class="label">Categoria:</span> {{ $cotizacion->categoria_label }}</div>

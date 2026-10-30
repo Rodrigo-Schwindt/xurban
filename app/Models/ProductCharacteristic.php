@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductCharacteristic extends Model
 {
-    protected $fillable = ['product_id', 'nombre', 'valor', 'orden'];
+    protected $fillable = ['product_id', 'nombre', 'valor', 'imagen', 'orden'];
 
     public function product()
     {

@@ -70,7 +70,11 @@
                     </td>
                     <td class="px-4 py-3 hidden md:table-cell">
                         <div>{{ number_format($cotizacion->cantidad, 0, ',', '.') }} u.</div>
+                        @if($cotizacion->diametro_mm)
                         <div class="text-xs text-slate-400">{{ number_format((float) $cotizacion->diametro_mm, 2, ',', '.') }} mm x {{ number_format((float) $cotizacion->largo_mm, 2, ',', '.') }} mm</div>
+                        @elseif($cotizacion->empresa)
+                        <div class="text-xs text-slate-400">{{ $cotizacion->empresa }}</div>
+                        @endif
                     </td>
                     <td class="px-4 py-3 hidden lg:table-cell">
                         <div class="font-medium text-slate-800 line-clamp-2">{{ $cotizacion->producto_label }}</div>

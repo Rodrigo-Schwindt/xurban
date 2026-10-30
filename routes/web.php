@@ -44,17 +44,33 @@ use App\Livewire\Zona\DetallePedido;
 use App\Livewire\Zona\Precios;
 use App\Livewire\Zona\CuentaCorriente;
 use App\Livewire\Vistas\Cotizaciones\SolicitarCotizacion;
+use App\Livewire\Vistas\LineasVida\LineasVidaIndex;
+use App\Livewire\Vistas\LineasVida\LineaVidaDetalle;
+use App\Livewire\Vistas\Paginas\CalidadPage;
+use App\Livewire\Vistas\Paginas\DondeComprarPage;
+use App\Livewire\Vistas\Paginas\ExperienciaUsuarioPage;
+use App\Livewire\Vistas\Paginas\Res1825Page;
 
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.post');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// Sitio público (Livewire)
     Route::get('/', Inicio::class)->name('home');
     Route::get('/nosotros', NosotrosPage::class)->name('nosotros');
     Route::get('/productos', ProductosPublic::class)->name('productos.public');
     Route::get('/productos/{id}', ProductoDetalle::class)->name('producto.detalle');
-    Route::get('/novedades', NovedadesPublic::class)->name('novedades.public');
-    Route::get('/novedades/{id}', NovedadDetalle::class)->name('novedad.detalle');
+    Route::get('/lineas-de-vida', LineasVidaIndex::class)->name('lineas-vida.index');
+    Route::get('/lineas-de-vida/{id}', LineaVidaDetalle::class)->name('lineas-vida.show');
+    Route::get('/blog', NovedadesPublic::class)->name('novedades.public');
+    Route::get('/blog/{id}', NovedadDetalle::class)->name('novedad.detalle');
+    Route::redirect('/novedades', '/blog', 301);
+    Route::get('/novedades/{id}', fn ($id) => redirect()->route('novedad.detalle', $id, 301));
+    Route::get('/donde-comprar', DondeComprarPage::class)->name('donde-comprar');
+    Route::get('/res-18-25', Res1825Page::class)->name('res-18-25');
+    Route::get('/calidad', CalidadPage::class)->name('calidad');
+    Route::get('/experiencia-de-usuario', ExperienciaUsuarioPage::class)->name('experiencia');
     Route::get('/contacto', ContactPage::class)->name('contacto');
     Route::get('/solicitar-cotizacion', SolicitarCotizacion::class)->name('cotizaciones.create');
 

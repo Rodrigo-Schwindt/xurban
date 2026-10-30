@@ -27,6 +27,7 @@ class Cotizacion extends Model
         'calidad_material',
         'terminacion_superficial',
         'detalle',
+        'empresa',
         'estado',
         'leida_at',
         'respondida_at',

@@ -86,6 +86,13 @@
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Cantidad</p>
                     <p class="text-slate-800 font-medium">{{ number_format($cotizacion->cantidad, 0, ',', '.') }}</p>
                 </div>
+                @if($cotizacion->empresa)
+                <div>
+                    <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Empresa</p>
+                    <p class="text-slate-800 font-medium">{{ $cotizacion->empresa }}</p>
+                </div>
+                @endif
+                @if($cotizacion->diametro_mm)
                 <div>
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Diametro</p>
                     <p class="text-slate-800 font-medium">{{ number_format((float) $cotizacion->diametro_mm, 2, ',', '.') }} mm</p>
@@ -102,6 +109,7 @@
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Material</p>
                     <p class="text-slate-800 font-medium">{{ $cotizacion->calidad_material }}</p>
                 </div>
+                @endif
                 <div class="sm:col-span-2">
                     <p class="text-xs text-slate-400 uppercase font-semibold mb-1">Producto/Categoria</p>
                     <p class="text-slate-800 font-medium">{{ $cotizacion->producto_label }}</p>

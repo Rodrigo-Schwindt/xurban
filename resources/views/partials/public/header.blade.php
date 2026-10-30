@@ -9,16 +9,27 @@
         ->get();
 
     $topLinks = [
-        ['label' => 'Experiencia de usuario', 'href' => url('/experiencia-de-usuario'), 'active' => 'experiencia-de-usuario'],
-        ['label' => 'Donde comprar',          'href' => url('/donde-comprar'),          'active' => 'donde-comprar'],
-        ['label' => 'RES 18/25',              'href' => url('/res-18-25'),              'active' => 'res-18-25'],
-        ['label' => 'Calidad',                'href' => url('/calidad'),                'active' => 'calidad'],
-        ['label' => 'Blog',                   'href' => route('novedades.public'),      'active' => 'novedades*'],
+        ['label' => 'Experiencia de usuario', 'href' => route('experiencia'),           'active' => 'experiencia-de-usuario'],
+        ['label' => 'Donde comprar',          'href' => route('donde-comprar'),         'active' => 'donde-comprar'],
+        ['label' => 'RES 18/25',              'href' => route('res-18-25'),             'active' => 'res-18-25'],
+        ['label' => 'Calidad',                'href' => route('calidad'),               'active' => 'calidad'],
+        ['label' => 'Blog',                   'href' => route('novedades.public'),      'active' => 'blog*'],
         ['label' => 'Nosotros',               'href' => route('nosotros'),              'active' => 'nosotros'],
         ['label' => 'Contacto',               'href' => route('contacto'),              'active' => 'contacto'],
     ];
 
     $isCliente = Auth::guard('cliente')->check();
+
+    // Categoría raíz activa (listado filtrado o ficha de producto) para subrayarla en la barra
+    $catActual = match (request()->route()?->getName()) {
+        'productos.public' => \App\Models\ProductCategory::find(request('category')),
+        'producto.detalle' => \App\Models\Product::find(request()->route('id'))?->category,
+        default            => null,
+    };
+    while ($catActual?->parent_id) {
+        $catActual = $catActual->parent;
+    }
+    $rootActivaId = $catActual?->id;
 @endphp
 
 <header x-data="{ open: false, mega: null, search: false }"
@@ -34,7 +45,7 @@
         <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[22px] text-[15px] xl:text-[16px] text-black">
             @foreach($topLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
-                   class="whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'font-bold text-xu-blue' : '' }}">
+                   class="relative whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'after:absolute after:left-0 after:right-0 after:-bottom-[8px] after:h-[2px] after:rounded-full after:bg-xu-deep' : '' }}">
                     {{ $link['label'] }}
                 </a>
             @endforeach
@@ -64,11 +75,15 @@
             @foreach($navCategories as $cat)
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}"
                    @mouseenter="mega = {{ $cat->children->isNotEmpty() ? $cat->id : 'null' }}"
-                   class="whitespace-nowrap h-full flex items-center border-b-2 border-transparent transition-colors"
+                   class="whitespace-nowrap h-full flex items-center border-b-2 transition-colors {{ $rootActivaId === $cat->id ? 'border-white' : 'border-transparent' }}"
                    :class="mega === {{ $cat->id }} && '!border-white'">
                     {{ $cat->title }}
                 </a>
             @endforeach
+            <a wire:navigate href="{{ route('lineas-vida.index') }}" @mouseenter="mega = null"
+               class="whitespace-nowrap h-full flex items-center border-b-2 {{ request()->is('lineas-de-vida*') ? 'border-white' : 'border-transparent hover:border-white/50' }}">
+                Lineas de vida
+            </a>
 
             <div class="flex items-center gap-[22px] ml-2" @mouseenter="mega = null">
                 @if($isCliente)
@@ -152,6 +167,9 @@
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}" @click="open = false"
                    class="block py-2.5 border-b border-xu-line text-[16px] text-black">{{ $cat->title }}</a>
             @endforeach
+
+            <a wire:navigate href="{{ route('lineas-vida.index') }}" @click="open = false"
+               class="block py-2.5 border-b border-xu-line text-[16px] text-black">Lineas de vida</a>
 
             <p class="text-[12px] font-bold uppercase tracking-wide text-xu-text mt-6 mb-2">Empresa</p>
             @foreach($topLinks as $link)

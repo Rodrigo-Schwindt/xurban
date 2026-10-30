@@ -73,25 +73,8 @@ class ProductosZona extends Component
             return;
         }
 
-        $cantidad  = $this->normalizarCantidad($this->cantidades[$productoId] ?? 1);
-        $clienteId = Auth::guard('cliente')->id();
-
-        $itemCarrito = Carrito::where('cliente_id', $clienteId)
-            ->where('producto_id', $productoId)
-            ->first();
-
-        if ($itemCarrito) {
-            $itemCarrito->cantidad       += $cantidad;
-            $itemCarrito->precio_unitario = $producto->precio ?? 0;
-            $itemCarrito->save();
-        } else {
-            Carrito::create([
-                'cliente_id'      => $clienteId,
-                'producto_id'     => $productoId,
-                'cantidad'        => $cantidad,
-                'precio_unitario' => $producto->precio ?? 0,
-            ]);
-        }
+        $cantidad = $this->normalizarCantidad($this->cantidades[$productoId] ?? 1);
+        Carrito::agregar(Auth::guard('cliente')->id(), $producto, $cantidad);
 
         $this->dispatch('producto-agregado', [
             'message' => "¡{$producto->title} agregado al carrito!",

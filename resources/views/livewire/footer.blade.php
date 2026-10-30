@@ -87,8 +87,8 @@
         {{-- Links institucionales --}}
         <nav class="flex flex-col gap-[23px] text-[16px] items-center sm:items-start">
             <a wire:navigate href="{{ route('nosotros') }}" class="hover:opacity-70">Nosotros</a>
-            <a wire:navigate href="{{ url('/donde-comprar') }}" class="hover:opacity-70">Distribuidores</a>
-            <a wire:navigate href="{{ url('/calidad') }}" class="hover:opacity-70">Certificaciones</a>
+            <a wire:navigate href="{{ route('donde-comprar') }}" class="hover:opacity-70">Distribuidores</a>
+            <a wire:navigate href="{{ route('calidad') }}" class="hover:opacity-70">Certificaciones</a>
             <a wire:navigate href="{{ route('novedades.public') }}" class="hover:opacity-70">Blog</a>
             <a wire:navigate href="{{ route('contacto') }}" class="hover:opacity-70">Contacto</a>
         </nav>
@@ -98,6 +98,7 @@
             @foreach($footerCategories as $cat)
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}" class="hover:opacity-70">{{ $cat->title }}</a>
             @endforeach
+            <a wire:navigate href="{{ route('lineas-vida.index') }}" class="hover:opacity-70">Lineas de vida</a>
             @if(Auth::guard('cliente')->check())
                 <a wire:navigate href="{{ route('cliente.productos') }}" class="hover:opacity-70">Zona privada</a>
             @else

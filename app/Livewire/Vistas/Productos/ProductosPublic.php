@@ -2,23 +2,35 @@
 
 namespace App\Livewire\Vistas\Productos;
 
-use App\Models\Contact;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\Uso;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-#[Layout('layouts.public2')]
+/** Listado público por categoría (frames "… A" del Figma): árbol lateral, filtro por usos y buscador */
+#[Layout('layouts.public')]
 class ProductosPublic extends Component
 {
     use WithPagination;
 
+    #[Url(except: null)]
     public $category = null;
 
-    protected $queryString = ['category' => ['except' => null]];
+    #[Url(except: null)]
+    public $uso = null;
+
+    #[Url(except: '')]
+    public $search = '';
 
     public function updatedCategory(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedSearch(): void
     {
         $this->resetPage();
     }
@@ -29,57 +41,58 @@ class ProductosPublic extends Component
         $this->resetPage();
     }
 
+    public function setUso(?int $usoId = null): void
+    {
+        $this->uso = $this->uso == $usoId ? null : $usoId;
+        $this->resetPage();
+    }
+
+    public function limpiar(): void
+    {
+        $this->reset(['category', 'uso', 'search']);
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $contact = Contact::first();
-
-        $categoryTree = ProductCategory::visible()
-            ->roots()
-            ->ordered()
-            ->with('childrenRecursive')
-            ->get();
+        $categoryTree = ProductCategory::visible()->roots()->ordered()->with('childrenRecursive')->get();
 
         $selectedCategory = $this->category
-            ? ProductCategory::visible()
-                ->with(['parent.parent.parent.parent', 'childrenRecursive'])
-                ->find($this->category)
+            ? ProductCategory::visible()->with(['parent.parent.parent.parent', 'childrenRecursive'])->find($this->category)
             : null;
 
         if ($this->category && ! $selectedCategory) {
             $this->category = null;
         }
 
-        $categoryIds = $selectedCategory ? $selectedCategory->descendantIds(true) : [];
+        // Ancestros de la categoría elegida: quedan desplegados en el árbol
         $openCategoryIds = [];
-
-        $categoryPath = $selectedCategory;
-        while ($categoryPath) {
-            $openCategoryIds[] = $categoryPath->id;
-            $categoryPath = $categoryPath->parent;
+        for ($c = $selectedCategory; $c; $c = $c->parent) {
+            $openCategoryIds[] = $c->id;
         }
+
+        $categoryIds = $selectedCategory ? $selectedCategory->descendantIds(true) : [];
+        $search = trim((string) $this->search);
 
         $products = Product::with(['images', 'category.parent.parent.parent.parent'])
             ->visible()
             ->when($categoryIds, fn ($q) => $q->whereIn('product_category_id', $categoryIds))
+            ->when($this->uso, fn ($q) => $q->whereHas('usos', fn ($u) => $u->where('usos.id', $this->uso)))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('title', 'like', "%{$search}%")
+                ->orWhere('codigo', 'like', "%{$search}%")))
             ->ordered()
-            ->paginate(9);
+            ->paginate(12);
 
-        $quoteCards = $selectedCategory
-            ? ProductCategory::visible()
-                ->whereIn('id', $categoryIds)
-                ->where('solicitar_cotizacion', true)
-                ->with('parent.parent.parent.parent')
-                ->ordered()
-                ->get()
-            : collect();
+        $titulo = $selectedCategory?->title ?? ($search !== '' ? "Resultados para “{$search}”" : 'Productos');
 
-        return view('livewire.vistas.productos.productos-public', compact(
-            'contact',
-            'categoryTree',
-            'products',
-            'selectedCategory',
-            'openCategoryIds',
-            'quoteCards'
-        ));
+        return view('livewire.vistas.productos.productos-public', [
+            'categoryTree'     => $categoryTree,
+            'selectedCategory' => $selectedCategory,
+            'openCategoryIds'  => $openCategoryIds,
+            'usos'             => Uso::ordered()->whereHas('products', fn ($q) => $q->visible())->get(),
+            'products'         => $products,
+            'titulo'           => $titulo,
+        ])->title($titulo . ' | X-Urban');
     }
 }

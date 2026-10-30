@@ -18,6 +18,7 @@ class ContactoMensaje extends Model
         'email',
         'phone',
         'message',
+        'origen',
         'estado',
         'leida_at',
         'respondida_at',

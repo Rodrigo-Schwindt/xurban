@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     protected $fillable = [
-        'codigo', 'product_category_id', 'title', 'orden', 'visible', 'destacado', 'ficha_tecnica',
+        'codigo', 'product_category_id', 'title', 'descripcion', 'orden', 'visible', 'destacado',
+        'ficha_tecnica', 'instructivo', 'declaracion_jurada', 'certificaciones', 'licencia',
         'solicitar_cotizacion', 'precio', 'unidades_por_paquete',
     ];
 
@@ -36,6 +37,34 @@ class Product extends Model
     public function characteristics()
     {
         return $this->hasMany(ProductCharacteristic::class)->orderByRaw("CAST(orden AS CHAR) ASC");
+    }
+
+    public function features()
+    {
+        return $this->hasMany(ProductFeature::class)->orderByRaw("CAST(orden AS CHAR) ASC");
+    }
+
+    public function usos()
+    {
+        return $this->belongsToMany(Uso::class, 'product_uso');
+    }
+
+    /** Archivos descargables de la ficha, en el orden del Figma: campo => etiqueta */
+    public const DESCARGAS = [
+        'ficha_tecnica'      => 'Ficha técnica',
+        'instructivo'        => 'Instructivo',
+        'declaracion_jurada' => 'Declaración jurada',
+        'certificaciones'    => 'Certificaciones',
+        'licencia'           => 'Licencia',
+    ];
+
+    public function descargas(): array
+    {
+        return collect(self::DESCARGAS)
+            ->filter(fn ($label, $campo) => filled($this->{$campo}))
+            ->map(fn ($label, $campo) => ['campo' => $campo, 'label' => $label, 'url' => \Storage::url($this->{$campo})])
+            ->values()
+            ->all();
     }
 
     public function cotizaciones()
