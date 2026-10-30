@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductImage;
 use App\Models\Sliders;
+use App\Models\Uso;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
@@ -181,6 +182,13 @@ class XUrbanContenidoSeeder extends Seeder
                     ['nombre' => 'CMR', 'valor' => '750 kg', 'orden' => '2'],
                 ]);
             }
+        }
+
+        // Usos del filtro lateral ("Usos" en el frame "Sujeción de cargas A")
+        $productos = Product::whereIn('codigo', array_column($ejemplos, 0))->pluck('id');
+        foreach (['Transporte de cargas', 'Logística', 'Construcción'] as $i => $titulo) {
+            Uso::firstOrCreate(['title' => $titulo], ['orden' => (string) ($i + 1)])
+                ->products()->syncWithoutDetaching($productos);
         }
     }
 

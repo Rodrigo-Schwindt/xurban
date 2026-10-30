@@ -78,13 +78,13 @@
             @foreach($navCategories as $cat)
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}"
                    @mouseenter="mega = {{ $cat->children->isNotEmpty() ? $cat->id : 'null' }}"
-                   class="whitespace-nowrap h-full flex items-center border-b-2 transition-colors {{ $rootActivaId === $cat->id ? 'border-white' : 'border-transparent' }}"
-                   :class="mega === {{ $cat->id }} && '!border-white'">
+                   class="whitespace-nowrap h-full flex items-center relative after:absolute after:inset-x-0 after:bottom-[8px] after:h-[2px] after:rounded-full after:bg-white after:transition-opacity {{ $rootActivaId === $cat->id ? '' : 'after:opacity-0' }}"
+                   :class="mega === {{ $cat->id }} && 'after:!opacity-100'">
                     {{ $cat->title }}
                 </a>
             @endforeach
             <a wire:navigate href="{{ route('lineas-vida.index') }}" @mouseenter="mega = null"
-               class="whitespace-nowrap h-full flex items-center border-b-2 {{ request()->is('lineas-de-vida*') ? 'border-white' : 'border-transparent hover:border-white/50' }}">
+               class="whitespace-nowrap h-full flex items-center relative after:absolute after:inset-x-0 after:bottom-[8px] after:h-[2px] after:rounded-full after:bg-white after:transition-opacity {{ request()->is('lineas-de-vida*') ? '' : 'after:opacity-0 hover:after:opacity-50' }}">
                 Lineas de vida
             </a>
 

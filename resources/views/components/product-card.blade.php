@@ -51,9 +51,17 @@
             @if($puedeComprar)
                 <livewire:vistas.productos.agregar-al-carrito :product-id="$product->id" :zona="(bool) $cliente" :key="($cliente ? 'zcart-' : 'cart-').$product->id" />
             @else
-                <p class="h-[34px] flex items-center justify-center rounded-[4px] bg-slate-100 text-[14px] text-xu-text">Sin stock</p>
+                <div class="flex justify-end">
+                    <a wire:navigate href="{{ route('cotizaciones.create') }}" title="Consultar disponibilidad"
+                       class="w-[46px] h-[34px] flex items-center justify-center rounded-[4px] bg-xu-gray hover:opacity-85">
+                        <img src="{{ asset('img/icons/mail-dark.svg') }}" alt="Consultar" width="17" height="13">
+                    </a>
+                </div>
             @endif
         </div>
+        @unless($puedeComprar)
+            <span class="absolute top-0 left-0 h-[29px] px-[11px] flex items-center rounded-tl-[4px] bg-xu-gray text-[20px] leading-[normal] text-[#4b4b4b]">Sin stock</span>
+        @endunless
         <span class="pointer-events-none absolute inset-0 border border-xu-gray rounded-[4px]"></span>
     </div>
 @endif

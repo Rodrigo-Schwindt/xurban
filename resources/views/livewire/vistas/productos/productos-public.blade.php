@@ -9,7 +9,7 @@
     @endphp
     <x-breadcrumb :items="$migas" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[100px] grid grid-cols-1 lg:grid-cols-[288px_1fr] gap-6"
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[115px] grid grid-cols-1 lg:grid-cols-[288px_1fr] gap-6"
              x-data="{ filtros: false }">
         <h1 class="sr-only">{{ $titulo }}</h1>
 
@@ -19,53 +19,65 @@
             <svg class="w-4 h-4 transition-transform" :class="filtros && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
 
-        {{-- Sidebar --}}
-        <aside class="flex flex-col gap-[16px]" :class="filtros ? '' : 'max-lg:hidden'">
-            <nav aria-label="Categorías" class="border border-xu-line rounded-[4px] px-[15px] py-[12px]">
+        {{-- Sidebar (medidas del frame "Sujeción de cargas A") --}}
+        @php $chevron = '<svg class="w-[12px] h-[6px] shrink-0 transition-transform" viewBox="0 0 12 6" fill="none"><path d="M1 .5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; @endphp
+        <aside class="flex flex-col" :class="filtros ? '' : 'max-lg:hidden'">
+            <nav aria-label="Categorías" class="border border-xu-gray rounded-[4px] pl-[14px] pr-[13px] pt-[13px] pb-[15px] flex flex-col gap-[18px]">
                 @foreach($categoryTree as $root)
                     @php $abierta = in_array($root->id, $openCategoryIds, true); @endphp
                     <div x-data="{ open: {{ $abierta ? 'true' : 'false' }} }" wire:key="root-{{ $root->id }}-{{ $category ?? 'all' }}">
-                        <div class="flex items-center justify-between gap-2 py-[6px]">
+                        <div class="flex items-center justify-between gap-2">
                             <button type="button" wire:click="setCategory({{ $root->id }})" @click="open = true"
-                                    class="text-left text-[16px] cursor-pointer hover:text-xu-blue {{ (int) $category === $root->id ? 'font-semibold text-xu-blue' : 'text-black' }}">
+                                    class="text-left text-[20px] leading-[normal] text-black cursor-pointer hover:text-xu-blue">
                                 {{ $root->title }}
                             </button>
                             @if($root->childrenRecursive->isNotEmpty())
-                                <button type="button" @click="open = !open" class="p-1 cursor-pointer" :aria-expanded="open" aria-label="Ver subcategorías de {{ $root->title }}">
-                                    <svg class="w-[16px] h-[16px] transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+                                <button type="button" @click="open = !open" class="py-2 cursor-pointer" :class="open && '[&_svg]:rotate-180'" :aria-expanded="open" aria-label="Ver subcategorías de {{ $root->title }}">
+                                    {!! $chevron !!}
                                 </button>
                             @endif
                         </div>
                         @if($root->childrenRecursive->isNotEmpty())
-                            <ul x-show="open" x-collapse x-cloak class="pl-[12px] pb-[6px] flex flex-col gap-[2px]">
-                                @include('livewire.vistas.productos.partials.arbol-sidebar', ['items' => $root->childrenRecursive, 'nivel' => 0])
-                            </ul>
+                            <div x-show="open" x-collapse x-cloak>
+                                <ul class="pt-[18px] pl-[20px] flex flex-col gap-[16px]">
+                                    @include('livewire.vistas.productos.partials.arbol-sidebar', ['items' => $root->childrenRecursive, 'nivel' => 0])
+                                </ul>
+                            </div>
                         @endif
                     </div>
                 @endforeach
             </nav>
 
             @if($usos->isNotEmpty())
-                <div x-data="{ open: {{ $uso ? 'true' : 'false' }} }" class="border border-xu-line rounded-[4px] px-[15px] py-[12px]">
-                    <button type="button" @click="open = !open" class="w-full flex items-center justify-between py-[6px] text-[16px] text-black cursor-pointer" :aria-expanded="open">
+                <div x-data="{ open: {{ $uso ? 'true' : 'false' }} }" class="mt-[24px] border border-xu-gray rounded-[4px] pl-[14px] pr-[13px] pt-[15px] pb-[8px]">
+                    <button type="button" @click="open = !open" class="w-full flex items-center justify-between text-[20px] leading-[normal] text-black cursor-pointer" :class="open && '[&_svg]:rotate-180'" :aria-expanded="open">
                         Usos
-                        <svg class="w-[16px] h-[16px] transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+                        {!! $chevron !!}
                     </button>
-                    <ul x-show="open" x-collapse x-cloak class="pl-[12px] pb-[6px] flex flex-col gap-[2px]">
-                        @foreach($usos as $u)
-                            <li>
-                                <button type="button" wire:click="setUso({{ $u->id }})"
-                                        class="w-full text-left py-[4px] text-[14px] cursor-pointer hover:text-xu-blue {{ (int) $uso === $u->id ? 'font-semibold text-xu-blue' : 'text-black' }}">
-                                    {{ $u->title }}
-                                </button>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <div x-show="open" x-collapse x-cloak>
+                        <ul class="pt-[16px] pb-[8px] pl-[20px] flex flex-col gap-[16px]">
+                            @foreach($usos as $u)
+                                <li>
+                                    <button type="button" wire:click="setUso({{ $u->id }})"
+                                            class="text-left text-[16px] leading-[normal] text-black cursor-pointer hover:text-xu-blue {{ (int) $uso === $u->id ? 'font-semibold' : '' }}">
+                                        {{ $u->title }}
+                                    </button>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
             @endif
 
-            @if($category || $uso || $search)
-                <button type="button" wire:click="limpiar" class="self-start text-[14px] text-xu-text underline hover:text-xu-blue cursor-pointer">Ver todos los productos</button>
+            <label class="mt-[28px] self-start flex items-center gap-[21px] text-[20px] leading-[normal] text-black cursor-pointer">
+                Con stock
+                <input type="checkbox" wire:model.live="conStock" class="sr-only peer">
+                <span class="relative w-[24px] h-[14px] rounded-full bg-xu-gray transition-colors peer-checked:bg-xu-deep peer-focus-visible:ring-2 peer-focus-visible:ring-xu-blue/40
+                             after:absolute after:top-[2px] after:left-[2px] after:size-[10px] after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-[10px]"></span>
+            </label>
+
+            @if($uso || $search || $conStock)
+                <button type="button" wire:click="limpiar" class="mt-[24px] self-start text-[14px] text-xu-text underline hover:text-xu-blue cursor-pointer">Ver todos los productos</button>
             @endif
         </aside>
 
@@ -79,7 +91,7 @@
                 @if($products->isEmpty())
                     <p class="py-20 text-center text-[16px] text-xu-text">No hay productos para mostrar con estos filtros.</p>
                 @else
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-[29px]">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                         @foreach($products as $product)
                             <div wire:key="prod-{{ $product->id }}">
                                 <x-product-card :product="$product" />
@@ -89,9 +101,11 @@
                 @endif
             </div>
 
-            <div class="mt-12">
-                {{ $products->links('vendor.pagination.xurban') }}
-            </div>
+            @if($products->hasPages())
+                <div class="mt-12">
+                    {{ $products->links('vendor.pagination.xurban') }}
+                </div>
+            @endif
         </div>
     </section>
 </div>

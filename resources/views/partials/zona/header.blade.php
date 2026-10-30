@@ -69,7 +69,7 @@
         <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[50px] flex items-center justify-end gap-[18px] text-white text-[17px] xl:text-[18px]">
             @foreach($bottomLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
-                   class="whitespace-nowrap h-full flex items-center border-b-2 {{ request()->is($link['active']) ? 'border-white' : 'border-transparent hover:border-white/50' }}">
+                   class="whitespace-nowrap h-full flex items-center relative after:absolute after:inset-x-0 after:bottom-[8px] after:h-[2px] after:rounded-full after:bg-white after:transition-opacity {{ request()->is($link['active']) ? '' : 'after:opacity-0 hover:after:opacity-50' }}">
                     {{ $link['label'] }}
                 </a>
             @endforeach

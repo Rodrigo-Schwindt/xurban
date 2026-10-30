@@ -173,4 +173,17 @@ class SitioPublicoTest extends TestCase
 
         $this->assertSame([], \App\Support\CarritoTienda::items());
     }
+
+    public function test_el_filtro_con_stock_oculta_los_productos_sin_stock(): void
+    {
+        $sinStock = Product::where('codigo', '40100054')->first();
+        $sinStock->update(['con_stock' => false]);
+
+        $this->get(route('productos.public'))->assertSee($sinStock->title)->assertSee('Sin stock');
+
+        \Livewire\Livewire::test(\App\Livewire\Vistas\Productos\ProductosPublic::class)
+            ->set('conStock', true)
+            ->assertDontSee($sinStock->title)
+            ->assertSee('Equipo 25mm con hebilla');
+    }
 }

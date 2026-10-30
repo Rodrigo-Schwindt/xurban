@@ -25,7 +25,15 @@ class ProductosPublic extends Component
     #[Url(except: '')]
     public $search = '';
 
+    #[Url(as: 'stock', except: false)]
+    public $conStock = false;
+
     public function updatedCategory(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedConStock(): void
     {
         $this->resetPage();
     }
@@ -49,7 +57,7 @@ class ProductosPublic extends Component
 
     public function limpiar(): void
     {
-        $this->reset(['category', 'uso', 'search']);
+        $this->reset(['category', 'uso', 'search', 'conStock']);
         $this->resetPage();
     }
 
@@ -78,6 +86,7 @@ class ProductosPublic extends Component
             ->visible()
             ->when($categoryIds, fn ($q) => $q->whereIn('product_category_id', $categoryIds))
             ->when($this->uso, fn ($q) => $q->whereHas('usos', fn ($u) => $u->where('usos.id', $this->uso)))
+            ->when($this->conStock, fn ($q) => $q->where('con_stock', true))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('title', 'like', "%{$search}%")
                 ->orWhere('codigo', 'like', "%{$search}%")))
