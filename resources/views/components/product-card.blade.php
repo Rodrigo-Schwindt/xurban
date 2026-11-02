@@ -2,6 +2,7 @@
 
 {{--
     Tarjeta de producto del Figma.
+    - Familias con tabla de variantes (Izajes): imagen + nombre ("card categoria").
     - Productos que se consultan: imagen con borde + código + nombre ("card producto").
     - Productos con precio: tarjeta completa con precio, cantidad y carrito ("card producto eccomerce").
     - zona = true (distribuidor logueado): precio en USD con su descuento y carrito de la zona privada.
@@ -17,7 +18,17 @@
     $puedeComprar = $cliente ? true : $product->con_stock;
 @endphp
 
-@if($consulta)
+@if($product->esFamilia())
+    {{-- "card categoria" (288×282): familia con tabla de variantes, imagen 222 con borde y nombre de 24px, sin código --}}
+    <a wire:navigate href="{{ $url }}" class="group block mb-[40px]">
+        <div class="aspect-[288/222] border border-xu-gray rounded-[4px] bg-white overflow-hidden flex items-center justify-center">
+            @if($img)
+                <img src="{{ $img }}" alt="{{ $product->title }}" loading="lazy" class="size-full object-contain group-hover:scale-[1.03] transition-transform duration-300">
+            @endif
+        </div>
+        <p class="mt-[12px] text-[24px] leading-[24px] text-black group-hover:text-xu-blue transition-colors">{{ $product->title }}</p>
+    </a>
+@elseif($consulta)
     {{-- "card producto" (288×316): imagen 259 con borde, código y nombre de 24px --}}
     <a wire:navigate href="{{ $url }}" class="group block mb-[10px]">
         <div class="aspect-[288/259] border border-xu-gray rounded-[4px] bg-white overflow-hidden flex items-center justify-center">

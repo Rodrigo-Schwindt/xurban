@@ -10,7 +10,9 @@
         }
         $migas[] = ['label' => $p->title];
         $descargas = $p->descargas();
-        $tabla = $p->characteristics;
+        $variantes = $p->tablaVariantes();
+        $tabla = $variantes ? collect() : $p->characteristics;
+        $conTabla = $variantes || $tabla->isNotEmpty();
     @endphp
     <x-breadcrumb :items="$migas" />
 
@@ -39,11 +41,11 @@
             @endforelse
         </div>
 
-        <div class="order-3 lg:order-none flex flex-col lg:h-[480px] lg:pt-[19px]">
+        <div class="order-3 lg:order-none flex flex-col lg:h-[480px] {{ $p->codigo ? 'lg:pt-[19px]' : 'lg:pt-[52px]' }}">
             @if($p->codigo)
                 <p class="text-[20px] leading-[normal] text-xu-deep">{{ $p->codigo }}</p>
             @endif
-            <h1 class="mt-[9px] text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">{{ $p->title }}</h1>
+            <h1 class="{{ $p->codigo ? 'mt-[9px]' : '' }} text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">{{ $p->title }}</h1>
 
             @if($p->descripcion)
                 <div class="xu-rich mt-[32px] text-[16px] leading-[1.5] text-black">{!! $p->descripcion !!}</div>
@@ -99,6 +101,55 @@
         </div>
     </section>
 
+    {{-- Tabla de variantes de la familia (frame "Izajes de cargas B"): encabezado 70px, filas de 40 alternadas --}}
+    @if($variantes)
+        @php $fija = collect($variantes['columnas'])->every(fn ($c) => $c['ancho']); @endphp
+        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[68px]">
+            <div class="relative overflow-x-auto">
+                <table class="w-full min-w-[760px] {{ $fija ? 'lg:table-fixed' : '' }} text-left text-[16px] lg:text-[20px] leading-[normal] text-black">
+                    @if($fija)
+                        <colgroup>
+                            @foreach($variantes['columnas'] as $c)<col style="width: {{ $c['ancho'] }}px">@endforeach
+                        </colgroup>
+                    @endif
+                    <thead class="bg-[#f8f8f8]">
+                        @if($variantes['agrupada'])
+                            <tr class="h-[35px]">
+                                @foreach($variantes['cabecera'] as $h)
+                                    @if($h['grupo'])
+                                        <th colspan="{{ $h['span'] }}" class="pt-[12px] pr-[33px] align-top text-center leading-[23px] font-semibold whitespace-nowrap">{{ $h['grupo'] }}</th>
+                                    @else
+                                        <th rowspan="2" class="pl-[20px] pt-[5px] font-semibold whitespace-nowrap">{{ $h['titulo'] }}</th>
+                                    @endif
+                                @endforeach
+                            </tr>
+                            <tr class="h-[35px]">
+                                @foreach($variantes['columnas'] as $c)
+                                    @if($c['grupo'])<th class="pl-[20px] pt-[5px] align-top font-semibold whitespace-nowrap">{{ $c['titulo'] }}</th>@endif
+                                @endforeach
+                            </tr>
+                        @else
+                            <tr class="h-[70px]">
+                                @foreach($variantes['columnas'] as $c)
+                                    <th class="pl-[20px] font-semibold whitespace-nowrap">{{ $c['titulo'] }}</th>
+                                @endforeach
+                            </tr>
+                        @endif
+                    </thead>
+                    <tbody>
+                        @foreach($variantes['filas'] as $fila)
+                            <tr class="h-[40px] {{ $loop->even ? 'bg-[#f8f8f8]' : '' }}">
+                                @foreach($fila as $valor)
+                                    <td class="pl-[20px] pr-[8px] pt-[11px] pb-[6px] align-top leading-[23px] whitespace-nowrap">{{ $valor }}</td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     {{-- Tabla técnica (cada característica es una columna; el valor puede ser un ícono) --}}
     @if($tabla->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[68px]">
@@ -135,7 +186,7 @@
 
     {{-- Descargas --}}
     @if($descargas)
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $tabla->isNotEmpty() ? 'pt-[52px]' : 'pt-[68px]' }}">
+        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $conTabla ? 'pt-[52px]' : 'pt-[68px]' }}">
             <h2 class="text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">Descargas</h2>
             <div class="mt-[16px] grid grid-cols-1 md:grid-cols-2 gap-[24px]">
                 @foreach($descargas as $d)
@@ -147,7 +198,7 @@
 
     {{-- Relacionados --}}
     @if($related->isNotEmpty())
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $tabla->isNotEmpty() ? 'pt-[82px]' : 'pt-[68px]' }} pb-[84px]">
+        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $variantes ? 'pt-[63px] pb-[134px]' : ($tabla->isNotEmpty() ? 'pt-[82px] pb-[84px]' : 'pt-[68px] pb-[84px]') }}">
             <h2 class="text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">Productos relacionados</h2>
             <div class="mt-[17px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,288px)] gap-[24px]">
                 @foreach($related as $rel)

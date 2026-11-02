@@ -179,9 +179,11 @@ class SitioPublicoTest extends TestCase
         $sinStock = Product::where('codigo', '40100054')->first();
         $sinStock->update(['con_stock' => false]);
 
-        $this->get(route('productos.public'))->assertSee($sinStock->title)->assertSee('Sin stock');
+        // Filtrado por su categoría: el listado general pagina y con las familias de Izajes queda en otra página
+        $this->get(route('productos.public', ['category' => $sinStock->product_category_id]))->assertSee($sinStock->title)->assertSee('Sin stock');
 
         \Livewire\Livewire::test(\App\Livewire\Vistas\Productos\ProductosPublic::class)
+            ->set('category', $sinStock->product_category_id)
             ->set('conStock', true)
             ->assertDontSee($sinStock->title)
             ->assertSee('Equipo 25mm con hebilla');

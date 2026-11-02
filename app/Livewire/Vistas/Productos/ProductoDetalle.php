@@ -31,6 +31,21 @@ class ProductoDetalle extends Component
             ->limit(3)
             ->get();
 
+        // Si la subcategoría tiene pocos productos se completa con los de la misma categoría principal
+        $raiz = $this->product->category;
+        while ($raiz?->parent) {
+            $raiz = $raiz->parent;
+        }
+        if ($related->count() < 3 && $raiz) {
+            $related = $related->concat(Product::with(['images', 'category.parent.parent.parent.parent'])
+                ->visible()
+                ->whereIn('product_category_id', $raiz->descendantIds(true))
+                ->whereNotIn('id', $related->pluck('id')->push($this->product->id))
+                ->inRandomOrder()
+                ->limit(3 - $related->count())
+                ->get());
+        }
+
         // Un distribuidor logueado ve la ficha dentro de la zona privada y con su precio en USD
         $cliente = Auth::guard('cliente')->user();
         $cliente?->loadMissing('categoriaDescuentos');

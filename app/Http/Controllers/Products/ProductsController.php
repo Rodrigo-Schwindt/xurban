@@ -147,6 +147,7 @@ class ProductsController extends Controller
             'product_category_id'      => 'nullable|exists:product_categories,id',
             'orden'                    => 'nullable|string|max:20',
             'descripcion'              => 'nullable|string|max:20000',
+            'variantes_json'           => 'nullable|json|max:200000',
             'precio'                   => 'nullable|numeric|min:0',
             'precio_usd'               => 'nullable|numeric|min:0',
             'iva'                      => 'nullable|numeric|in:0,10.5,21,27',
@@ -181,6 +182,7 @@ class ProductsController extends Controller
             'product_category_id'  => $request->product_category_id,
             'orden'                => $request->orden,
             'descripcion'          => $request->descripcion ?: null,
+            'variantes'            => $this->variantes($request),
             'precio'               => $request->precio ?: null,
             'precio_usd'           => $request->precio_usd ?: null,
             'iva'                  => $request->filled('iva') ? $request->iva : 21,
@@ -190,6 +192,28 @@ class ProductsController extends Controller
             'destacado'            => $request->has('destacado'),
             'solicitar_cotizacion' => $request->has('solicitar_cotizacion'),
         ];
+    }
+
+    /** Tabla de variantes que arma el editor del formulario (JSON en "variantes_json"), normalizada */
+    private function variantes(Request $request): ?array
+    {
+        $datos = json_decode((string) $request->input('variantes_json'), true);
+        $columnas = collect($datos['columnas'] ?? [])->take(20)->filter(fn ($c) => trim((string) ($c['titulo'] ?? '')) !== '')->map(fn ($c) => [
+            'titulo' => mb_substr(trim((string) ($c['titulo'] ?? '')), 0, 80),
+            'grupo'  => mb_substr(trim((string) ($c['grupo'] ?? '')), 0, 80) ?: null,
+            'ancho'  => min(1120, max(0, (int) ($c['ancho'] ?? 0))) ?: null,
+        ])->values();
+        if ($columnas->isEmpty()) {
+            return null;
+        }
+
+        $filas = collect($datos['filas'] ?? [])->take(500)
+            ->map(fn ($f) => $columnas->keys()->map(fn ($i) => mb_substr(trim((string) (is_array($f) ? ($f[$i] ?? '') : '')), 0, 120))->all())
+            ->filter(fn ($f) => collect($f)->contains(fn ($v) => $v !== ''))
+            ->values();
+
+        // Sin filas igual se guardan las columnas: el producto queda como familia lista para cargar códigos
+        return ['columnas' => $columnas->all(), 'filas' => $filas->all()];
     }
 
     /** Ficha técnica, instructivo, declaración jurada, certificaciones y licencia */

@@ -4,6 +4,7 @@
     $editando = $product->exists;
     $features = old('features') ? collect(old('features')) : $product->features->map(fn ($f) => ['texto' => $f->texto, 'orden' => $f->orden, 'icono_actual' => $f->icono]);
     $caracteristicas = old('caracteristicas') ? collect(old('caracteristicas')) : $product->characteristics->map(fn ($c) => ['nombre' => $c->nombre, 'valor' => $c->valor, 'orden' => $c->orden, 'imagen_actual' => $c->imagen]);
+    $variantesIni = old('variantes_json') ? json_decode(old('variantes_json'), true) : ($product->variantes ?: ['columnas' => [], 'filas' => []]);
     $usosSel = collect(old('usos', $product->usos->pluck('id')->all()))->map(fn ($v) => (int) $v)->all();
 @endphp
 <div class="animate-fadeIn bg-white border border-slate-100 rounded-xl shadow-sm p-6 md:p-8 space-y-8">
@@ -238,6 +239,77 @@
             </div>
         </div>
 
+        {{-- Tabla de variantes (familias de Izajes): reemplaza a la tabla técnica en la ficha --}}
+        <hr class="border-slate-100">
+        <div x-data="editorVariantes(@js($variantesIni))">
+            <input type="hidden" name="variantes_json" :value="json()">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="sec-label">Tabla de variantes (familia de productos: cada fila es un código con sus datos)</span>
+                <div class="flex gap-2">
+                    <button type="button" @click="pegando = ! pegando" class="btn btn-ghost btn-xs">Pegar desde Excel</button>
+                    <button type="button" @click="agregarColumna()" class="btn btn-ghost btn-xs">+ Columna</button>
+                    <button type="button" @click="agregarFila()" class="btn btn-success btn-xs" :disabled="! columnas.length">+ Fila</button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400">Si el producto tiene variantes se muestra como familia: tarjeta sin código en el listado y esta tabla en la ficha (en lugar de la tabla técnica). Las columnas seguidas con el mismo "grupo" comparten un título arriba, ej. "Capacidad nominal (kg)" sobre Tiro D. / Lazo / "U". El ancho (px) es opcional; si todas las columnas lo tienen, se respeta exacto.</p>
+
+            <div x-show="pegando" x-cloak class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-100 space-y-2">
+                <label for="variantes-pegado" class="block text-xs text-slate-500">Copiá las celdas en Excel y pegalas acá. Si todavía no hay columnas, la primera fila se usa como títulos.</label>
+                <textarea id="variantes-pegado" x-model="pegado" rows="5" class="f-input text-xs font-mono" placeholder="81000101-SAG	Esl. Mult. 1R Argolla-Gancho	1000	800	2000	60401000"></textarea>
+                <label class="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" x-model="reemplazar" class="accent-[#222969]"> Reemplazar las filas actuales</label>
+                <button type="button" @click="importar()" class="btn btn-primary btn-xs">Importar filas</button>
+            </div>
+
+            <template x-if="columnas.length">
+                <div class="mt-3 overflow-x-auto">
+                    <table class="text-sm border-separate border-spacing-1">
+                        <thead>
+                            <tr class="text-xs text-slate-400">
+                                <th class="text-left font-semibold w-14 pr-2">Título</th>
+                                <template x-for="(c, ci) in columnas" :key="'t' + ci">
+                                    <th class="min-w-[140px]">
+                                        <div class="flex items-center gap-1">
+                                            <input type="text" x-model="c.titulo" placeholder="Ej: Código" class="f-input text-sm py-1.5 font-semibold" aria-label="Título de la columna">
+                                            <button type="button" @click="quitarColumna(ci)" class="text-slate-300 hover:text-red-400 cursor-pointer text-xl leading-none" aria-label="Quitar columna">×</button>
+                                        </div>
+                                    </th>
+                                </template>
+                            </tr>
+                            <tr class="text-xs text-slate-400">
+                                <th class="text-left font-semibold pr-2">Grupo</th>
+                                <template x-for="(c, ci) in columnas" :key="'g' + ci">
+                                    <th><input type="text" x-model="c.grupo" placeholder="(opcional)" class="f-input text-xs py-1" aria-label="Grupo de la columna"></th>
+                                </template>
+                            </tr>
+                            <tr class="text-xs text-slate-400">
+                                <th class="text-left font-semibold pr-2">Ancho</th>
+                                <template x-for="(c, ci) in columnas" :key="'a' + ci">
+                                    <th><input type="number" min="40" max="1120" x-model.number="c.ancho" placeholder="px" class="f-input text-xs py-1 f-input-mono" aria-label="Ancho de la columna"></th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="(f, fi) in filas" :key="'f' + fi">
+                                <tr>
+                                    <td class="text-xs text-slate-400 pr-2">
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" @click="mover(fi, -1)" class="hover:text-slate-700 cursor-pointer" aria-label="Subir">↑</button>
+                                            <button type="button" @click="mover(fi, 1)" class="hover:text-slate-700 cursor-pointer" aria-label="Bajar">↓</button>
+                                            <button type="button" @click="filas.splice(fi, 1)" class="text-slate-300 hover:text-red-400 cursor-pointer text-lg leading-none" aria-label="Quitar fila">×</button>
+                                        </div>
+                                    </td>
+                                    <template x-for="(c, ci) in columnas" :key="'c' + fi + '-' + ci">
+                                        <td><input type="text" x-model="f[ci]" class="f-input text-sm py-1.5" :aria-label="c.titulo || 'Valor'"></td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    <p class="mt-1 text-xs text-slate-400" x-text="filas.length + (filas.length === 1 ? ' variante' : ' variantes')"></p>
+                </div>
+            </template>
+        </div>
+
         <div class="flex gap-3 pt-2 border-t border-slate-100">
             <button type="submit" class="btn btn-primary">{{ $editando ? 'Guardar cambios' : 'Crear producto' }}</button>
             <a href="{{ route('products.index') }}" class="btn btn-ghost">Cancelar</a>
@@ -265,6 +337,43 @@
 </template>
 
 <script>
+function editorVariantes(ini) {
+    return {
+        columnas: (ini.columnas || []).map(c => ({ titulo: c.titulo || '', grupo: c.grupo || '', ancho: c.ancho || '' })),
+        filas: (ini.filas || []).map(f => [...f]),
+        pegando: false, pegado: '', reemplazar: false,
+        agregarColumna() { this.columnas.push({ titulo: '', grupo: '', ancho: '' }); this.filas.forEach(f => f.push('')); },
+        quitarColumna(i) {
+            if (! confirm('¿Quitar la columna y sus valores?')) return;
+            this.columnas.splice(i, 1); this.filas.forEach(f => f.splice(i, 1));
+        },
+        agregarFila() { this.filas.push(this.columnas.map(() => '')); },
+        mover(i, d) {
+            const j = i + d; if (j < 0 || j >= this.filas.length) return;
+            [this.filas[i], this.filas[j]] = [this.filas[j], this.filas[i]];
+        },
+        // Celdas copiadas de Excel: filas separadas por salto de línea y columnas por tabulación
+        importar() {
+            const lineas = this.pegado.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '').map(l => l.split('\t').map(v => v.trim()));
+            if (! lineas.length) return;
+            if (! this.columnas.length) {
+                this.columnas = lineas.shift().map(t => ({ titulo: t, grupo: '', ancho: '' }));
+            } else if (lineas[0].join('|').toLowerCase() === this.columnas.map(c => c.titulo).join('|').toLowerCase()) {
+                lineas.shift();
+            }
+            const n = this.columnas.length;
+            const nuevas = lineas.map(l => Array.from({ length: n }, (_, i) => l[i] ?? ''));
+            this.filas = this.reemplazar ? nuevas : this.filas.concat(nuevas);
+            this.pegado = ''; this.pegando = false;
+        },
+        json() {
+            const columnas = this.columnas.map(c => ({ titulo: c.titulo, grupo: c.grupo || null, ancho: c.ancho ? parseInt(c.ancho) : null }));
+            const filas = this.filas.filter(f => f.some(v => String(v ?? '').trim() !== ''));
+            return columnas.some(c => c.titulo.trim() !== '') ? JSON.stringify({ columnas, filas }) : '';
+        },
+    };
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     
 });

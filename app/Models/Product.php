@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     protected $fillable = [
-        'codigo', 'product_category_id', 'title', 'descripcion', 'orden', 'visible', 'destacado',
+        'codigo', 'product_category_id', 'title', 'descripcion', 'variantes', 'orden', 'visible', 'destacado',
         'ficha_tecnica', 'instructivo', 'declaracion_jurada', 'certificaciones', 'licencia',
         'solicitar_cotizacion', 'precio', 'precio_usd', 'iva', 'con_stock', 'unidades_por_paquete',
     ];
@@ -19,6 +19,7 @@ class Product extends Model
         'precio' => 'decimal:2',
         'precio_usd' => 'decimal:2',
         'con_stock' => 'boolean',
+        'variantes' => 'array',
     ];
 
     public function category()
@@ -105,6 +106,51 @@ class Product extends Model
     public function vendibleDistribuidor(): bool
     {
         return (float) $this->precio_usd > 0;
+    }
+
+    /**
+     * Tabla de variantes lista para mostrar, o null si el producto no es una familia.
+     * Agrega "cabecera": las celdas de la primera fila del encabezado, agrupando las columnas consecutivas
+     * que comparten "grupo" (ej. "Capacidad nominal (kg)" sobre Tiro D. / Lazo / "U").
+     */
+    public function tablaVariantes(): ?array
+    {
+        $columnas = collect($this->variantes['columnas'] ?? [])
+            ->map(fn ($c) => [
+                'titulo' => trim((string) ($c['titulo'] ?? '')),
+                'grupo'  => trim((string) ($c['grupo'] ?? '')) ?: null,
+                'ancho'  => (int) ($c['ancho'] ?? 0) ?: null,
+            ])
+            ->values();
+        $filas = collect($this->variantes['filas'] ?? [])
+            ->map(fn ($f) => $columnas->keys()->map(fn ($i) => trim((string) ($f[$i] ?? '')))->all())
+            ->filter(fn ($f) => collect($f)->filter(fn ($v) => $v !== '')->isNotEmpty())
+            ->values();
+
+        if ($columnas->isEmpty() || $filas->isEmpty()) {
+            return null;
+        }
+
+        $cabecera = [];
+        foreach ($columnas as $c) {
+            $ultimo = array_key_last($cabecera);
+            if ($c['grupo'] && $ultimo !== null && $cabecera[$ultimo]['grupo'] === $c['grupo']) {
+                $cabecera[$ultimo]['span']++;
+            } else {
+                $cabecera[] = ['grupo' => $c['grupo'], 'titulo' => $c['titulo'], 'span' => 1];
+            }
+        }
+
+        return ['columnas' => $columnas->all(), 'filas' => $filas->all(), 'cabecera' => $cabecera, 'agrupada' => $columnas->contains(fn ($c) => $c['grupo'])];
+    }
+
+    /**
+     * Familia de productos: tiene columnas de variantes definidas (aunque todavía no tenga filas).
+     * Se muestra con la "card categoria" (sin código) y, si tiene filas, con la tabla de variantes.
+     */
+    public function esFamilia(): bool
+    {
+        return collect($this->variantes['columnas'] ?? [])->contains(fn ($c) => trim((string) ($c['titulo'] ?? '')) !== '');
     }
 
     public function getCoverUrlAttribute()

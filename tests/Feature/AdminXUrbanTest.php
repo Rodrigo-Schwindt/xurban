@@ -203,4 +203,38 @@ class AdminXUrbanTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'cliente']));
         $this->get('/admin/lineas-vida')->assertForbidden();
     }
+
+    public function test_la_tabla_de_variantes_se_guarda_y_se_muestra_como_familia(): void
+    {
+        $izajes = ProductCategory::create(['title' => 'Izajes de cargas', 'visible' => true, 'solicitar_cotizacion' => true]);
+        $variantes = [
+            'columnas' => [
+                ['titulo' => 'Código', 'grupo' => '', 'ancho' => 222],
+                ['titulo' => 'Tiro D.', 'grupo' => 'Capacidad nominal (kg)', 'ancho' => 138],
+                ['titulo' => 'Lazo', 'grupo' => 'Capacidad nominal (kg)', 'ancho' => 130],
+                ['titulo' => '', 'grupo' => '', 'ancho' => null], // columna vacía: se descarta
+            ],
+            'filas' => [['81000101-SAG', '1000', '800', 'x'], ['', '', '', '']],
+        ];
+
+        $this->post('/admin/products', [
+            'title' => 'Eslingas textiles simples', 'product_category_id' => $izajes->id, 'visible' => '1',
+            'variantes_json' => json_encode($variantes),
+        ])->assertRedirect();
+
+        $p = Product::where('title', 'Eslingas textiles simples')->first();
+        $this->assertSame(['Código', 'Tiro D.', 'Lazo'], array_column($p->variantes['columnas'], 'titulo'));
+        $this->assertSame([['81000101-SAG', '1000', '800']], $p->variantes['filas']);
+        $this->assertTrue($p->esFamilia());
+        $this->assertSame([['grupo' => null, 'titulo' => 'Código', 'span' => 1], ['grupo' => 'Capacidad nominal (kg)', 'titulo' => 'Tiro D.', 'span' => 2]], $p->tablaVariantes()['cabecera']);
+
+        $this->get("/admin/products/{$p->id}/edit")->assertOk()->assertSee('81000101-SAG');
+        $this->get("/productos/{$p->id}")->assertOk()->assertSeeInOrder(['Capacidad nominal (kg)', 'Tiro D.', 'Lazo', '81000101-SAG', '1000', '800']);
+        $this->get("/productos?category={$izajes->id}")->assertOk()->assertSee('aspect-[288/222]', false);
+
+        // Sin variantes vuelve a ser un producto común
+        $this->put("/admin/products/{$p->id}", ['title' => $p->title, 'product_category_id' => $izajes->id, 'visible' => '1', 'variantes_json' => ''])->assertRedirect();
+        $this->assertNull($p->fresh()->variantes);
+        $this->assertFalse($p->fresh()->esFamilia());
+    }
 }

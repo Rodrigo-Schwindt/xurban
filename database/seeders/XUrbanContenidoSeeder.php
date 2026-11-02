@@ -31,6 +31,7 @@ class XUrbanContenidoSeeder extends Seeder
         $categorias = $this->categorias();
         $this->productos($categorias['Sujeción de cargas']);
         $this->arneses($categorias['Protección en altura']);
+        $this->izajes($categorias['Izajes de cargas']);
         $this->lineasVida();
         $this->paginas($categorias['Sujeción de cargas']);
         $this->nosotros();
@@ -172,6 +173,62 @@ class XUrbanContenidoSeeder extends Seeder
             ]);
 
             if ($producto->images()->doesntExist() && ($ruta = $this->subir('productos', $codigo, 'products'))) {
+                ProductImage::create(['product_id' => $producto->id, 'image' => $ruta, 'is_cover' => true, 'orden' => '1']);
+            }
+        }
+    }
+
+    /** Familias de "Izajes de cargas A/B": sin código ni precio, con tabla de variantes */
+    private function izajes(ProductCategory $izajes): void
+    {
+        $eslingas = $izajes->children()->where('title', 'Eslingas standard CS 7:1')->first() ?? $izajes;
+        $accesorios = $izajes->children()->where('title', 'Accesorios')->first() ?? $izajes;
+
+        // Anchos medidos en el frame: el texto de cada columna arranca 20px después del borde
+        $columnas = [
+            ['titulo' => 'Código', 'grupo' => null, 'ancho' => 222],
+            ['titulo' => 'Descripción', 'grupo' => null, 'ancho' => 328],
+            ['titulo' => 'Tiro D.', 'grupo' => 'Capacidad nominal (kg)', 'ancho' => 138],
+            ['titulo' => 'Lazo', 'grupo' => 'Capacidad nominal (kg)', 'ancho' => 130],
+            ['titulo' => '“U”', 'grupo' => 'Capacidad nominal (kg)', 'ancho' => 140],
+            ['titulo' => 'Terminal', 'grupo' => null, 'ancho' => 162],
+        ];
+        $filas = [];
+        $capacidades = [['01', 1000, 800, 2000], ['02', 2000, 1600, 4000], ['40', 4000, 3200, 8000], ['65', 6500, 5200, 13000]];
+        $tipos = [
+            'SAG' => ['Argolla-Gancho', ['60401000', '60402000', '60404500', '60407000']],
+            'SAO' => ['Argolla-Ojal', ['OJAL TEXTIL', 'OJAL TEXTIL', 'OJAL TEXTIL', 'OJAL TEXTIL']],
+            'SAA' => ['Argolla-Argolla', ['60501600', '60502700', '60504000', '60506500']],
+        ];
+        foreach ($tipos as $sufijo => [$descripcion, $terminales]) {
+            foreach ($capacidades as $i => [$t, $tiro, $lazo, $u]) {
+                $filas[] = ["8100{$t}01-{$sufijo}", "Esl. Mult. 1R {$descripcion}", (string) $tiro, (string) $lazo, (string) $u, $terminales[$i]];
+            }
+        }
+
+        $familias = [
+            ['eslingas-textiles-simples', 'Eslingas textiles simples', $eslingas, ['columnas' => $columnas, 'filas' => $filas]],
+            ['eslingas-std-circulares', 'Eslingas STD circulares', $eslingas, null],
+            ['grilletes', 'Grilletes', $accesorios, null],
+            ['garras-de-izaje-horizontal', 'Garras de izaje horizontal', $accesorios, null],
+            ['anilla-master', 'Anilla master', $accesorios, null],
+            ['anilla-ensamblada', 'Anilla ensamblada', $accesorios, null],
+            ['gancho-clevis', 'Gancho clevis', $accesorios, null],
+            ['conector-links', 'Conector links', $accesorios, null],
+            ['cadena-g80', 'Cadena G80', $accesorios, null],
+            ['gancho-de-ojo', 'Gancho de ojo', $accesorios, null],
+        ];
+
+        foreach ($familias as $i => [$archivo, $titulo, $categoria, $variantes]) {
+            // Las demás familias quedan con las columnas listas para cargar sus códigos desde el admin
+            $variantes ??= ['columnas' => $columnas, 'filas' => []];
+            $producto = Product::firstOrCreate(['title' => $titulo, 'product_category_id' => $categoria->id], [
+                'orden' => str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT),
+                'visible' => true,
+                'variantes' => $variantes,
+            ]);
+
+            if ($producto->images()->doesntExist() && ($ruta = $this->subir('productos', "izajes-{$archivo}", 'products'))) {
                 ProductImage::create(['product_id' => $producto->id, 'image' => $ruta, 'is_cover' => true, 'orden' => '1']);
             }
         }
