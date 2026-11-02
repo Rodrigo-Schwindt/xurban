@@ -9,20 +9,25 @@
             4 => ['Finalizar compra', 'Revise la orden'],
         ];
         $money = fn ($v) => '$' . number_format((float) $v, 2, ',', '.');
-        $input = 'mt-[5px] w-full h-[46px] border border-xu-gray rounded-[4px] px-3 text-[16px] bg-white focus:outline-none focus:border-xu-blue focus:ring-2 focus:ring-xu-blue/15';
+        $input = 'mt-[6px] block w-full h-[50px] border border-xu-gray rounded-[4px] px-[16px] text-[16px] bg-white focus:outline-none focus:border-xu-blue focus:ring-2 focus:ring-xu-blue/15';
+        // Radio del Figma: aro #D9D9D9 de 14px y punto azul de 10px
+        $radio = 'appearance-none shrink-0 size-[14px] rounded-full border border-xu-gray bg-white checked:bg-xu-deep checked:shadow-[inset_0_0_0_1px_#fff] cursor-pointer';
+        $caja = 'border border-xu-gray rounded-[4px]';
+        $titulo = 'text-[24px] leading-[normal] font-semibold text-black';
+        $lapiz = '<svg class="w-[18px] h-[18px]" viewBox="0 0 18.0025 18.0025" fill="currentColor" aria-hidden="true"><path d="M17.71 4.0425C18.1 3.6525 18.1 3.0025 17.71 2.6325L15.37 0.2925C15 -0.0975 14.35 -0.0975 13.96 0.2925L12.12 2.1225L15.87 5.8725M0 14.2525V18.0025H3.75L14.81 6.9325L11.06 3.1825L0 14.2525Z"/></svg>';
     @endphp
 
-    {{-- Pasos --}}
-    <div class="mt-[29px] bg-[#f8f8f8]">
-        <ol class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[25px] grid grid-cols-2 md:grid-cols-4 gap-4">
-            @foreach($pasos as $n => [$titulo, $bajada])
+    {{-- Pasos (frames "Carrito 3–6"): barra #f6f8fa de 77px, columnas cada 312px --}}
+    <div class="mt-[18px] bg-[#f6f8fa]">
+        <ol class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[14px] lg:py-0 lg:h-[77px] lg:pt-[27px] grid grid-cols-2 md:grid-cols-4 gap-x-[24px] gap-y-4">
+            @foreach($pasos as $n => [$tituloPaso, $bajada])
                 <li>
                     <button type="button" wire:click="irA({{ $n }})" @disabled($n >= $paso)
-                            class="flex items-center gap-[10px] text-left {{ $n < $paso ? 'cursor-pointer hover:opacity-80' : 'cursor-default' }}">
-                        <span class="text-[28px] {{ $n === $paso ? 'text-black' : 'text-xu-text/70' }}">{{ str_pad($n, 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="leading-tight">
-                            <span class="block text-[14px] {{ $n === $paso ? 'text-black font-medium' : 'text-xu-text/80' }}">{{ $titulo }}</span>
-                            <span class="block text-[10px] {{ $n === $paso ? 'text-black' : 'text-xu-text/70' }}">{{ $bajada }}</span>
+                            class="flex items-start {{ $n === 1 ? 'gap-[7px]' : 'gap-[17px]' }} text-left {{ $n === $paso ? 'text-black' : 'text-[#808080]' }} {{ $n < $paso ? 'cursor-pointer hover:text-black' : 'cursor-default' }}">
+                        <span class="text-[24px] leading-[1.3]">{{ str_pad($n, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="pt-[2px]">
+                            <span class="block text-[14px] leading-[16px]">{{ $tituloPaso }}</span>
+                            <span class="block -mt-[6px] text-[10px] leading-[22px]">{{ $bajada }}</span>
                         </span>
                     </button>
                 </li>
@@ -30,96 +35,105 @@
         </ol>
     </div>
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[40px] pb-[100px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[54px] {{ $paso === 4 ? 'pb-[59px]' : 'pb-[122px]' }}">
         @if($detalle->isEmpty())
             <div class="py-16 text-center">
                 <p class="text-[18px] text-black">Tu carrito está vacío.</p>
                 <x-btn :href="route('productos.public')" wire:navigate class="mt-6">Ver productos</x-btn>
             </div>
         @else
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_392px] gap-6 lg:gap-[24px] items-start">
+        <div class="grid grid-cols-1 xl:grid-cols-[808px_392px] gap-[24px] items-start">
 
             {{-- ───── Columna principal ───── --}}
-            <div>
+            <div class="min-w-0">
                 @if($paso === 1)
-                    <div class="hidden md:grid grid-cols-[1fr_120px_120px_120px_40px] gap-4 px-[20px] pb-3 text-[15px] text-black">
-                        <span class="pl-[106px]">Descripción</span><span class="text-center">Precio</span><span class="text-center">Cantidad</span><span class="text-center">Subtotal</span><span></span>
+                    {{-- Columnas medidas sobre el frame: imagen 91, descripción 176, precio 155, cantidad 165, subtotal 138, borrar 58 --}}
+                    @php $columnas = 'md:grid-cols-[91px_minmax(0,1fr)_120px_150px_130px_50px] xl:grid-cols-[91px_176px_155px_165px_138px_58px]'; @endphp
+                    <div class="hidden md:grid {{ $columnas }} pl-[8px] pb-[11px] text-[16px] leading-[21px] text-black">
+                        <span></span>
+                        <span class="pl-[12px]">Descripción</span>
+                        <span class="text-right">Precio</span>
+                        <span class="pl-[44px] text-center">Cantidad</span>
+                        <span class="text-right">Subtotal</span>
+                        <span></span>
                     </div>
-                    <div class="border border-xu-gray rounded-[4px] divide-y divide-xu-line">
+                    <div class="{{ $caja }} divide-y divide-xu-gray">
                         @foreach($detalle as $item)
                             @php $p = $item['product']; @endphp
-                            <div wire:key="ck-{{ $p->id }}" class="grid grid-cols-[90px_1fr] md:grid-cols-[90px_1fr_120px_120px_120px_40px] gap-x-4 gap-y-3 items-center p-[10px]">
-                                <a wire:navigate href="{{ route('producto.detalle', $p->id) }}" class="size-[90px] border border-xu-gray rounded-[4px] bg-white overflow-hidden">
+                            <div wire:key="ck-{{ $p->id }}" class="grid grid-cols-[91px_1fr] {{ $columnas }} gap-y-3 items-center p-[8px] text-[16px] leading-[22px] text-black">
+                                <a wire:navigate href="{{ route('producto.detalle', $p->id) }}" class="row-span-5 md:row-span-1 self-start md:self-auto size-[91px] border border-xu-gray rounded-[4px] bg-white overflow-hidden">
                                     @if($p->cover_url)<img src="{{ $p->cover_url }}" alt="" class="size-full object-contain">@endif
                                 </a>
-                                <div>
-                                    <p class="text-[16px] leading-[1.35] text-black">{{ $p->title }}</p>
-                                    @if($p->codigo)<p class="text-[12px] text-xu-deep font-semibold mt-1">{{ $p->codigo }}</p>@endif
-                                </div>
-                                <p class="text-[15px] md:text-center col-start-2 md:col-start-auto"><span class="md:hidden text-xu-text">Precio: </span>{{ $money($item['precio']) }}</p>
-                                <div class="flex md:justify-center col-start-2 md:col-start-auto">
-                                    <div class="flex items-center h-[34px] border border-xu-gray rounded-[4px]">
-                                        <button type="button" wire:click="decrementar({{ $p->id }})" class="w-9 h-full cursor-pointer" aria-label="Restar">−</button>
-                                        <span class="w-9 h-full flex items-center justify-center border-x border-xu-gray text-[15px]">{{ $item['cantidad'] }}</span>
-                                        <button type="button" wire:click="incrementar({{ $p->id }})" class="w-9 h-full cursor-pointer" aria-label="Sumar">+</button>
+                                <p class="pl-[12px]">{{ $p->title }}</p>
+                                <p class="pl-[12px] md:pl-0 md:text-right"><span class="md:hidden text-xu-text">Precio: </span>{{ $money($item['precio']) }}</p>
+                                <div class="pl-[12px] md:pl-0 flex md:justify-end">
+                                    <div class="flex h-[34px] border border-xu-gray rounded-[4px]">
+                                        <button type="button" wire:click="decrementar({{ $p->id }})" class="w-[40px] flex items-center justify-center cursor-pointer hover:bg-[#f8f8f8]" aria-label="Restar">
+                                            <svg class="w-[11px] h-px" viewBox="0 0 11 1" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M10.5 0.5H0.5"/></svg>
+                                        </button>
+                                        <span class="w-[41px] flex items-center justify-center border-x border-xu-gray">{{ $item['cantidad'] }}</span>
+                                        <button type="button" wire:click="incrementar({{ $p->id }})" class="w-[38px] flex items-center justify-center cursor-pointer hover:bg-[#f8f8f8]" aria-label="Sumar">
+                                            <svg class="size-[11px]" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M5.5 10.5V0.5M10.5 5.5H0.5"/></svg>
+                                        </button>
                                     </div>
                                 </div>
-                                <p class="text-[15px] md:text-center col-start-2 md:col-start-auto font-medium md:font-normal">{{ $money($item['subtotal']) }}</p>
-                                <button type="button" wire:click="quitar({{ $p->id }})" class="justify-self-start md:justify-self-center col-start-2 md:col-start-auto text-black hover:text-red-600 cursor-pointer" aria-label="Quitar {{ $p->title }}">
-                                    <svg class="w-[20px] h-[20px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                </button>
+                                <p class="pl-[12px] md:pl-0 md:text-right"><span class="md:hidden text-xu-text">Subtotal: </span>{{ $money($item['subtotal']) }}</p>
+                                <div class="pl-[12px] md:pl-0 flex md:justify-end">
+                                    <button type="button" wire:click="quitar({{ $p->id }})" class="text-black hover:text-red-600 cursor-pointer" aria-label="Quitar {{ $p->title }}">
+                                        <svg class="w-[19.5px] h-[24px]" viewBox="0 0 19.532 24.038" fill="currentColor" aria-hidden="true"><path d="M17.653 3H13.521V2.249A2.256 2.256 0 0 0 11.268 0h-3A2.257 2.257 0 0 0 6.014 2.254V3H1.882A1.882 1.882 0 0 0 0 4.883v2.629c0 .415.336.751.751.751h.411l.649 13.629a2.254 2.254 0 0 0 2.251 2.146H15.47a2.254 2.254 0 0 0 2.251-2.146l.649-13.629h.411a.751.751 0 0 0 .751-.751V4.883A1.882 1.882 0 0 0 17.653 3ZM7.512 2.249a.752.752 0 0 1 .751-.751h3a.752.752 0 0 1 .751.751V3H7.507l.005-.751ZM1.502 4.878c0-.207.169-.376.376-.376h15.775c.208 0 .376.168.376.376v1.878H1.5l.002-1.878Zm14.717 16.938a.752.752 0 0 1-.75.716H4.062a.752.752 0 0 1-.75-.716L2.666 8.259h14.2l-.647 13.557Z"/><path d="M9.766 21.034a.751.751 0 0 0 .751-.751v-9.766a.751.751 0 1 0-1.5 0v9.766c0 .415.336.751.751.751Zm3.756 0a.751.751 0 0 0 .751-.751v-9.766a.751.751 0 1 0-1.5 0v9.766c0 .415.336.751.751.751Zm-7.512 0a.751.751 0 0 0 .751-.751v-9.766a.751.751 0 1 0-1.5 0v9.766c0 .415.336.751.751.751Z"/></svg>
+                                    </button>
+                                </div>
                             </div>
                         @endforeach
                     </div>
-                    <x-btn variant="outline" :href="route('productos.public')" wire:navigate class="mt-[24px] w-[180px]">Agregar productos</x-btn>
+                    <x-btn variant="outline" :href="route('productos.public')" wire:navigate class="mt-[40px] w-[181px]">Agregar productos</x-btn>
 
                 @elseif($paso === 2)
-                    <h2 class="text-[22px] text-black mb-[12px]">Forma de envío</h2>
-                    <div class="border border-xu-gray rounded-[4px] divide-y divide-xu-line">
-                        <label class="flex flex-col gap-3 px-[20px] py-[18px] cursor-pointer">
-                            <span class="flex items-center gap-3 text-[18px] text-black">
-                                <input type="radio" wire:model.live="envio" value="envio" class="accent-xu-deep size-4"> Envío a domicilio (Mercado Flex)
-                            </span>
+                    <h2 class="text-[24px] leading-[normal] text-black mb-[5px]">Forma de envío</h2>
+                    <div class="{{ $caja }} divide-y divide-xu-gray">
+                        <div class="pl-[17px] pr-[17px] pt-[29px] pb-[8px]">
+                            <label class="flex items-center gap-[11px] text-[20px] leading-[22px] text-[#222] cursor-pointer">
+                                <input type="radio" wire:model.live="envio" value="envio" class="{{ $radio }}"> Mercado Flex
+                            </label>
                             @if($envio === 'envio')
-                                <span class="block pl-7">
-                                    <span class="flex max-w-[400px] h-[46px] border border-xu-gray rounded-[4px] overflow-hidden">
+                                <div class="pl-[23px]">
+                                    <div class="mt-[17px] flex max-w-[392px] h-[50px] border border-xu-gray rounded-[4px]">
                                         <input type="text" wire:model="cpEnvio" wire:keydown.enter.prevent="calcularEnvio" placeholder="Código postal" aria-label="Código postal"
-                                               class="flex-1 min-w-0 px-3 text-[16px] focus:outline-none">
-                                        <button type="button" wire:click="calcularEnvio" class="px-6 bg-xu-gradient text-white text-[15px] cursor-pointer">Calcular</button>
-                                    </span>
+                                               class="flex-1 min-w-0 pl-[22px] pt-[9px] text-[16px] text-black placeholder:text-black rounded-l-[4px] focus:outline-none">
+                                        <button type="button" wire:click="calcularEnvio" class="-m-px w-[126px] bg-xu-gradient rounded-[4px] text-white text-[16px] cursor-pointer hover:brightness-125">Calcular</button>
+                                    </div>
                                     @if($errorCp)
-                                        <span class="block mt-2 text-[14px] text-red-600">{{ $errorCp }}</span>
+                                        <p class="mt-[10px] text-[14px] text-red-600">{{ $errorCp }}</p>
                                     @elseif($zona)
-                                        <span class="block mt-2 text-[15px] text-black">
+                                        <p class="mt-[10px] text-[16px] text-black">
                                             {{ $zona->nombre }}: <strong class="font-medium">{{ $costoEnvio > 0 ? $money($costoEnvio) : 'Gratis' }}</strong>
                                             @if($zona->demora)<span class="text-xu-text"> · {{ $zona->demora }}</span>@endif
-                                        </span>
+                                        </p>
                                     @endif
                                     @if($gratisDesde > 0)
-                                        <span class="block mt-2 text-[14px] text-black">Envío gratis a partir de {{ $money($gratisDesde) }}</span>
+                                        <p class="mt-[17px] text-[16px] leading-[19px] text-black">Envío gratis a partir de {{ '$' . number_format((float) $gratisDesde, 0, ',', '.') }}</p>
                                     @endif
-                                </span>
+                                </div>
                             @endif
-                        </label>
+                        </div>
                         @if($config?->tienda_retiro)
-                            <label class="flex items-center gap-3 px-[20px] py-[18px] cursor-pointer text-[18px] text-black">
-                                <input type="radio" wire:model.live="envio" value="retiro" class="accent-xu-deep size-4"> Retiro por fábrica
+                            <label class="flex items-center gap-[11px] pl-[17px] py-[18px] text-[20px] leading-[22px] text-[#222] cursor-pointer">
+                                <input type="radio" wire:model.live="envio" value="retiro" class="{{ $radio }}"> Retiro por fábrica
                                 <span class="text-[14px] text-xu-text">(sin costo)</span>
                             </label>
                         @endif
                     </div>
 
                 @elseif($paso === 3)
-                    <h2 class="text-[22px] text-black mb-[12px]">Seleccione la forma de pago</h2>
-                    <div class="border border-xu-gray rounded-[4px] px-[20px] py-[16px] flex flex-col gap-[14px]">
+                    <h2 class="text-[24px] leading-[normal] text-black mb-[5px]">Seleccione la forma de pago</h2>
+                    <div class="{{ $caja }} pl-[17px] pt-[29px] pb-[31px] flex flex-col gap-[15px]">
                         @if($mpActivo)
-                            <label class="flex items-center gap-3 text-[18px] text-black cursor-pointer">
-                                <input type="radio" wire:model.live="pago" value="mercadopago" class="accent-xu-deep size-4"> Mercado pago
-                                <span class="text-[14px] text-xu-text">(tarjeta, débito o dinero en cuenta)</span>
+                            <label class="flex items-center gap-[11px] text-[20px] leading-[22px] text-[#222] cursor-pointer">
+                                <input type="radio" wire:model.live="pago" value="mercadopago" class="{{ $radio }}"> Mercado pago
                             </label>
                         @endif
-                        <label class="flex items-center gap-3 text-[18px] text-black cursor-pointer">
-                            <input type="radio" wire:model.live="pago" value="transferencia" class="accent-xu-deep size-4"> Transferencia bancaria
+                        <label class="flex items-center gap-[11px] text-[20px] leading-[22px] text-[#222] cursor-pointer">
+                            <input type="radio" wire:model.live="pago" value="transferencia" class="{{ $radio }}"> Transferencia bancaria
                         </label>
                     </div>
                     @if($pago === 'transferencia' && $config?->tienda_info_transferencia)
@@ -127,8 +141,8 @@
                     @endif
 
                 @else
-                    <h2 class="text-[22px] font-semibold text-black mb-[20px]">Detalle facturación</h2>
-                    <form wire:submit="realizarPedido" id="form-facturacion" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-[22px]">
+                    <h2 class="{{ $titulo }} mb-[23px]">Detalle facturación</h2>
+                    <form wire:submit="realizarPedido" id="form-facturacion" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-x-[24px] gap-y-[36px] text-[16px] leading-[19px] text-black">
                         @foreach([
                             ['nombre', 'Nombre y apellido / Razón social', 'text', 'name'],
                             ['cuit', 'CUIT / CUIL', 'text', 'off'],
@@ -140,17 +154,22 @@
                             ['codigoPostal', 'Código postal', 'text', 'postal-code'],
                         ] as [$campo, $label, $tipo, $auto])
                             <div>
-                                <label for="ck-{{ $campo }}" class="block text-[15px] text-black">{{ $label }}{{ $campo === 'cuit' ? '' : '*' }}</label>
+                                <label for="ck-{{ $campo }}" class="block">{{ $label }}</label>
                                 <input id="ck-{{ $campo }}" type="{{ $tipo }}" wire:model="{{ $campo }}" autocomplete="{{ $auto }}" class="{{ $input }}">
                                 @error($campo) <p class="mt-1 text-[13px] text-red-600">{{ $message }}</p> @enderror
                             </div>
                         @endforeach
                         <div class="sm:col-span-2">
-                            <label for="ck-mensaje" class="block text-[15px] text-black">Mensaje</label>
-                            <textarea id="ck-mensaje" wire:model="mensaje" rows="3" class="{{ $input }} !h-[96px] py-2 resize-none"></textarea>
+                            <label for="ck-mensaje" class="block">Mensaje</label>
+                            <textarea id="ck-mensaje" wire:model="mensaje" class="{{ $input }} !h-[106px] py-[12px] resize-none"></textarea>
                         </div>
-                        <label class="sm:col-span-2 flex items-center gap-2 text-[15px] text-black cursor-pointer">
-                            <input type="checkbox" wire:model.live="otraDireccion" class="accent-xu-deep size-4"> ¿Otra dirección de entrega?
+                        <label class="sm:col-span-2 mt-[42px] -mb-[8px] flex items-start gap-[11px] cursor-pointer">
+                            <input type="checkbox" wire:model.live="otraDireccion" class="peer sr-only">
+                            <svg class="size-[16px] shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-xu-blue/30 rounded-[2px]" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                                <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12ZM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2Z"/>
+                                @if($otraDireccion)<path d="M10.97 4.97a.75.75 0 0 1 1.071 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425.02-.022Z"/>@endif
+                            </svg>
+                            <span class="mt-[3px]">¿Otra dirección de entrega?</span>
                         </label>
                         @if($otraDireccion)
                             @foreach([
@@ -158,7 +177,7 @@
                                 ['entregaProvincia', 'Provincia'], ['entregaCodigoPostal', 'Código postal'],
                             ] as [$campo, $label])
                                 <div>
-                                    <label for="ck-{{ $campo }}" class="block text-[15px] text-black">{{ $label }}*</label>
+                                    <label for="ck-{{ $campo }}" class="block">{{ $label }}</label>
                                     <input id="ck-{{ $campo }}" type="text" wire:model="{{ $campo }}" class="{{ $input }}">
                                     @error($campo) <p class="mt-1 text-[13px] text-red-600">{{ $message }}</p> @enderror
                                 </div>
@@ -167,67 +186,65 @@
                     </form>
                 @endif
 
-                @if($paso > 1 && $paso < 4)
-                    <x-btn variant="outline" wire:click="volver" class="mt-[24px] w-[175px]">Volver</x-btn>
+                @if($paso === 2 || $paso === 3)
+                    <x-btn variant="outline" wire:click="volver" class="{{ $paso === 2 ? 'mt-[26px]' : 'mt-[30px]' }} w-[170px]">Volver</x-btn>
                 @endif
             </div>
 
             {{-- ───── Resumen ───── --}}
-            <aside class="flex flex-col gap-[16px]">
-                <div class="border border-xu-gray rounded-[4px] px-[13px] pb-[12px]">
-                    <h3 class="pt-[18px] pb-[12px] border-b border-xu-line text-[22px] font-semibold text-black">Pedido</h3>
+            <aside class="xl:mt-[33px] flex flex-col gap-[24px]">
+                <div class="{{ $caja }} px-[12px] pb-[26px]">
+                    <h3 class="pt-[21px] pb-[19px] border-b border-xu-gray {{ $titulo }}">Pedido</h3>
                     @if($paso > 1)
-                        <div class="divide-y divide-xu-line">
-                            @foreach($detalle as $item)
-                                <div class="flex gap-3 py-3">
-                                    <span class="size-[64px] shrink-0 border border-xu-gray rounded-[4px] overflow-hidden bg-white">
-                                        @if($item['product']->cover_url)<img src="{{ $item['product']->cover_url }}" alt="" class="size-full object-contain">@endif
-                                    </span>
-                                    <span class="flex-1 text-[14px] leading-tight text-black">
-                                        {{ $item['product']->title }}
-                                        <span class="block mt-1 text-[11px] text-xu-text">Cantidad: {{ $item['cantidad'] }}</span>
-                                        <span class="block mt-1 text-right">{{ $money($item['subtotal']) }}</span>
-                                    </span>
-                                </div>
-                            @endforeach
-                        </div>
+                        @foreach($detalle as $item)
+                            <div class="flex gap-[10px] pt-[16px] pb-[5px] border-b border-xu-gray">
+                                <span class="size-[95px] shrink-0 border border-xu-gray rounded-[4px] overflow-hidden bg-white">
+                                    @if($item['product']->cover_url)<img src="{{ $item['product']->cover_url }}" alt="" class="size-full object-contain">@endif
+                                </span>
+                                <span class="flex-1 min-h-[106px] pt-[14px] flex flex-col text-[16px] leading-[22px] text-black">
+                                    <span class="max-w-[199px]">{{ $item['product']->title }}</span>
+                                    <span class="text-[12px] text-[#808080]">Cantidad: {{ $item['cantidad'] }}</span>
+                                    <span class="mt-auto text-right">{{ $money($item['subtotal']) }}</span>
+                                </span>
+                            </div>
+                        @endforeach
                     @endif
-                    <div class="flex justify-between pt-[16px] border-t border-xu-line text-[20px] text-black">
+                    <div class="flex justify-between pl-[9px] pt-[29px] text-[24px] leading-[22px] text-black">
                         <span>Subtotal</span><span>{{ $money($subtotal) }}</span>
                     </div>
                     @if($paso > 2 || ($paso === 2 && ($zona || $envio === 'retiro')))
-                        <div class="flex justify-between pt-2 text-[15px] text-black">
+                        <div class="flex justify-between pl-[9px] pt-[14px] text-[16px] leading-[22px] text-black">
                             <span>Envío</span><span>{{ $costoEnvio > 0 ? $money($costoEnvio) : 'Sin costo' }}</span>
                         </div>
-                        <div class="flex justify-between pt-2 text-[22px] font-semibold text-black">
+                        <div class="flex justify-between pl-[9px] pt-[14px] text-[24px] leading-[22px] font-semibold text-black">
                             <span>Total</span><span>{{ $money($total) }}</span>
                         </div>
                     @endif
                 </div>
 
                 @if($paso > 2)
-                    <div class="border border-xu-gray rounded-[4px] px-[13px] pb-[14px]">
-                        <h3 class="pt-[16px] pb-[10px] border-b border-xu-line text-[20px] font-semibold text-black">Forma de envío</h3>
-                        <div class="pt-3 flex items-center justify-between gap-2 text-[16px] text-black">
-                            <span>{{ $envio === 'retiro' ? 'Retiro por fábrica' : 'Mercado Flex' . ($zona ? ' · ' . $zona->nombre : '') }}</span>
-                            <button type="button" wire:click="irA(2)" class="text-xu-text hover:text-xu-blue cursor-pointer" aria-label="Cambiar forma de envío">✎</button>
+                    <div class="{{ $caja }} px-[12px] pb-[18px]">
+                        <h3 class="pt-[18px] pb-[14px] border-b border-xu-gray {{ $titulo }}">Forma de envío</h3>
+                        <div class="pt-[21px] flex items-center justify-between gap-2 text-[20px] leading-[22px] text-black">
+                            <span>{{ $envio === 'retiro' ? 'Retiro por fábrica' : 'Mercado Flex' }}</span>
+                            <button type="button" wire:click="irA(2)" class="text-xu-gray hover:text-xu-blue cursor-pointer" aria-label="Cambiar forma de envío">{!! $lapiz !!}</button>
                         </div>
                     </div>
                 @endif
                 @if($paso > 3)
-                    <div class="border border-xu-gray rounded-[4px] px-[13px] pb-[14px]">
-                        <h3 class="pt-[16px] pb-[10px] border-b border-xu-line text-[20px] font-semibold text-black">Forma de pago</h3>
-                        <div class="pt-3 flex items-center justify-between gap-2 text-[16px] text-black">
+                    <div class="{{ $caja }} px-[12px] pb-[18px]">
+                        <h3 class="pt-[18px] pb-[14px] border-b border-xu-gray {{ $titulo }}">Forma de pago</h3>
+                        <div class="pt-[21px] flex items-center justify-between gap-2 text-[20px] leading-[22px] text-black">
                             <span>{{ \App\Models\Venta::FORMAS_PAGO[$pago] }}</span>
-                            <button type="button" wire:click="irA(3)" class="text-xu-text hover:text-xu-blue cursor-pointer" aria-label="Cambiar forma de pago">✎</button>
+                            <button type="button" wire:click="irA(3)" class="text-xu-gray hover:text-xu-blue cursor-pointer" aria-label="Cambiar forma de pago">{!! $lapiz !!}</button>
                         </div>
                     </div>
                 @endif
 
                 @if($paso < 4)
-                    <x-btn wire:click="siguiente" class="self-end w-[140px]">Siguiente</x-btn>
+                    <x-btn wire:click="siguiente" class="self-end w-[157px]">Siguiente</x-btn>
                 @else
-                    <div class="flex gap-3">
+                    <div class="flex gap-[24px]">
                         <x-btn variant="outline" wire:click="volver" class="flex-1">Volver</x-btn>
                         <x-btn type="submit" form="form-facturacion" class="flex-1" wire:loading.attr="disabled" wire:target="realizarPedido">
                             <span wire:loading.remove wire:target="realizarPedido">Realizar pedido</span>

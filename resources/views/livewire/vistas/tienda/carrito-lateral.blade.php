@@ -3,39 +3,42 @@
         <div class="fixed inset-0 z-[150]" x-data @keydown.escape.window="$wire.cerrar()">
             <div class="absolute inset-0 bg-black/50" wire:click="cerrar"></div>
 
-            <aside class="absolute right-0 top-0 h-full w-full max-w-[484px] bg-white shadow-2xl flex flex-col"
+            {{-- Frame "Carrito 1": panel de 484px, márgenes de 21px, imagen de 145px --}}
+            <aside class="absolute right-0 top-0 h-full w-full max-w-[484px] bg-white shadow-2xl overflow-y-auto px-[21px] pt-[48px] pb-[calc(30px+env(safe-area-inset-bottom,0px))]"
                    role="dialog" aria-modal="true" aria-label="Mi carrito"
                    x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0">
-                <div class="flex items-center justify-between px-[20px] pt-[50px] pb-[20px]">
-                    <h2 class="text-[32px] font-semibold text-black">Mi Carrito</h2>
-                    <button type="button" wire:click="cerrar" class="p-2 text-xu-text hover:text-black cursor-pointer" aria-label="Cerrar carrito">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
+                <h2 class="text-[32px] leading-[normal] font-semibold text-black">Mi Carrito</h2>
+                <button type="button" wire:click="cerrar" class="absolute top-[14px] right-[14px] p-[6px] text-xu-text hover:text-black cursor-pointer" aria-label="Cerrar carrito">
+                    <svg class="w-[20px] h-[20px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
 
-                <div class="flex-1 overflow-y-auto px-[20px]">
+                <div class="mt-[44px]">
                     @forelse($detalle as $item)
                         @php $p = $item['product']; @endphp
-                        <div wire:key="lat-{{ $p->id }}" class="flex gap-[18px] py-[20px] {{ $loop->first ? '' : 'border-t border-xu-line' }}">
-                            <a wire:navigate href="{{ route('producto.detalle', $p->id) }}" class="size-[146px] shrink-0 border border-xu-gray rounded-[4px] overflow-hidden bg-white">
+                        <div wire:key="lat-{{ $p->id }}" class="flex gap-[18px] {{ $loop->first ? '' : 'mt-[24px] pt-[24px] border-t border-xu-gray' }}">
+                            <a wire:navigate href="{{ route('producto.detalle', $p->id) }}" class="size-[145px] max-sm:size-[100px] shrink-0 border border-xu-gray rounded-[4px] overflow-hidden bg-white">
                                 @if($p->cover_url)
                                     <img src="{{ $p->cover_url }}" alt="" class="size-full object-contain">
                                 @endif
                             </a>
-                            <div class="flex-1 flex flex-col">
+                            <div class="flex-1 min-w-0 flex flex-col text-[16px] leading-[22px] text-black">
                                 <div class="flex justify-between gap-3">
-                                    <p class="text-[16px] leading-[1.35] text-black">{{ $p->title }}</p>
-                                    <button type="button" wire:click="quitar({{ $p->id }})" class="shrink-0 text-black hover:text-red-600 cursor-pointer" aria-label="Quitar {{ $p->title }}">
-                                        <svg class="w-[20px] h-[20px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    <p class="max-w-[187px]">{{ $p->title }}</p>
+                                    <button type="button" wire:click="quitar({{ $p->id }})" class="shrink-0 mt-px h-[24px] text-black hover:text-red-600 cursor-pointer" aria-label="Quitar {{ $p->title }}">
+                                        <svg class="w-[19.5px] h-[24px]" viewBox="0 0 19.532 24.038" fill="currentColor" aria-hidden="true"><path d="M17.653 3H13.521V2.249A2.256 2.256 0 0 0 11.268 0h-3A2.257 2.257 0 0 0 6.014 2.254V3H1.882A1.882 1.882 0 0 0 0 4.883v2.629c0 .415.336.751.751.751h.411l.649 13.629a2.254 2.254 0 0 0 2.251 2.146H15.47a2.254 2.254 0 0 0 2.251-2.146l.649-13.629h.411a.751.751 0 0 0 .751-.751V4.883A1.882 1.882 0 0 0 17.653 3ZM7.512 2.249a.752.752 0 0 1 .751-.751h3a.752.752 0 0 1 .751.751V3H7.507l.005-.751ZM1.502 4.878c0-.207.169-.376.376-.376h15.775c.208 0 .376.168.376.376v1.878H1.5l.002-1.878Zm14.717 16.938a.752.752 0 0 1-.75.716H4.062a.752.752 0 0 1-.75-.716L2.666 8.259h14.2l-.647 13.557Z"/><path d="M9.766 21.034a.751.751 0 0 0 .751-.751v-9.766a.751.751 0 1 0-1.5 0v9.766c0 .415.336.751.751.751Zm3.756 0a.751.751 0 0 0 .751-.751v-9.766a.751.751 0 1 0-1.5 0v9.766c0 .415.336.751.751.751Zm-7.512 0a.751.751 0 0 0 .751-.751v-9.766a.751.751 0 1 0-1.5 0v9.766c0 .415.336.751.751.751Z"/></svg>
                                     </button>
                                 </div>
-                                <div class="mt-auto flex items-end justify-between gap-3">
-                                    <div class="flex items-center h-[34px] border border-xu-gray rounded-[4px]">
-                                        <button type="button" wire:click="decrementar({{ $p->id }})" class="w-9 h-full flex items-center justify-center cursor-pointer" aria-label="Restar">−</button>
-                                        <span class="w-9 h-full flex items-center justify-center border-x border-xu-gray text-[15px]">{{ $item['cantidad'] }}</span>
-                                        <button type="button" wire:click="incrementar({{ $p->id }})" class="w-9 h-full flex items-center justify-center cursor-pointer" aria-label="Sumar">+</button>
+                                <div class="mt-auto pt-3 flex items-center justify-between gap-3">
+                                    <div class="flex h-[34px] border border-xu-gray rounded-[4px]">
+                                        <button type="button" wire:click="decrementar({{ $p->id }})" class="w-[40px] flex items-center justify-center cursor-pointer hover:bg-[#f8f8f8]" aria-label="Restar">
+                                            <svg class="w-[11px] h-px" viewBox="0 0 11 1" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M10.5 0.5H0.5"/></svg>
+                                        </button>
+                                        <span class="w-[41px] flex items-center justify-center border-x border-xu-gray">{{ $item['cantidad'] }}</span>
+                                        <button type="button" wire:click="incrementar({{ $p->id }})" class="w-[38px] flex items-center justify-center cursor-pointer hover:bg-[#f8f8f8]" aria-label="Sumar">
+                                            <svg class="size-[11px]" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M5.5 10.5V0.5M10.5 5.5H0.5"/></svg>
+                                        </button>
                                     </div>
-                                    <p class="text-[15px] text-black whitespace-nowrap">${{ number_format($item['subtotal'], 2, ',', '.') }}</p>
+                                    <p class="whitespace-nowrap">${{ number_format($item['subtotal'], 2, ',', '.') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -45,14 +48,12 @@
                 </div>
 
                 @if($detalle->isNotEmpty())
-                    <div class="px-[20px] pb-[calc(30px+env(safe-area-inset-bottom,0px))]">
-                        <div class="flex items-center justify-between py-[20px] border-y border-xu-line text-[24px] text-black">
-                            <span>Subtotal</span>
-                            <span>${{ number_format($subtotal, 2, ',', '.') }}</span>
-                        </div>
-                        <div class="mt-[30px] flex justify-end">
-                            <x-btn :href="route('tienda.checkout')" wire:navigate class="w-[120px]">Finalizar</x-btn>
-                        </div>
+                    <div class="mt-[45px] flex items-center justify-between pt-[31px] pb-[30px] border-y border-xu-gray text-[24px] leading-[22px] text-black">
+                        <span>Subtotal</span>
+                        <span>${{ number_format($subtotal, 2, ',', '.') }}</span>
+                    </div>
+                    <div class="mt-[33px] flex justify-end">
+                        <x-btn :href="route('tienda.checkout')" wire:navigate class="w-[122px]">Finalizar</x-btn>
                     </div>
                 @endif
             </aside>
