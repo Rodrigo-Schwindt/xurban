@@ -6,7 +6,7 @@
         'accion' => ['url' => route('admin.lineas-vida.create'), 'label' => 'Nueva línea de vida'],
     ])
 
-    <p class="text-sm text-slate-500">Las 3 primeras (por orden) aparecen en la home. Cada una tiene su página con formulario de consulta; los mensajes llegan a <a href="{{ route('admin.contacto-mensajes.index') }}" class="text-[#222969] hover:underline">Mensajes de contacto</a>.</p>
+    <p class="text-sm text-slate-500">Las marcadas como destacadas (⭐) aparecen en la home. Cada una tiene su página con formulario de consulta; los mensajes llegan a <a href="{{ route('admin.contacto-mensajes.index') }}" class="text-[#222969] hover:underline">Mensajes de contacto</a>.</p>
 
     <div class="bg-white border border-slate-100 rounded-xl shadow-sm overflow-hidden">
         <table class="w-full text-sm text-slate-700">
@@ -16,6 +16,7 @@
                     <th class="px-4 py-3 text-left w-32">Imagen</th>
                     <th class="px-4 py-3 text-left">Título</th>
                     <th class="px-4 py-3 text-center w-24 hidden sm:table-cell">Visible</th>
+                    <th class="px-4 py-3 text-center w-24" title="Aparece en la home">Destacada</th>
                     <th class="px-4 py-3 text-center w-32">Acciones</th>
                 </tr>
             </thead>
@@ -34,6 +35,11 @@
                     </td>
                     <td class="px-4 py-3 text-center hidden sm:table-cell">{{ $linea->visible ? '✅' : '—' }}</td>
                     <td class="px-4 py-3 text-center">
+                        <button type="button" onclick="toggleDestacado('{{ route('admin.lineas-vida.toggle-destacado', $linea) }}', this)" class="text-lg hover:scale-110 transition cursor-pointer" title="Destacar en la home">
+                            {{ $linea->destacado ? '⭐' : '—' }}
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 text-center">
                         <div class="flex justify-center gap-3">
                             <a href="{{ route('admin.lineas-vida.edit', $linea) }}" class="tbl-edit" title="Editar">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -45,10 +51,18 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="px-4 py-10 text-center text-slate-400 text-sm">Todavía no hay líneas de vida.</td></tr>
+                <tr><td colspan="6" class="px-4 py-10 text-center text-slate-400 text-sm">Todavía no hay líneas de vida.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
+<script>
+function toggleDestacado(url, btn) {
+    fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }
+    }).then(r => r.json()).then(d => { if (d.success) btn.textContent = d.destacado ? '⭐' : '—'; });
+}
+</script>
 @endsection

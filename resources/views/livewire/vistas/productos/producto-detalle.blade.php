@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page xu-product-detail">
     @php
         $p = $product;
         $imagenes = $p->images->sortByDesc('is_cover')->values();
@@ -17,9 +17,9 @@
     <x-breadcrumb :items="$migas" />
 
     {{-- Galería + datos (frame "Sujeción de cargas B": miniaturas 80, imagen 600×480, datos 496) --}}
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] grid grid-cols-1 lg:grid-cols-[80px_600px_1fr] gap-[24px]"
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] grid grid-cols-1 min-[76.25rem]:grid-cols-[80px_600px_1fr] gap-[24px]"
              x-data="{ actual: 0 }">
-        <div class="order-2 lg:order-none flex lg:flex-col gap-[24px] relative overflow-x-auto lg:overflow-visible {{ $imagenes->count() > 1 ? '' : 'max-lg:hidden' }}">
+        <div class="order-2 min-[76.25rem]:order-none flex min-[76.25rem]:flex-col gap-[24px] relative overflow-x-auto min-[76.25rem]:overflow-visible {{ $imagenes->count() > 1 ? '' : 'max-[76.25rem]:hidden' }}">
             @if($imagenes->count() > 1)
                 @foreach($imagenes as $img)
                     <button type="button" @click="actual = {{ $loop->index }}"
@@ -32,16 +32,17 @@
             @endif
         </div>
 
-        <div class="order-1 lg:order-none w-full aspect-[600/480] lg:aspect-auto lg:h-[480px] rounded-[4px] border border-xu-gray bg-white overflow-hidden relative flex items-center justify-center">
+        <div class="order-1 min-[76.25rem]:order-none w-full aspect-[600/480] min-[76.25rem]:aspect-auto min-[76.25rem]:h-[480px] rounded-[4px] border border-xu-gray bg-white overflow-hidden relative flex items-center justify-center">
             @forelse($imagenes as $img)
                 <img x-show="actual === {{ $loop->index }}" @if(! $loop->first) x-cloak @endif
-                     src="{{ Storage::url($img->image) }}" alt="{{ $p->title }}" class="max-w-[70%] max-h-[87%] lg:max-w-[418px] lg:max-h-[418px] size-full object-contain">
+                     x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-[0.98]" x-transition:enter-end="opacity-100 scale-100"
+                     src="{{ Storage::url($img->image) }}" alt="{{ $p->title }}" class="max-w-[70%] max-h-[87%] min-[76.25rem]:max-w-[418px] min-[76.25rem]:max-h-[418px] size-full object-contain">
             @empty
                 <img src="{{ asset('img/brand/icono-x.png') }}" alt="" class="w-20 opacity-20">
             @endforelse
         </div>
 
-        <div class="order-3 lg:order-none flex flex-col lg:h-[480px] {{ $p->codigo ? 'lg:pt-[19px]' : 'lg:pt-[52px]' }}">
+        <div class="xu-product-data order-3 min-[76.25rem]:order-none flex flex-col min-[76.25rem]:h-[480px] {{ $p->codigo ? 'min-[76.25rem]:pt-[19px]' : 'min-[76.25rem]:pt-[52px]' }}">
             @if($p->codigo)
                 <p class="text-[20px] leading-[normal] text-xu-deep">{{ $p->codigo }}</p>
             @endif
@@ -104,9 +105,9 @@
     {{-- Tabla de variantes de la familia (frame "Izajes de cargas B"): encabezado 70px, filas de 40 alternadas --}}
     @if($variantes)
         @php $fija = collect($variantes['columnas'])->every(fn ($c) => $c['ancho']); @endphp
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[68px]">
+        <section class="max-w-[1224px] mx-auto px-4 min-[76.25rem]:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[68px]">
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-[760px] {{ $fija ? 'lg:table-fixed' : '' }} text-left text-[16px] lg:text-[20px] leading-[normal] text-black">
+                <table class="w-full min-w-[760px] {{ $fija ? 'min-[76.25rem]:table-fixed' : '' }} text-left text-[16px] min-[76.25rem]:text-[20px] leading-[normal] text-black">
                     @if($fija)
                         <colgroup>
                             @foreach($variantes['columnas'] as $c)<col style="width: {{ $c['ancho'] }}px">@endforeach
@@ -152,13 +153,13 @@
 
     {{-- Tabla técnica (cada característica es una columna; el valor puede ser un ícono) --}}
     @if($tabla->isNotEmpty())
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[68px]">
+        <section class="max-w-[1224px] mx-auto px-4 min-[76.25rem]:pl-[104px] xl:pl-[104px] xl:pr-0 pt-[68px]">
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-[640px] text-left text-[18px] lg:text-[20px] leading-[normal] text-black">
+                <table class="w-full min-w-[640px] text-left text-[18px] min-[76.25rem]:text-[20px] leading-[normal] text-black">
                     <thead class="bg-[#f8f8f8]">
                         <tr class="h-[70px]">
-                            <th class="px-[24px] font-semibold lg:w-[193px]">Código</th>
-                            <th class="px-[24px] font-semibold lg:w-[406px]">Descripción</th>
+                            <th class="px-[24px] font-semibold min-[76.25rem]:w-[193px]">Código</th>
+                            <th class="px-[24px] font-semibold min-[76.25rem]:w-[406px]">Descripción</th>
                             @foreach($tabla as $car)
                                 <th class="px-[24px] font-semibold whitespace-nowrap">{{ $car->nombre }}</th>
                             @endforeach
@@ -186,7 +187,7 @@
 
     {{-- Descargas --}}
     @if($descargas)
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $conTabla ? 'pt-[52px]' : 'pt-[68px]' }}">
+        <section class="max-w-[1224px] mx-auto px-4 min-[76.25rem]:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $conTabla ? 'pt-[52px]' : 'pt-[68px]' }}">
             <h2 class="text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">Descargas</h2>
             <div class="mt-[16px] grid grid-cols-1 md:grid-cols-2 gap-[24px]">
                 @foreach($descargas as $d)
@@ -198,9 +199,9 @@
 
     {{-- Relacionados --}}
     @if($related->isNotEmpty())
-        <section class="max-w-[1224px] mx-auto px-4 lg:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $variantes ? 'pt-[63px] pb-[134px]' : ($tabla->isNotEmpty() ? 'pt-[82px] pb-[84px]' : 'pt-[68px] pb-[84px]') }}">
+        <section class="max-w-[1224px] mx-auto px-4 min-[76.25rem]:pl-[104px] xl:pl-[104px] xl:pr-0 {{ $variantes ? 'pt-[63px] pb-[134px]' : ($tabla->isNotEmpty() ? 'pt-[82px] pb-[84px]' : 'pt-[68px] pb-[84px]') }}">
             <h2 class="text-[26px] md:text-[30px] leading-[35px] font-semibold text-black">Productos relacionados</h2>
-            <div class="mt-[17px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,288px)] gap-[24px]">
+            <div class="mt-[17px] grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-[repeat(3,288px)] gap-[24px]">
                 @foreach($related as $rel)
                     <x-product-card :product="$rel" :zona="(bool) $cliente" />
                 @endforeach

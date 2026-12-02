@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Products;
 
 use App\Http\Controllers\Controller;
-use App\Models\Contact;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductImage;
@@ -35,48 +34,11 @@ class ProductsController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $contact = Contact::first();
         $categoriaOptions = ProductCategory::treeOptions();
 
         return view('livewire.products.index', compact(
-            'products', 'search', 'contact', 'categoriaOptions', 'categoriaId', 'destacado', 'visible'
+            'products', 'search', 'categoriaOptions', 'categoriaId', 'destacado', 'visible'
         ));
-    }
-
-    public function saveBanner(Request $request)
-    {
-        $request->validate([
-            'image_banner_productos' => 'required|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
-        ]);
-
-        $contact = Contact::first() ?? new Contact();
-
-        if ($contact->image_banner_productos) {
-            Storage::disk('public')->delete($contact->image_banner_productos);
-        }
-
-        $contact->image_banner_productos = $request->file('image_banner_productos')->store('contact/banner', 'public');
-        $contact->save();
-
-        return response()->json([
-            'success' => 'Banner actualizado',
-            'url'     => Storage::url($contact->image_banner_productos),
-        ]);
-    }
-
-    public function removeBanner()
-    {
-        $contact = Contact::first();
-
-        if (!$contact || !$contact->image_banner_productos) {
-            return response()->json(['error' => 'No hay banner'], 404);
-        }
-
-        Storage::disk('public')->delete($contact->image_banner_productos);
-        $contact->image_banner_productos = null;
-        $contact->save();
-
-        return response()->json(['success' => 'Banner eliminado']);
     }
 
     public function create()

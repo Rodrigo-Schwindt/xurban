@@ -18,11 +18,12 @@ class Inicio extends Component
     {
         $home = Pagina::slug('home');
 
-        $categorias = ProductCategory::visible()->roots()->ordered()->get();
+        // Grilla "Nuestras categorías": las marcadas como destacadas en el admin
+        $categorias = ProductCategory::visible()->destacadas()->ordered()->get();
 
-        // Sección de productos: la categoría elegida en el admin (por defecto, la primera con precio online)
+        // Sección de productos: la categoría elegida en el admin (por defecto, la primera raíz con precio online)
         $categoriaDestacada = ProductCategory::visible()->find($home->extra('categoria_destacada_id'))
-            ?? $categorias->first(fn ($c) => ! $c->solicitar_cotizacion);
+            ?? ProductCategory::visible()->roots()->ordered()->get()->first(fn ($c) => ! $c->solicitar_cotizacion);
 
         $destacados = collect();
         if ($categoriaDestacada) {
@@ -37,9 +38,9 @@ class Inicio extends Component
 
         return view('livewire.vistas.home.inicio', [
             'home'               => $home,
-            'sliders'            => Sliders::orderBy('orden')->get(),
+            'sliders'            => Sliders::orderByOrden()->get(),
             'categorias'         => $categorias,
-            'lineas'             => LineaVida::visible()->ordered()->take(3)->get(),
+            'lineas'             => LineaVida::visible()->destacadas()->ordered()->get(),
             'categoriaDestacada' => $categoriaDestacada,
             'destacados'         => $destacados,
             'novedades'          => Novedades::with('novcategories')

@@ -2,8 +2,13 @@
     Toast global. Escucha el evento de ventana "show-toast" (desde Livewire: $this->dispatch('show-toast', [...]))
     y muestra también el flash session('toast') que dejan los controllers al redirigir.
     El evento "toast" (con title) lo maneja el componente Footer.
+    Ojo: el listener va con x-on:, no con @ — Blade compila "@show" como directiva y se come el atributo.
 --}}
-@php $flashToast = session('toast'); @endphp
+@php
+    $flashToast = session('toast')
+        ?? (session('success') ? ['message' => session('success'), 'type' => 'success'] : null)
+        ?? (session('error') ? ['message' => session('error'), 'type' => 'error'] : null);
+@endphp
 <div x-data="{
         show: false, message: '', type: 'success', timer: null,
         lanzar(d) {
@@ -16,7 +21,7 @@
         }
      }"
      x-init="@if($flashToast) $nextTick(() => lanzar(@js($flashToast))) @endif"
-     @show-toast.window="lanzar($event.detail)"
+     x-on:show-toast.window="lanzar($event.detail)"
      x-show="show" x-cloak x-transition.opacity
      class="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100vw-2rem)] max-w-[420px] bg-white rounded-lg border border-xu-line shadow-[0_18px_50px_rgba(0,0,0,0.18)] overflow-hidden">
     <div class="flex items-center gap-3 px-4 py-3">

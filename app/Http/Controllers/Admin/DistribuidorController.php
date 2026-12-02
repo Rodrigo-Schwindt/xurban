@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Distribuidor;
+use App\Support\Geocodificador;
 use Illuminate\Http\Request;
 
 class DistribuidorController extends Controller
@@ -31,9 +32,10 @@ class DistribuidorController extends Controller
 
     public function store(Request $request)
     {
-        Distribuidor::create($this->datos($request));
+        [$data, $aviso] = $this->conUbicacion($this->datos($request));
+        Distribuidor::create($data);
 
-        return redirect()->route('admin.distribuidores.index')->with('success', 'Distribuidor creado.');
+        return redirect()->route('admin.distribuidores.index')->with('success', 'Distribuidor creado.' . $aviso);
     }
 
     public function edit(Distribuidor $distribuidor)
@@ -43,9 +45,10 @@ class DistribuidorController extends Controller
 
     public function update(Request $request, Distribuidor $distribuidor)
     {
-        $distribuidor->update($this->datos($request));
+        [$data, $aviso] = $this->conUbicacion($this->datos($request));
+        $distribuidor->update($data);
 
-        return redirect()->route('admin.distribuidores.index')->with('success', 'Distribuidor actualizado.');
+        return redirect()->route('admin.distribuidores.index')->with('success', 'Distribuidor actualizado.' . $aviso);
     }
 
     public function destroy(Distribuidor $distribuidor)
@@ -71,5 +74,43 @@ class DistribuidorController extends Controller
         ]);
 
         return $data + ['visible' => $request->boolean('visible')];
+    }
+
+    /** Botón "Generar ubicación" del formulario: dirección → coordenadas (JSON) */
+    public function geocodificar(Request $request)
+    {
+        $data = $request->validate([
+            'direccion' => 'nullable|string|max:255',
+            'localidad' => 'nullable|string|max:255',
+            'provincia' => 'nullable|string|max:255',
+        ]);
+
+        if (blank($data['direccion'] ?? null) && blank($data['localidad'] ?? null)) {
+            return response()->json(['error' => 'Completá la dirección y la localidad primero.'], 422);
+        }
+
+        $res = Geocodificador::buscar($data['direccion'] ?? null, $data['localidad'] ?? null, $data['provincia'] ?? null);
+
+        return $res
+            ? response()->json($res)
+            : response()->json(['error' => 'No encontramos esa dirección. Ubicala con un clic en el mapa.'], 404);
+    }
+
+    /** Si se guarda sin pin (sin lat/lng), se genera solo a partir de la dirección */
+    private function conUbicacion(array $data): array
+    {
+        if (filled($data['lat'] ?? null) && filled($data['lng'] ?? null)) {
+            return [$data, ''];
+        }
+
+        $res = Geocodificador::buscar($data['direccion'] ?? null, $data['localidad'] ?? null, $data['provincia'] ?? null);
+        if (! $res) {
+            return [array_merge($data, ['lat' => null, 'lng' => null]), ' No se pudo ubicar la dirección en el mapa: editalo y ubicalo con un clic.'];
+        }
+
+        return [
+            array_merge($data, ['lat' => $res['lat'], 'lng' => $res['lng']]),
+            $res['aproximada'] ? ' Se ubicó en el mapa solo por localidad (aproximado): editalo para ajustar el pin.' : ' Se ubicó en el mapa automáticamente.',
+        ];
     }
 }

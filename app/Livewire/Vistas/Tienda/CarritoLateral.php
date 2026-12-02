@@ -11,6 +11,12 @@ class CarritoLateral extends Component
 {
     public bool $abierto = false;
 
+    public function mount(): void
+    {
+        // Después de ingresar con un producto pendiente, el carrito se muestra abierto
+        $this->abierto = (bool) session('abrir_carrito');
+    }
+
     #[On('abrir-carrito')]
     public function abrir(): void
     {

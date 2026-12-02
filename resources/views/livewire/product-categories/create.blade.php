@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<div class="animate-fadeIn max-w-lg">
+<div class="animate-fadeIn">
     <div class="flex items-center gap-3 mb-6">
         <a href="{{ route('product-categories.index') }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
@@ -41,6 +41,10 @@
         <label class="flex items-center gap-2.5 cursor-pointer select-none">
             <input id="pc-visible" type="checkbox" name="visible" value="1" {{ old('visible', true) ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
             <span class="text-sm font-medium text-slate-700">Visible en el sitio</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="pc-destacado" type="checkbox" name="destacado" value="1" {{ old('destacado') ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">
+            <span class="text-sm font-medium text-slate-700">Destacada (aparece en la grilla de categorías de la home)</span>
         </label>
         <label class="flex items-center gap-2.5 cursor-pointer select-none">
             <input id="pc-cotizacion" type="checkbox" name="solicitar_cotizacion" value="1" {{ old('solicitar_cotizacion') ? 'checked' : '' }} class="w-4 h-4 rounded accent-[#222969]">

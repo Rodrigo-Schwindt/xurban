@@ -1,7 +1,7 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'Blog', 'href' => route('novedades.public')], ['label' => $novedad->title]]" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[60px] grid grid-cols-1 lg:grid-cols-[1fr_392px] gap-10 lg:gap-6">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[60px] grid grid-cols-1 min-[76.25rem]:grid-cols-[1fr_392px] gap-10 min-[76.25rem]:gap-6">
         <article>
             @if($novedad->image)
                 <div class="aspect-[16/9] rounded-[9px] overflow-hidden bg-slate-100">

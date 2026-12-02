@@ -26,7 +26,7 @@ class Distribuidor extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderByRaw("CAST(orden AS CHAR) ASC")->orderBy('nombre');
+        return $query->orderByOrden()->orderBy('nombre');
     }
 
     public function getWebUrlAttribute(): ?string

@@ -3,87 +3,10 @@
 @section('content')
 <div class="animate-fadeIn space-y-6">
 
-    <h2 class="text-xl font-semibold text-slate-800">Contacto &amp; Configuración</h2>
+    <h2 class="text-xl font-semibold text-slate-800">Datos de contacto y logos</h2>
 
     <form id="contact-form" enctype="multipart/form-data" class="space-y-6">
         @csrf
-
-        {{-- Banners --}}
-        <div class="grid grid-cols-1 md:grid-cols-1 gap-6">
-
-            {{-- Banner Contacto --}}
-            <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-3">
-                <span class="sec-label">Banner — Contacto</span>
-
-                @if($contact && $contact->image_banner)
-                    <img id="preview-contact-banner" src="{{ Storage::url($contact->image_banner) }}" alt="Banner Contacto"
-                         class="w-full max-h-40 object-cover rounded-lg border border-slate-200">
-                @else
-                    <div id="placeholder-contact-banner" class="upload-zone">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <p>Sin imagen</p>
-                    </div>
-                    <img id="preview-contact-banner" class="hidden w-full max-h-40 object-cover rounded-lg border border-slate-200" alt="Banner Contacto">
-                @endif
-
-                <div class="flex gap-2 flex-wrap items-center">
-                    <label for="file-contact-banner" class="btn btn-primary btn-sm cursor-pointer">
-                        {{ $contact && $contact->image_banner ? 'Cambiar' : 'Subir banner' }}
-                    </label>
-                    <input id="file-contact-banner" type="file" name="image_banner" accept="image/*" class="hidden"
-                           onchange="
-                               const f=this.files[0]; if(!f) return;
-                               const r=new FileReader();
-                               r.onload=e=>{
-                                   const p=document.getElementById('preview-contact-banner');
-                                   const ph=document.getElementById('placeholder-contact-banner');
-                                   p.src=e.target.result; p.classList.remove('hidden');
-                                   if(ph) ph.classList.add('hidden');
-                               };
-                               r.readAsDataURL(f);
-                           ">
-                    @if($contact && $contact->image_banner)
-                    <button type="button" class="btn btn-danger btn-sm"
-                            onclick="if(confirm('¿Eliminar banner?')){this.form.appendChild(Object.assign(document.createElement('input'),{type:'hidden',name:'remove_image_banner',value:'1'}));this.form.submit();}">
-                        Eliminar
-                    </button>
-                    @endif
-                </div>
-                <p class="upload-hint"><b>Tamaño ideal:</b> 1360×400 px &nbsp;·&nbsp; <b>Formatos:</b> JPG, PNG, WebP &nbsp;·&nbsp; <b>Peso máx:</b> 3 MB</p>
-            </div>
-
-            {{-- Banner Productos --}}
-            {{-- <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-3">
-                <span class="sec-label">Banner — Productos</span>
-
-                @if($contact && $contact->image_banner_productos)
-                    <img src="{{ Storage::url($contact->image_banner_productos) }}" alt="Banner Productos"
-                         class="w-full max-h-40 object-cover rounded-lg border border-slate-200">
-                @else
-                    <div class="upload-zone">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <p>Sin imagen</p>
-                    </div>
-                @endif
-
-                <div class="flex gap-2 flex-wrap">
-                    <label for="file-banner-productos" class="btn btn-primary btn-sm cursor-pointer">
-                        {{ $contact && $contact->image_banner_productos ? 'Cambiar' : 'Subir banner' }}
-                    </label>
-                    <input id="file-banner-productos" type="file" name="image_banner_productos" accept="image/*" class="hidden">
-                    @if($contact && $contact->image_banner_productos)
-                    <button type="button" class="btn btn-danger btn-sm"
-                            onclick="if(confirm('¿Eliminar banner?')){this.form.appendChild(Object.assign(document.createElement('input'),{type:'hidden',name:'remove_image_banner_productos',value:'1'}));this.form.submit();}">
-                        Eliminar
-                    </button>
-                    @endif
-                </div>
-                <p class="upload-hint"><b>Tamaño ideal:</b> 1360×400 px &nbsp;·&nbsp; <b>Formatos:</b> JPG, PNG, WebP &nbsp;·&nbsp; <b>Peso máx:</b> 3 MB</p>
-            </div> --}}
-        </div>
-
-        {{-- Logos --}}
-        
 
         {{-- Info de contacto --}}
         <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-4">
@@ -130,11 +53,11 @@
         </div>
         <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-4">
             <span class="sec-label">Logos del sitio</span>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 @php
-                    $iconTitles = [1 => 'Logo Principal (Nav)', 2 => 'Logo con Banner', 3 => 'Logo Footer'];
+                    $iconTitles = [1 => 'Logo Principal (Nav)', 2 => 'Logo Footer'];
                 @endphp
-                @foreach([1,2,3] as $i)
+                @foreach([1,2] as $i)
                 @php $icon = "icono_$i"; @endphp
                 <div class="flex flex-col items-center gap-3 p-4 border border-slate-200 rounded-xl bg-slate-50/50">
                     <p class="text-sm font-medium text-slate-600 text-center">{{ $iconTitles[$i] }}</p>

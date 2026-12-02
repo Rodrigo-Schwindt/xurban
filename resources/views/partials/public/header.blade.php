@@ -19,6 +19,8 @@
     ];
 
     $isCliente = Auth::guard('cliente')->check();
+    // Comprador de la tienda online (ícono de usuario). No es el distribuidor (link "Distribuidores")
+    $comprador = Auth::guard('comprador')->user();
 
     // Categoría raíz activa (listado filtrado o ficha de producto) para subrayarla en la barra
     $catActual = match (request()->route()?->getName()) {
@@ -34,15 +36,17 @@
 
 <header x-data="{ open: false, mega: null, search: false }"
         @keydown.escape.window="open = false; mega = null; search = false"
+        x-effect="document.documentElement.classList.toggle('xu-menu-open', open)"
+        @resize.window="if (window.innerWidth >= 1220) open = false"
         :class="open && '!z-[120]'" class="sticky top-[env(safe-area-inset-top,0px)] z-50 bg-white shadow-[0_4px_15px_rgba(0,0,0,0.1)]">
 
     {{-- Barra superior --}}
-    <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[72px] lg:h-[100px] flex items-center justify-between gap-6">
+    <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[72px] min-[76.25rem]:h-[100px] flex items-center justify-between gap-6">
         <a wire:navigate href="{{ route('home') }}" class="shrink-0">
-            <img src="{{ $logoHeader }}" alt="X-Urban" class="h-[44px] lg:h-[72px] w-auto object-contain">
+            <img src="{{ $logoHeader }}" alt="X-Urban" class="h-[44px] min-[76.25rem]:h-[72px] w-auto object-contain">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[24px] text-[15px] xl:text-[16px] leading-[normal] text-black">
+        <nav class="hidden min-[76.25rem]:flex items-center gap-[18px] xl:gap-[24px] text-[15px] xl:text-[16px] leading-[normal] text-black">
             @foreach($topLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
                    class="relative whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'after:absolute after:left-0 after:right-0 after:-bottom-[8px] after:h-[2px] after:rounded-full after:bg-xu-deep' : '' }}">
@@ -62,10 +66,10 @@
             @endif
         </nav>
 
-        <div class="lg:hidden ml-auto mr-1 flex items-center">
+        <div class="min-[76.25rem]:hidden ml-auto mr-1 flex items-center">
             @include('partials.public.boton-carrito', ['icono' => 'brightness-0 w-[22px] h-[22px]'])
         </div>
-        <button @click="open = true" class="lg:hidden flex flex-col justify-center items-end gap-[6px] w-[38px] h-[38px]" aria-label="Abrir menú">
+        <button @click="open = true" type="button" :aria-expanded="open" aria-controls="xu-mobile-menu" class="min-[76.25rem]:hidden flex flex-col justify-center items-end gap-[6px] w-[38px] h-[38px]" aria-label="Abrir menú">
             <span class="block w-8 h-[3px] bg-xu-blue rounded"></span>
             <span class="block w-6 h-[3px] bg-xu-blue rounded"></span>
             <span class="block w-8 h-[3px] bg-xu-blue rounded"></span>
@@ -73,8 +77,8 @@
     </div>
 
     {{-- Barra de categorías --}}
-    <div class="hidden lg:block bg-xu-gradient relative" @mouseleave="mega = null">
-        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[50px] flex items-center justify-end gap-[18px] xl:gap-[25px] text-white text-[17px] xl:text-[18px] font-normal">
+    <div class="hidden min-[76.25rem]:block bg-xu-gradient relative" @mouseleave="mega = null">
+        <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[50px] flex items-center justify-end gap-[18px] xl:gap-[25px] text-white text-[17px] xl:text-[18px] ">
             @foreach($navCategories as $cat)
                 <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}"
                    @mouseenter="mega = {{ $cat->children->isNotEmpty() ? $cat->id : 'null' }}"
@@ -89,13 +93,30 @@
             </a>
 
             <div class="flex items-center gap-[24px] xl:-ml-px" @mouseenter="mega = null">
-                @if($isCliente)
-                    <a wire:navigate href="{{ route('cliente.productos') }}" title="Zona privada">
-                        <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18">
-                    </a>
+                {{-- Cuenta del comprador de la tienda --}}
+                @if($comprador)
+                    <div class="relative h-full flex items-center" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false">
+                        <button type="button" @click="menu = !menu" class="flex items-center gap-2 cursor-pointer" :aria-expanded="menu" title="Mi cuenta">
+                            <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18">
+                            <span class="text-[15px]">{{ $comprador->primerNombre() }}</span>
+                        </button>
+                        <div x-show="menu" x-cloak x-transition.opacity.duration.150ms
+                             class="absolute right-0 top-[calc(100%-4px)] z-50 w-[220px] bg-white text-black rounded-[4px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-xu-line py-2 text-[15px]">
+                            <p class="px-4 pb-2 mb-1 border-b border-xu-line">
+                                <span class="block font-semibold truncate">{{ $comprador->nombre }}</span>
+                                <span class="block text-[13px] text-xu-text truncate">{{ $comprador->email }}</span>
+                            </p>
+                            <a wire:navigate href="{{ route('comprador.datos') }}" @click="menu = false" class="block px-4 py-2 hover:bg-slate-50 {{ request()->routeIs('comprador.datos') ? 'font-semibold text-xu-blue' : '' }}">Mis datos</a>
+                            <button type="button" @click="menu = false; Livewire.dispatch('abrir-carrito')" class="w-full text-left px-4 py-2 hover:bg-slate-50 cursor-pointer">Mi carrito</button>
+                            <form method="POST" action="{{ route('comprador.logout') }}">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-2 hover:bg-slate-50 cursor-pointer">Cerrar sesión</button>
+                            </form>
+                        </div>
+                    </div>
                 @else
-                    <button type="button" @click="Livewire.dispatch('open-login')" title="Ingresar (distribuidores)">
-                        <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18">
+                    <button type="button" @click="Livewire.dispatch('open-ingreso')" title="Ingresar a mi cuenta" class="cursor-pointer">
+                        <img src="{{ asset('img/icons/user.svg') }}" alt="Ingresar" width="13" height="18">
                     </button>
                 @endif
                 @include('partials.public.boton-carrito')
@@ -142,11 +163,11 @@
     </div>
 
     {{-- Menú mobile --}}
-    <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 bg-black/60 z-[98] lg:hidden"></div>
-    <aside x-show="open" x-cloak
+    <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 bg-black/60 z-[98] min-[76.25rem]:hidden"></div>
+    <aside id="xu-mobile-menu" aria-label="Men? de navegaci?n" x-show="open" x-cloak
            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
-           class="fixed top-0 right-0 h-full w-[85%] max-w-[380px] bg-white z-[99] shadow-2xl overflow-y-auto lg:hidden">
+           class="fixed top-0 right-0 h-full w-[85%] max-w-[380px] bg-white z-[99] shadow-2xl overflow-y-auto min-[76.25rem]:hidden">
         <div class="bg-xu-gradient px-6 py-6 flex justify-between items-center">
             <span class="text-white text-[22px] font-bold">Menú</span>
             <button @click="open = false" class="text-white p-2" aria-label="Cerrar menú">
@@ -177,7 +198,24 @@
                 </a>
             @endforeach
 
-            <div class="mt-6">
+            {{-- Cuenta del comprador de la tienda --}}
+            <div class="mt-6 pt-5 border-t border-xu-line">
+                @if($comprador)
+                    <p class="text-[15px] text-black">Hola, <b>{{ $comprador->primerNombre() }}</b></p>
+                    <a wire:navigate href="{{ route('comprador.datos') }}" @click="open = false" class="mt-3 flex justify-center items-center h-[44px] rounded border border-xu-blue text-xu-blue text-[16px]">Mis datos</a>
+                    <form method="POST" action="{{ route('comprador.logout') }}" class="mt-2">
+                        @csrf
+                        <button type="submit" class="text-[15px] text-xu-blue underline cursor-pointer">Cerrar sesión</button>
+                    </form>
+                @else
+                    <button type="button" @click="open = false; Livewire.dispatch('open-ingreso')" class="w-full flex justify-center items-center gap-2 h-[44px] rounded border border-xu-blue text-xu-blue text-[16px]">
+                        <img src="{{ asset('img/icons/user.svg') }}" alt="" width="13" height="18" class="brightness-0 opacity-70">
+                        Ingresar a mi cuenta
+                    </button>
+                @endif
+            </div>
+
+            <div class="mt-3">
                 @if($isCliente)
                     <a wire:navigate href="{{ route('cliente.productos') }}" class="flex justify-center items-center h-[44px] rounded bg-xu-blue text-white text-[16px]">Zona privada</a>
                 @else

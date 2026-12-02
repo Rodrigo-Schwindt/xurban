@@ -17,7 +17,9 @@ class Seo
         $title = self::title(null);
         $description = 'X-Urban - Soluciones integrales para trabajo en altura e izaje.';
         $keywords = 'x-urban, proteccion en altura, sujecion de cargas, izaje de cargas, lineas de vida';
-        $image = asset('favicon.png');
+        // Imagen para compartir en redes (1200x630). Productos y notas del blog usan su propia foto.
+        $imagenPorDefecto = asset('og-image.png');
+        $image = $imagenPorDefecto;
         $type = 'website';
         $robots = 'index, follow';
         $metadata = null;
@@ -86,6 +88,8 @@ class Seo
             'robots' => $overrides['robots'] ?? $robots,
             'canonical' => $overrides['canonical'] ?? url()->current(),
             'image' => $overrides['image'] ?? $image,
+            // Medidas solo para og-image.png (las fotos de productos/notas tienen tamaños variables)
+            'image_es_og' => ($overrides['image'] ?? $image) === $imagenPorDefecto,
             'type' => $overrides['type'] ?? $type,
             'site_name' => self::brand(),
         ];

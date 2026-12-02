@@ -58,6 +58,7 @@ class ProductCategoriesController extends Controller
             'parent_id'            => 'nullable|exists:product_categories,id',
             'orden'                => 'nullable|string|max:20',
             'visible'              => 'nullable',
+            'destacado'            => 'nullable',
             'solicitar_cotizacion' => 'nullable',
             'descripcion'          => 'nullable|string',
             'image'                => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
@@ -68,6 +69,7 @@ class ProductCategoriesController extends Controller
             'parent_id'            => $request->parent_id,
             'orden'                => $request->orden,
             'visible'              => $request->has('visible'),
+            'destacado'            => $request->has('destacado'),
             'solicitar_cotizacion' => $request->has('solicitar_cotizacion'),
             'descripcion'          => $request->descripcion,
         ];
@@ -96,6 +98,7 @@ class ProductCategoriesController extends Controller
             'parent_id'            => 'nullable|exists:product_categories,id',
             'orden'                => 'nullable|string|max:20',
             'visible'              => 'nullable',
+            'destacado'            => 'nullable',
             'solicitar_cotizacion' => 'nullable',
             'descripcion'          => 'nullable|string',
             'image'                => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
@@ -115,6 +118,7 @@ class ProductCategoriesController extends Controller
             'parent_id'            => $request->parent_id,
             'orden'                => $request->orden,
             'visible'              => $request->has('visible'),
+            'destacado'            => $request->has('destacado'),
             'solicitar_cotizacion' => $request->has('solicitar_cotizacion'),
             'descripcion'          => $request->descripcion,
         ];
@@ -134,6 +138,14 @@ class ProductCategoriesController extends Controller
         $category->update($data);
 
         return redirect()->route('product-categories.index')->with('success', 'Categoria actualizada.');
+    }
+
+    public function toggleDestacado($id)
+    {
+        $category = ProductCategory::findOrFail($id);
+        $category->update(['destacado' => ! $category->destacado]);
+
+        return response()->json(['success' => 'Estado actualizado', 'destacado' => $category->destacado]);
     }
 
     public function destroy($id)

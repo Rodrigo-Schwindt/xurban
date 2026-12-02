@@ -17,6 +17,6 @@ class Uso extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderByRaw("CAST(orden AS CHAR) ASC")->orderBy('title');
+        return $query->orderByOrden()->orderBy('title');
     }
 }

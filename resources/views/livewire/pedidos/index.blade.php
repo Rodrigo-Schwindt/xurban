@@ -11,7 +11,7 @@
             <h2 class="text-xl font-semibold text-slate-800">
                 Pedidos <span class="text-slate-400 font-normal text-base">({{ $pedidos->total() }})</span>
             </h2>
-            <p class="text-sm text-slate-500 mt-1">Pedidos realizados por los clientes desde la zona privada.</p>
+            <p class="text-sm text-slate-500 mt-1">Pedidos que los distribuidores hacen desde el Carrito de la zona privada (los ven en “Mis pedidos”).</p>
         </div>
     </div>
 

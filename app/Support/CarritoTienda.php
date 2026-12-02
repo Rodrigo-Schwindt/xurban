@@ -2,11 +2,16 @@
 
 namespace App\Support;
 
+use App\Models\Comprador;
 use App\Models\Product;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 /**
- * Carrito de la tienda pública (consumidor final). Vive en la sesión: [product_id => cantidad].
+ * Carrito de la tienda pública (consumidor final): [product_id => cantidad].
+ * Para llenarlo hay que ingresar como comprador; con sesión iniciada se guarda en la cuenta
+ * (compradores.carrito), así no se pierde al cerrar sesión ni al cambiar de dispositivo.
+ * Sin sesión queda en la sesión del navegador (solo por compatibilidad: no se puede agregar sin ingresar).
  * El carrito de distribuidores es otro (tabla carrito, precios en USD).
  */
 class CarritoTienda
@@ -14,16 +19,50 @@ class CarritoTienda
     private const CLAVE = 'carrito_tienda';
     private const MAX_POR_ITEM = 999;
 
+    public static function comprador(): ?Comprador
+    {
+        return Auth::guard('comprador')->user();
+    }
+
     public static function items(): array
     {
-        return session(self::CLAVE, []);
+        $comprador = self::comprador();
+        $items = $comprador ? ($comprador->carrito ?? []) : session(self::CLAVE, []);
+
+        // JSON guarda las claves como string
+        return collect($items)->mapWithKeys(fn ($c, $id) => [(int) $id => (int) $c])->all();
+    }
+
+    private static function guardar(array $items): void
+    {
+        if ($comprador = self::comprador()) {
+            $comprador->forceFill(['carrito' => $items ?: null])->save();
+        } else {
+            session([self::CLAVE => $items]);
+        }
+    }
+
+    /** Al ingresar: lo que hubiera en el carrito de la sesión se suma al de la cuenta */
+    public static function fusionarSesionEnCuenta(): void
+    {
+        $sesion = session(self::CLAVE, []);
+        if (! $sesion || ! self::comprador()) {
+            return;
+        }
+
+        $items = self::items();
+        foreach ($sesion as $id => $cantidad) {
+            $items[(int) $id] = min(self::MAX_POR_ITEM, ($items[(int) $id] ?? 0) + (int) $cantidad);
+        }
+        self::guardar($items);
+        session()->forget(self::CLAVE);
     }
 
     public static function agregar(int $productId, int $cantidad = 1): void
     {
         $items = self::items();
         $items[$productId] = min(self::MAX_POR_ITEM, ($items[$productId] ?? 0) + max(1, $cantidad));
-        session([self::CLAVE => $items]);
+        self::guardar($items);
     }
 
     public static function setCantidad(int $productId, int $cantidad): void
@@ -34,7 +73,7 @@ class CarritoTienda
         } else {
             $items[$productId] = min(self::MAX_POR_ITEM, $cantidad);
         }
-        session([self::CLAVE => $items]);
+        self::guardar($items);
     }
 
     public static function quitar(int $productId): void
@@ -44,6 +83,7 @@ class CarritoTienda
 
     public static function vaciar(): void
     {
+        self::guardar([]);
         session()->forget(self::CLAVE);
     }
 
@@ -83,7 +123,7 @@ class CarritoTienda
         }
 
         if ($detalle->count() !== count($items)) {
-            session([self::CLAVE => $detalle->mapWithKeys(fn ($i) => [$i['product']->id => $i['cantidad']])->all()]);
+            self::guardar($detalle->mapWithKeys(fn ($i) => [$i['product']->id => $i['cantidad']])->all());
         }
 
         return $detalle;

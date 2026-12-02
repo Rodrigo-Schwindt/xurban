@@ -15,6 +15,6 @@ class NovCategories extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('orden');
+        return $query->orderByOrden();
     }
 }

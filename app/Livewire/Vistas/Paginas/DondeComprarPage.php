@@ -46,8 +46,11 @@ class DondeComprarPage extends Component
     {
         return $this->query()
             ->whereNotNull('lat')->whereNotNull('lng')
-            ->get(['id', 'nombre', 'direccion', 'lat', 'lng'])
-            ->map(fn ($d) => ['id' => $d->id, 'nombre' => $d->nombre, 'direccion' => $d->direccion, 'lat' => $d->lat, 'lng' => $d->lng])
+            ->get(['id', 'nombre', 'direccion', 'web', 'lat', 'lng'])
+            ->map(fn ($d) => [
+                'id' => $d->id, 'nombre' => $d->nombre, 'direccion' => $d->direccion,
+                'web' => $d->web, 'web_url' => $d->web_url, 'lat' => $d->lat, 'lng' => $d->lng,
+            ])
             ->all();
     }
 

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<div class="space-y-6 animate-fadeIn max-w-2xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', [
         'titulo' => $documento->exists ? 'Editar documento' : 'Nuevo documento',
         'volver' => route('admin.documentos.index', ['seccion' => $documento->seccion]),
@@ -11,14 +11,19 @@
         @csrf
         @if($documento->exists) @method('PUT') @endif
 
-        <div>
-            <label for="doc-seccion" class="f-label">Sección <span class="text-red-400">*</span></label>
-            <select id="doc-seccion" name="seccion" class="f-select">
-                @foreach(\App\Models\Documento::SECCIONES as $clave => $sec)
-                    <option value="{{ $clave }}" @selected(old('seccion', $documento->seccion) === $clave)>{{ $sec['label'] }}</option>
-                @endforeach
-            </select>
-        </div>
+        @php $grupo = \App\Models\Documento::seccionesDelGrupo($documento->seccion); @endphp
+        @if(count($grupo) > 1)
+            <div>
+                <label for="doc-seccion" class="f-label">Sección <span class="text-red-400">*</span></label>
+                <select id="doc-seccion" name="seccion" class="f-select">
+                    @foreach($grupo as $clave => $sec)
+                        <option value="{{ $clave }}" @selected(old('seccion', $documento->seccion) === $clave)>{{ $sec['label'] }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @else
+            <input type="hidden" name="seccion" value="{{ $documento->seccion }}">
+        @endif
         <div class="grid grid-cols-4 gap-4">
             <div class="col-span-3">
                 <label for="doc-titulo" class="f-label">Título <span class="text-red-400">*</span></label>

@@ -28,11 +28,14 @@
         <textarea id="fc-message-{{ $this->getId() }}" wire:model="message" rows="4" class="{{ $input }} block !h-[118px] py-2 resize-none"></textarea>
         @error('message') <p class="mt-1 text-[13px] text-red-600">{{ $message }}</p> @enderror
     </div>
-    <div class="self-end flex items-center justify-between gap-4 pb-[7px]">
+    <div class="xu-form-actions self-end flex items-center justify-between gap-4 pb-[7px]">
         <span class="text-[16px] leading-[1.5] text-black">*Campos Obligatorios</span>
         <x-btn type="submit" class="w-[122px]" wire:loading.attr="disabled">
             <span wire:loading.remove wire:target="submit">Enviar</span>
             <span wire:loading wire:target="submit">Enviando…</span>
         </x-btn>
     </div>
+    @if($enviados)
+        <x-form-enviado wire:key="enviado-{{ $enviados }}" class="sm:col-span-2" mensaje="¡Gracias! Recibimos tu consulta y te responderemos a la brevedad." />
+    @endif
 </form>

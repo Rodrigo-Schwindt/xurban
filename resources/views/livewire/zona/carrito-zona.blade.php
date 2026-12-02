@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php
         $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
         $alicuota = fn ($a) => rtrim(rtrim(number_format((float) $a, 2, ',', ''), '0'), ',') . '%';
@@ -24,9 +24,9 @@
             </label>
 
             <div class="mt-[20px] relative overflow-x-auto">
-                <table class="w-full min-w-[960px] lg:table-fixed text-[15px] leading-[normal] text-black">
+                <table class="w-full min-w-[960px] min-[76.25rem]:table-fixed text-[15px] leading-[normal] text-black">
                     <colgroup>
-                        <col class="lg:w-[404px]"><col class="lg:w-[100px]"><col class="lg:w-[176px]"><col class="lg:w-[233px]"><col class="lg:w-[175px]"><col class="lg:w-[92px]"><col class="lg:w-[44px]">
+                        <col class="min-[76.25rem]:w-[404px]"><col class="min-[76.25rem]:w-[100px]"><col class="min-[76.25rem]:w-[176px]"><col class="min-[76.25rem]:w-[233px]"><col class="min-[76.25rem]:w-[175px]"><col class="min-[76.25rem]:w-[92px]"><col class="min-[76.25rem]:w-[44px]">
                     </colgroup>
                     <thead class="bg-[#f5f5f5]">
                         <tr class="h-[52px] text-[16px]">
@@ -96,20 +96,20 @@
             <x-btn variant="outline" :href="route('cliente.productos')" wire:navigate class="mt-[21px] w-[258px]">+ Agregar más productos</x-btn>
 
             <form method="POST" action="{{ route('cliente.carrito.pedido') }}" enctype="multipart/form-data"
-                  class="mt-[47px] grid grid-cols-1 lg:grid-cols-2 gap-[24px] items-start" x-data="{ archivo: '' }">
+                  class="mt-[47px] grid grid-cols-1 min-[76.25rem]:grid-cols-2 gap-[24px] items-start" x-data="{ archivo: '' }">
                 @csrf
                 <input type="hidden" name="tipo_entrega" value="{{ $tipo_entrega }}">
 
                 {{-- Columna izquierda --}}
                 <div class="flex flex-col gap-[24px]">
-                    <div class="{{ $caja }} lg:h-[237px]">
+                    <div class="{{ $caja }} min-[76.25rem]:h-[237px]">
                         <h2 class="{{ $cabecera }}">Informacion importante</h2>
                         <div class="xu-rich px-[24px] pt-[12px] pb-[16px] text-[16px] leading-[24px]">
                             {!! $config?->informacion ?: '<p>-Venta sujeta a disponibilidad en stock<br>-Los precios se encuentran expresados en dólares<br>-El plazo de entrega se coordina con la empresa</p>' !!}
                         </div>
                     </div>
 
-                    <div class="{{ $caja }} lg:h-[179px] flex flex-col">
+                    <div class="{{ $caja }} min-[76.25rem]:h-[179px] flex flex-col">
                         <label for="cz-mensaje" class="{{ $cabecera }}">Escribinos un mensaje</label>
                         <textarea id="cz-mensaje" name="mensaje" rows="4" maxlength="2000"
                                   placeholder="{{ strip_tags($config?->escribenos ?: 'Días especiales de entrega, cambios de domicilio, expresos, requerimientos especiales en la mercadería, exenciones.') }}"
@@ -130,7 +130,7 @@
                 {{-- Columna derecha --}}
                 <div class="flex flex-col gap-[24px]">
                     @if(count($tiposEntrega))
-                        <fieldset class="{{ $caja }} lg:h-[184px]">
+                        <fieldset class="{{ $caja }} min-[76.25rem]:h-[184px]">
                             <legend class="sr-only">Forma de entrega</legend>
                             <p class="{{ $cabecera }}">Forma de entrega</p>
                             <div class="px-[23px] pt-[21px] pb-[12px] flex flex-col gap-[15px]">
@@ -145,7 +145,7 @@
                         </fieldset>
                     @endif
 
-                    <div class="{{ $caja }} lg:min-h-[300px]">
+                    <div class="{{ $caja }} min-[76.25rem]:min-h-[300px]">
                         <h2 class="{{ $cabecera }}">Tu pedido</h2>
                         <dl class="px-[24px] pt-[17px] pb-[13px] text-[18px] leading-[21px]">
                             <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ $usd($subtotalLista) }}</dd></div>
@@ -157,14 +157,14 @@
                             @foreach($ivas as $a => $monto)
                                 <div class="mb-[17px] flex justify-between"><dt>IVA {{ $alicuota($a) }}</dt><dd>{{ $usd($monto) }}</dd></div>
                             @endforeach
-                            <div class="flex justify-between items-baseline">
+                            <div class="xu-zone-total flex justify-between items-baseline">
                                 <dt class="text-[20px] font-semibold">Total <span class="text-[12px] font-medium">(IVA incluido)</span></dt>
                                 <dd class="text-[24px] leading-[28px] font-semibold">{{ $usd($total) }}</dd>
                             </div>
                         </dl>
                     </div>
 
-                    <div class="mt-[1px] flex justify-end gap-[24px]">
+                    <div class="xu-zone-actions mt-[1px] flex justify-end gap-[24px]">
                         <x-btn variant="outline" :href="route('cliente.productos')" wire:navigate class="w-[184px]">Cancelar</x-btn>
                         <x-btn type="submit" class="w-[184px]" onclick="this.disabled=true; this.form.submit();">Realizar pedido</x-btn>
                     </div>

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('content')
 @php $money = fn ($v) => '$' . number_format((float) $v, 2, ',', '.'); @endphp
-<div class="space-y-6 animate-fadeIn max-w-5xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', ['titulo' => 'Venta ' . $venta->numero, 'volver' => route('admin.ventas.index')])
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

@@ -43,6 +43,13 @@ class LineaVidaController extends Controller
         return redirect()->route('admin.lineas-vida.index')->with('success', 'Línea de vida actualizada.');
     }
 
+    public function toggleDestacado(LineaVida $linea)
+    {
+        $linea->update(['destacado' => ! $linea->destacado]);
+
+        return response()->json(['success' => 'Estado actualizado', 'destacado' => $linea->destacado]);
+    }
+
     public function destroy(LineaVida $linea)
     {
         $this->borrarArchivos($linea, ['imagen']);
@@ -67,6 +74,7 @@ class LineaVidaController extends Controller
             'descripcion' => $data['descripcion'] ?? null,
             'orden'       => $data['orden'] ?? null,
             'visible'     => $request->boolean('visible'),
+            'destacado'   => $request->boolean('destacado'),
         ]);
         $this->guardarArchivo($request, $linea, 'imagen', 'lineas-vida');
         $linea->save();

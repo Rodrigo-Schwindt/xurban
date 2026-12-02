@@ -46,6 +46,11 @@ return [
             'driver' => 'session',
             'provider' => 'clientes',
         ],
+        // Compradores de la tienda online (público, no distribuidores)
+        'comprador' => [
+            'driver' => 'session',
+            'provider' => 'compradores',
+        ],
     ],
 
     /*
@@ -74,6 +79,10 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Cliente::class,
         ],
+        'compradores' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Comprador::class,
+        ],
     ],
 
     /*
@@ -99,6 +108,12 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        'compradores' => [
+            'provider' => 'compradores',
+            'table' => 'compradores_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

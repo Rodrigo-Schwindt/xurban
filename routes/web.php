@@ -92,6 +92,10 @@ use App\Livewire\Zona\DescargasZona;
 // Tienda pública (consumidor final)
     Route::get('/carrito', Checkout::class)->name('tienda.checkout');
     Route::get('/compra/{token}', CompraEstado::class)->name('tienda.compra');
+    // Cuenta del comprador (el ingreso y el registro son el modal IngresoComprador)
+    Route::get('/mi-cuenta', \App\Livewire\Vistas\Tienda\MisDatos::class)->name('comprador.datos');
+    Route::post('/mi-cuenta/salir', [\App\Http\Controllers\Auth\CompradorAuthController::class, 'logout'])->name('comprador.logout');
+    Route::get('/restablecer-contrasena/{token}', \App\Livewire\Vistas\Tienda\RestablecerContrasena::class)->middleware('throttle:20,1')->name('comprador.password.reset');
     Route::post('/webhooks/mercadopago', MercadoPagoWebhookController::class)->name('webhooks.mercadopago');
 
 // Admin — requiere usuario logueado con rol admin/user
@@ -101,6 +105,8 @@ Route::middleware('admin')->group(function () {
     // Secciones propias de X-Urban
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('lineas-vida', AdminLineaVidaController::class)->except('show')->parameters(['lineas-vida' => 'linea']);
+        Route::post('lineas-vida/{linea}/destacado', [AdminLineaVidaController::class, 'toggleDestacado'])->name('lineas-vida.toggle-destacado');
+        Route::post('distribuidores/geocodificar', [AdminDistribuidorController::class, 'geocodificar'])->middleware('throttle:30,1')->name('distribuidores.geocodificar');
         Route::resource('distribuidores', AdminDistribuidorController::class)->except('show')->parameters(['distribuidores' => 'distribuidor']);
         Route::resource('documentos', AdminDocumentoController::class)->except('show');
         Route::resource('usos', AdminUsoController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -108,6 +114,8 @@ Route::middleware('admin')->group(function () {
         Route::get('solicitudes-certificado/{solicitud}', [AdminSolicitudCertificadoController::class, 'show'])->name('solicitudes-certificado.show');
         Route::patch('solicitudes-certificado/{solicitud}/estado', [AdminSolicitudCertificadoController::class, 'updateEstado'])->name('solicitudes-certificado.estado');
         Route::delete('solicitudes-certificado/{solicitud}', [AdminSolicitudCertificadoController::class, 'destroy'])->name('solicitudes-certificado.destroy');
+        Route::get('compradores', [\App\Http\Controllers\Admin\CompradorController::class, 'index'])->name('compradores.index');
+        Route::delete('compradores/{comprador}', [\App\Http\Controllers\Admin\CompradorController::class, 'destroy'])->name('compradores.destroy');
         Route::get('ventas', [AdminVentaController::class, 'index'])->name('ventas.index');
         Route::get('ventas/{venta}', [AdminVentaController::class, 'show'])->name('ventas.show');
         Route::patch('ventas/{venta}/estado', [AdminVentaController::class, 'updateEstado'])->name('ventas.estado');
@@ -153,8 +161,6 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/novedades', [NovedadesIndex::class, 'index'])->name('novedades.index');
     Route::get('/admin/novedades/create', [NovedadesCreate::class, 'create'])->name('novedades.create');
     Route::post('/admin/novedades', [NovedadesCreate::class, 'store'])->name('novedades.store');
-    Route::post('/admin/novedades/banner', [NovedadesIndex::class, 'saveBanner'])->name('novedades.banner.save');
-    Route::delete('/admin/novedades/banner', [NovedadesIndex::class, 'removeBanner'])->name('novedades.banner.remove');
     Route::delete('/admin/novedades/{id}', [NovedadesIndex::class, 'delete'])->name('novedades.delete');
     Route::post('/admin/novedades/{id}/destacado', [NovedadesIndex::class, 'toggleDestacado'])->name('novedades.toggle');
     Route::get('/admin/novedades/{id}/edit', [NovedadesEdit::class, 'edit'])->name('novedades.edit');
@@ -182,11 +188,10 @@ Route::middleware('admin')->group(function () {
     Route::get('/admin/product-categories/{id}/edit', [ProductCategoriesController::class, 'edit'])->name('product-categories.edit');
     Route::put('/admin/product-categories/{id}', [ProductCategoriesController::class, 'update'])->name('product-categories.update');
     Route::delete('/admin/product-categories/{id}', [ProductCategoriesController::class, 'destroy'])->name('product-categories.destroy');
+    Route::post('/admin/product-categories/{id}/destacado', [ProductCategoriesController::class, 'toggleDestacado'])->name('product-categories.toggle-destacado');
 
     // Products Admin
     Route::get('/admin/products', [ProductsController::class, 'index'])->name('products.index');
-    Route::post('/admin/products/banner', [ProductsController::class, 'saveBanner'])->name('products.banner.save');
-    Route::delete('/admin/products/banner', [ProductsController::class, 'removeBanner'])->name('products.banner.remove');
     Route::get('/admin/products/create', [ProductsController::class, 'create'])->name('products.create');
     Route::post('/admin/products', [ProductsController::class, 'store'])->name('products.store');
     Route::get('/admin/products/{id}/edit', [ProductsController::class, 'edit'])->name('products.edit');
@@ -249,6 +254,7 @@ Route::post('/zona-privada/logout', [ClienteAuthController::class, 'logout'])->n
 // Zona privada — páginas protegidas
 Route::middleware('auth:cliente')->prefix('zona-privada')->group(function () {
     Route::get('/productos', ProductosZona::class)->name('cliente.productos');
+    Route::get('/mis-datos', \App\Livewire\Zona\MisDatos::class)->name('cliente.datos');
     Route::get('/carrito', CarritoZona::class)->name('cliente.carrito');
     Route::post('/carrito/realizar-pedido', [CarritoController::class, 'realizarPedido'])->name('cliente.carrito.pedido');
     Route::get('/pedidos', MisPedidos::class)->name('cliente.pedidos');

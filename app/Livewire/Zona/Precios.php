@@ -27,7 +27,7 @@ class Precios extends Component
     public function render()
     {
         $listas = ListaPrecio::where('publicado', true)
-            ->orderBy('orden')
+            ->orderByOrden()
             ->orderBy('created_at', 'desc')
             ->get();
 

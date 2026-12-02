@@ -10,7 +10,8 @@ use Livewire\Component;
 
 /**
  * Selector de cantidad + botón de carrito.
- * - Sitio público: suma al carrito de la tienda (sesión, precio en pesos) y abre el carrito lateral.
+ * - Sitio público: suma al carrito de la tienda (cuenta del comprador, precio en pesos) y abre el carrito lateral.
+ *   Sin sesión de comprador abre el ingreso; al ingresar, el producto se agrega solo.
  * - Zona privada ($zona = true): suma al pedido del distribuidor (precio en USD).
  */
 class AgregarAlCarrito extends Component
@@ -50,6 +51,12 @@ class AgregarAlCarrito extends Component
 
         if (! $producto->con_stock) {
             $this->dispatch('show-toast', ['message' => 'Este producto no tiene stock por el momento.', 'type' => 'error']);
+            return;
+        }
+
+        if (! Auth::guard('comprador')->check()) {
+            session(['carrito_pendiente' => ['product_id' => $producto->id, 'cantidad' => $this->cantidad]]);
+            $this->dispatch('open-ingreso', aviso: 'Ingresá o creá tu cuenta para agregar productos al carrito.');
             return;
         }
 

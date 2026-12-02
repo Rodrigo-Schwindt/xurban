@@ -9,6 +9,7 @@ use App\Models\Venta;
 use App\Models\ZonaEnvio;
 use App\Support\CarritoTienda;
 use App\Support\MercadoPago;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -46,8 +47,26 @@ class Checkout extends Component
     public string $entregaProvincia = '';
     public string $entregaCodigoPostal = '';
 
-    public function mount(): void
+    public function mount()
     {
+        // Para comprar hay que ingresar como comprador (ícono de usuario)
+        $comprador = Auth::guard('comprador')->user();
+        if (! $comprador) {
+            session()->flash('abrirIngreso', 'Ingresá o creá tu cuenta para continuar con la compra.');
+            return $this->redirect(route('home'));
+        }
+
+        // Datos de la cuenta y de la última compra
+        $this->nombre = $comprador->nombre;
+        $this->email = $comprador->email;
+        $this->celular = (string) $comprador->celular;
+        $this->cuit = (string) $comprador->cuit;
+        $this->direccion = (string) $comprador->direccion;
+        $this->localidad = (string) $comprador->localidad;
+        $this->provincia = (string) $comprador->provincia;
+        $this->codigoPostal = (string) $comprador->codigo_postal;
+        $this->cpEnvio = (string) $comprador->codigo_postal;
+
         if (! MercadoPago::configurado()) {
             $this->pago = 'transferencia';
         }
@@ -201,6 +220,11 @@ class Checkout extends Component
 
     public function realizarPedido()
     {
+        if (! Auth::guard('comprador')->check()) {
+            session()->flash('abrirIngreso', 'Tu sesión se cerró. Ingresá de nuevo para terminar la compra.');
+            return $this->redirect(route('home'));
+        }
+
         $this->validate();
 
         $detalle = CarritoTienda::detalle();
@@ -225,6 +249,7 @@ class Checkout extends Component
 
         $venta = DB::transaction(function () use ($detalle, $subtotal, $costoEnvio, $zona) {
             $venta = Venta::create([
+                'comprador_id' => Auth::guard('comprador')->id(),
                 'nombre' => $this->nombre, 'cuit' => $this->cuit ?: null, 'email' => $this->email,
                 'celular' => $this->celular, 'direccion' => $this->direccion, 'localidad' => $this->localidad,
                 'provincia' => $this->provincia, 'codigo_postal' => strtoupper($this->codigoPostal),
@@ -254,6 +279,12 @@ class Checkout extends Component
 
             return $venta;
         });
+
+        // Se guardan los datos para precargarlos en la próxima compra
+        Auth::guard('comprador')->user()?->update([
+            'celular' => $this->celular, 'cuit' => $this->cuit ?: null, 'direccion' => $this->direccion,
+            'localidad' => $this->localidad, 'provincia' => $this->provincia, 'codigo_postal' => strtoupper($this->codigoPostal),
+        ]);
 
         CarritoTienda::vaciar();
         $this->dispatch('carrito-tienda-actualizado');

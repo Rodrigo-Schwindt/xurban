@@ -59,5 +59,28 @@ class AppServiceProvider extends ServiceProvider
 
             return $this;
         });
+
+        /*
+         * Orden alfanumérico de los campos "orden" del admin.
+         * Primero los valores numéricos por valor (1, 2, 10 — no 1, 10, 2), después el texto
+         * alfabéticamente (aa, ab, bb, cc…) y al final los vacíos.
+         * Funciona también sobre relaciones: $product->images()->orderByOrden().
+         */
+        Builder::macro('orderByOrden', function (string $column = 'orden', string $direction = 'asc') {
+            /** @var Builder $this */
+            $grammar = $this->getQuery()->getGrammar();
+            $col = $grammar->wrap($this->qualifyColumn($column));
+            $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+            $esNumero = $this->getConnection()->getDriverName() === 'sqlite'
+                ? "($col <> '' AND $col NOT GLOB '*[^0-9]*')"
+                : "($col REGEXP '^[0-9]+$')";
+
+            return $this
+                ->orderByRaw("(NULLIF(TRIM($col), '') IS NULL) asc")
+                ->orderByRaw("$esNumero desc")
+                ->orderByRaw("CASE WHEN $esNumero THEN CAST($col AS " . ($this->getConnection()->getDriverName() === 'sqlite' ? 'INTEGER' : 'UNSIGNED') . ") END $dir")
+                ->orderByRaw("TRIM($col) $dir");
+        });
     }
 }

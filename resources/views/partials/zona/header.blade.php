@@ -21,14 +21,16 @@
 @endphp
 
 <header x-data="{ open: false }" @keydown.escape.window="open = false"
+        x-effect="document.documentElement.classList.toggle('xu-menu-open', open)"
+        @resize.window="if (window.innerWidth >= 1220) open = false"
         :class="open && '!z-[120]'" class="sticky top-[env(safe-area-inset-top,0px)] z-50 bg-white shadow-[0_4px_15px_rgba(0,0,0,0.1)]">
 
-    <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[72px] lg:h-[100px] flex items-center justify-between gap-6">
+    <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[72px] min-[76.25rem]:h-[100px] flex items-center justify-between gap-6">
         <a wire:navigate href="{{ route('home') }}" class="shrink-0" title="Ir al sitio">
-            <img src="{{ $logoHeader }}" alt="X-Urban" class="h-[44px] lg:h-[72px] w-auto object-contain">
+            <img src="{{ $logoHeader }}" alt="X-Urban" class="h-[44px] min-[76.25rem]:h-[72px] w-auto object-contain">
         </a>
 
-        <nav class="hidden lg:flex items-center gap-[18px] xl:gap-[24px] text-[15px] xl:text-[16px] leading-[normal] text-black">
+        <nav class="hidden min-[76.25rem]:flex items-center gap-[18px] xl:gap-[24px] text-[15px] xl:text-[16px] leading-[normal] text-black">
             @foreach($topLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
                    class="relative whitespace-nowrap hover:text-xu-blue transition-colors {{ request()->is($link['active']) ? 'after:absolute after:left-0 after:right-0 after:-bottom-[8px] after:h-[2px] after:rounded-full after:bg-xu-deep' : '' }}">
@@ -48,8 +50,8 @@
                         <p class="text-[14px] font-medium text-black">{{ $cliente?->nombre }}</p>
                         <p class="text-[12px] text-xu-text break-all">{{ $cliente?->email }}</p>
                     </div>
-                    <button type="button" @click="menu = false; $dispatch('open-editar-datos')"
-                            class="w-full text-left px-4 py-2.5 text-[14px] text-black hover:bg-slate-50 cursor-pointer">Mis datos</button>
+                    <a wire:navigate href="{{ route('cliente.datos') }}" @click="menu = false"
+                       class="block px-4 py-2.5 text-[14px] hover:bg-slate-50 {{ request()->routeIs('cliente.datos') ? 'font-semibold text-xu-blue' : 'text-black' }}">Mis datos</a>
                     <form method="POST" action="{{ route('cliente.logout') }}">
                         @csrf
                         <button type="submit" class="w-full text-left px-4 py-2.5 text-[14px] text-red-600 hover:bg-red-50 border-t border-xu-line cursor-pointer">Cerrar sesión</button>
@@ -58,14 +60,14 @@
             </div>
         </nav>
 
-        <button @click="open = true" class="lg:hidden flex flex-col justify-center items-end gap-[6px] w-[38px] h-[38px]" aria-label="Abrir menú">
+        <button @click="open = true" type="button" :aria-expanded="open" aria-controls="xu-mobile-menu" class="min-[76.25rem]:hidden flex flex-col justify-center items-end gap-[6px] w-[38px] h-[38px]" aria-label="Abrir menú">
             <span class="block w-8 h-[3px] bg-xu-blue rounded"></span>
             <span class="block w-6 h-[3px] bg-xu-blue rounded"></span>
             <span class="block w-8 h-[3px] bg-xu-blue rounded"></span>
         </button>
     </div>
 
-    <div class="hidden lg:block bg-xu-gradient">
+    <div class="hidden min-[76.25rem]:block bg-xu-gradient">
         <div class="max-w-[1224px] mx-auto px-4 xl:px-0 h-[50px] flex items-center justify-end gap-[18px] text-white text-[17px] xl:text-[18px]">
             @foreach($bottomLinks as $link)
                 <a wire:navigate href="{{ $link['href'] }}"
@@ -77,11 +79,11 @@
     </div>
 
     {{-- Menú mobile --}}
-    <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 bg-black/60 z-[98] lg:hidden"></div>
-    <aside x-show="open" x-cloak
+    <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 bg-black/60 z-[98] min-[76.25rem]:hidden"></div>
+    <aside id="xu-mobile-menu" aria-label="Men? de navegaci?n" x-show="open" x-cloak
            x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
-           class="fixed top-0 right-0 h-full w-[85%] max-w-[380px] bg-white z-[99] shadow-2xl overflow-y-auto lg:hidden">
+           class="fixed top-0 right-0 h-full w-[85%] max-w-[380px] bg-white z-[99] shadow-2xl overflow-y-auto min-[76.25rem]:hidden">
         <div class="bg-xu-gradient px-6 py-6 flex justify-between items-center">
             <div>
                 <span class="block text-white text-[20px] font-bold">Zona privada</span>
@@ -98,7 +100,7 @@
                     {{ $link['label'] }}
                 </a>
             @endforeach
-            <button type="button" @click="open = false; $dispatch('open-editar-datos')" class="block w-full text-left py-2.5 border-b border-xu-line text-[16px] text-black">Mis datos</button>
+            <a wire:navigate href="{{ route('cliente.datos') }}" @click="open = false" class="block py-2.5 border-b border-xu-line text-[16px] {{ request()->routeIs('cliente.datos') ? 'font-bold text-xu-blue' : 'text-black' }}">Mis datos</a>
             <a wire:navigate href="{{ route('home') }}" class="block py-2.5 border-b border-xu-line text-[16px] text-black">Volver al sitio</a>
             <form method="POST" action="{{ route('cliente.logout') }}" class="mt-6">
                 @csrf

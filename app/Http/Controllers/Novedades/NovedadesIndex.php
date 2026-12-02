@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Novedades;
 
 use App\Http\Controllers\Controller;
 use App\Models\Novedades;
-use App\Models\Pagina;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class NovedadesIndex extends Controller
 {
@@ -14,11 +12,8 @@ class NovedadesIndex extends Controller
     {
         $search = $request->query('search', '');
 
-        // El banner del blog vive en paginas (slug "blog"); en fatan era la primera novedad y se colaba en el listado
-        $banner = (object) ['image_banner' => Pagina::slug('blog')->imagen];
-
         $query = Novedades::whereSearch(['title', 'description'], $search)
-            ->orderBy('orden', 'asc');
+            ->orderByOrden();
 
         $novedades = $query->paginate(12);
 
@@ -28,7 +23,6 @@ class NovedadesIndex extends Controller
             }
 
             $html = view('livewire.novedades.index', [
-                'banner'    => $banner,
                 'novedades' => $novedades,
                 'search'    => $search,
             ])->render();
@@ -42,7 +36,7 @@ class NovedadesIndex extends Controller
             ]);
         }
 
-        return view('livewire.novedades.index', compact('banner', 'novedades', 'search'));
+        return view('livewire.novedades.index', compact('novedades', 'search'));
     }
 
     protected function extractAjaxSection(string $html): string
@@ -91,42 +85,5 @@ class NovedadesIndex extends Controller
         $nov->save();
 
         return response()->json(['success' => 'Estado actualizado']);
-    }
-
-    public function saveBanner(Request $request)
-    {
-        $request->validate([
-            'image_banner' => 'required|image|mimes:jpg,jpeg,png,webp,svg|max:5120',
-        ]);
-
-        $pagina = Pagina::slug('blog');
-        if ($pagina->imagen) {
-            Storage::disk('public')->delete($pagina->imagen);
-        }
-
-        $pagina->imagen = $request->file('image_banner')->store('novedades/banners', 'public');
-        $pagina->save();
-
-        return response()->json([
-            'success' => 'Banner actualizado',
-            'url'     => Storage::url($pagina->imagen),
-        ]);
-    }
-
-    public function removeBanner(Request $request)
-    {
-        $pagina = Pagina::slug('blog');
-
-        if (! $pagina->imagen) {
-            return response()->json(['error' => 'No hay banner'], 404);
-        }
-
-        Storage::disk('public')->delete($pagina->imagen);
-        $pagina->imagen = null;
-        $pagina->save();
-
-        return response()->json([
-            'success' => 'Banner eliminado',
-        ]);
     }
 }

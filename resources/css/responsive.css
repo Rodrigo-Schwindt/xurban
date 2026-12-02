@@ -1,0 +1,108 @@
+/* El diseño de escritorio se conserva íntegro desde 1220px. */
+@media (width < 1220px) {
+    html.xu-menu-open { overflow: hidden; }
+
+    .xu-site main { min-height: calc(100svh - 72px); }
+    .xu-site :where(main, footer) { overflow-wrap: anywhere; }
+    .xu-site :where(.grid, .flex) > * { min-width: 0; }
+    .xu-site :where(input, select, textarea) { min-width: 0; max-width: 100%; }
+    .xu-site :where(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+
+    .xu-site header > aside {
+        height: 100dvh;
+        overscroll-behavior-y: contain;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .xu-site header > div:first-child { gap: 16px; }
+    .xu-site header > div:first-child > a { max-width: calc(100% - 112px); }
+    .xu-site header > div:first-child > a img { max-width: 100%; }
+    .xu-site header button[aria-label="Abrir menú"] { flex-shrink: 0; }
+
+    .xu-page > section { padding-top: clamp(28px, 4vw, 48px); }
+    .xu-page > section[class*="pb-"] { padding-bottom: 56px; }
+    .xu-site nav[aria-label="Ruta de navegación"] { padding-top: 20px; line-height: 1.6; }
+
+    .xu-site .xu-rich { max-width: 100%; overflow-x: auto; }
+    .xu-site .xu-rich :where(img, video, iframe) { max-width: 100%; }
+    .xu-site .xu-rich :where(img, video) { height: auto; }
+    .xu-site .xu-rich table { display: block; max-width: 100%; overflow-x: auto; }
+    .xu-site .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+    .xu-site .xu-checkout-steps button > span:first-child { flex-shrink: 0; white-space: nowrap; }
+    .xu-site [role="dialog"] { max-height: calc(100dvh - 32px); overscroll-behavior-y: contain; overflow-y: auto; }
+    .xu-site aside[aria-label="Mi carrito"] { max-height: 100dvh; }
+
+    .xu-form-actions { flex-wrap: wrap; align-items: center; }
+    .xu-form-actions > :last-child { margin-left: auto; flex-shrink: 0; }
+    .xu-site .xu-document { height: auto; min-height: 63px; }
+    .xu-site .xu-document-title { white-space: normal; overflow: visible; padding: 12px; }
+    .xu-site .xu-document-icon { width: 64px; align-self: stretch; height: auto; }
+    .xu-site .xu-document-icon img { max-width: 48px; }
+    .xu-site .xu-document > img { margin-right: 12px; }
+
+    .xu-home > section[class*="pt-"] { padding-top: 40px; }
+    .xu-home .xu-section-heading { align-items: flex-start; flex-wrap: wrap; }
+    .xu-home .xu-section-heading > :last-child { flex-shrink: 0; }
+
+    .xu-distributors-list { max-height: 440px; }
+    .xu-site #site-footer > .grid { padding-top: 40px; padding-bottom: 36px; }
+    .xu-site #site-footer .bg-black\/10 p { text-align: center; }
+}
+
+@media (width < 640px) {
+    .xu-site h1 { font-size: 26px; line-height: 1.25; }
+    .xu-site h2 { font-size: 24px; line-height: 1.3; }
+    .xu-site .xu-rich[class*="mt-"] { margin-top: 20px; }
+    .xu-site main :where(button, a).inline-flex { min-height: 44px; }
+    .xu-site :where(input[type="search"], select) { min-height: 44px; }
+    .xu-site .overflow-x-auto:has(> table)::before {
+        content: 'Deslizá para ver la tabla completa →';
+        display: block;
+        position: sticky;
+        left: 0;
+        padding-bottom: 10px;
+        color: var(--color-xu-text);
+        font-size: 12px;
+    }
+
+    .xu-home .xu-hero { height: 440px; }
+    .xu-home .xu-hero-content { padding-top: 64px; }
+    .xu-home .xu-section-heading { gap: 12px; }
+    .xu-home .xu-section-heading h2 { flex: 1 1 180px; }
+    .xu-home .xu-stat { gap: 16px; }
+    .xu-home .xu-stat > span { width: 64px; height: 64px; }
+    .xu-home .xu-stat p { font-size: 17px; line-height: 1.45; }
+    .xu-home .xu-distributor-banner { height: auto; min-height: 240px; padding-top: 48px; padding-bottom: 40px; }
+
+    .xu-site .xu-form-actions { gap: 16px; }
+    .xu-site .xu-form-actions > span { flex-basis: 100%; }
+    .xu-site .xu-form-actions > :last-child { width: 100%; }
+    .xu-product-detail > section { gap: 20px; }
+    .xu-product-detail .xu-product-data { height: auto; }
+    .xu-product-detail .xu-product-data dl > div { gap: 12px; flex-wrap: wrap; }
+    .xu-product-detail .xu-product-data dd { margin-left: auto; }
+    .xu-site .xu-cart-quantity { flex-wrap: wrap; }
+    .xu-site .xu-cart-quantity > p { width: 100%; text-align: right; }
+    .xu-site .xu-cart-item { gap: 12px; }
+    .xu-site .xu-cart-item > a { width: 80px; height: 80px; }
+    .xu-site .xu-cart-subtotal { gap: 12px; flex-wrap: wrap; font-size: 20px; line-height: 1.3; }
+    .xu-site .xu-cart-subtotal > :last-child { margin-left: auto; }
+    .xu-site .xu-checkout-steps { gap: 20px 12px; }
+    .xu-site .xu-checkout-steps button { gap: 8px; align-items: flex-start; }
+    .xu-site .xu-checkout-steps button > span:first-child { font-size: 24px; }
+    .xu-site .xu-checkout-steps button > span:last-child > span:first-child { font-size: 14px; }
+    .xu-site .xu-checkout-steps button > span:last-child > span:last-child { font-size: 12px; }
+    .xu-site .xu-shipping-options label { flex-wrap: wrap; font-size: 18px; }
+    .xu-site .xu-shipping-options label input { flex-shrink: 0; }
+    .xu-site .xu-shipping-options label span { flex-basis: 100%; padding-left: 25px; }
+    .xu-site .xu-shipping-postcode { padding-left: 0; }
+    .xu-site .xu-shipping-postcode input { padding-left: 12px; }
+    .xu-site .xu-shipping-postcode button { width: 96px; flex-shrink: 0; }
+    .xu-site .xu-checkout-buttons { flex-direction: column; gap: 12px; }
+    .xu-site .xu-checkout-buttons > * { flex: auto; width: 100%; }
+    .xu-site .xu-zone-actions { flex-direction: column; gap: 12px; }
+    .xu-site .xu-zone-actions > * { width: 100%; }
+    .xu-site .xu-zone-total { flex-wrap: wrap; gap: 12px; }
+    .xu-site .xu-zone-total dd { margin-left: auto; }
+    .xu-site #site-footer > .grid > :last-child { max-width: 340px; width: 100%; justify-self: center; }
+    .xu-site #site-footer > .grid > :last-child > p { text-align: center; }
+}

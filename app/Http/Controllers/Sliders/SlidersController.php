@@ -18,7 +18,9 @@ class SlidersController extends Controller
         $sortDirection = request('sortDirection') === 'desc' ? 'desc' : 'asc';
 
         $sliders = Sliders::whereSearch(['title', 'orden'], $search)
-        ->orderBy($sortField, $sortDirection)
+        ->when($sortField === 'orden',
+            fn ($q) => $q->orderByOrden('orden', $sortDirection),
+            fn ($q) => $q->orderBy($sortField, $sortDirection))
         ->paginate(5, ['*'], 'page', $page);
 
         if (request()->ajax()) {

@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductCategory extends Model
 {
-    protected $fillable = ['parent_id', 'title', 'orden', 'visible', 'solicitar_cotizacion', 'descripcion', 'image'];
+    protected $fillable = ['parent_id', 'title', 'orden', 'visible', 'destacado', 'solicitar_cotizacion', 'descripcion', 'image'];
 
     protected $casts = [
         'visible' => 'boolean',
+        'destacado' => 'boolean',
         'solicitar_cotizacion' => 'boolean',
     ];
 
@@ -38,6 +39,11 @@ class ProductCategory extends Model
         return $query->where('visible', true);
     }
 
+    public function scopeDestacadas($query)
+    {
+        return $query->where('destacado', true);
+    }
+
     public function scopeRoots($query)
     {
         return $query->whereNull('parent_id');
@@ -45,7 +51,7 @@ class ProductCategory extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderByRaw("CAST(orden AS CHAR) ASC")->orderBy('title');
+        return $query->orderByOrden()->orderBy('title');
     }
 
     public function requiresQuote(): bool

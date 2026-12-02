@@ -9,9 +9,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h2 class="text-xl font-semibold text-slate-800">
-                Comprobantes de pago <span class="text-slate-400 font-normal text-base">({{ $pagos->total() }})</span>
+                Info de pagos: comprobantes <span class="text-slate-400 font-normal text-base">({{ $pagos->total() }})</span>
             </h2>
-            <p class="text-sm text-slate-500 mt-1">Comprobantes subidos desde la zona privada.</p>
+            <p class="text-sm text-slate-500 mt-1">Comprobantes que los distribuidores envían desde “Info de pagos” en la zona privada.</p>
         </div>
     </div>
 

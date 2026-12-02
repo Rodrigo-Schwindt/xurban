@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php
         $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
         $select = 'min-w-0 w-full h-[38px] border border-xu-gray rounded-[4px] pl-[10px] pr-9 text-[16px] text-black bg-white appearance-none focus:outline-none focus:border-xu-blue bg-no-repeat bg-[right_10px_center] bg-[length:14px]';
@@ -38,17 +38,19 @@
         </div>
 
         {{-- Tabla (frame "Productos (zona privada)": encabezado 52px, filas de 80px, columnas fijas) --}}
-        <div class="mt-[36px] relative overflow-x-auto" wire:loading.class="opacity-60">
-            <table class="w-full min-w-[1000px] lg:table-fixed text-[15px] leading-[normal] text-black">
+        {{-- Escritorio (lg+): sin scroll horizontal; la columna Producto toma el espacio libre (399px a 1224px, como el Figma).
+             Debajo de xl las columnas angostas se achican. En celular/tablet la tabla scrollea de costado. --}}
+        <div class="mt-[36px] relative overflow-x-auto min-[76.25rem]:overflow-visible" wire:loading.class="opacity-60">
+            <table class="w-full min-w-[1000px] min-[76.25rem]:min-w-0 min-[76.25rem]:table-fixed text-[15px] leading-[normal] text-black">
                 <colgroup>
-                    <col class="lg:w-[399px]"><col class="lg:w-[100px]"><col class="lg:w-[158px]"><col class="lg:w-[219px]"><col class="lg:w-[170px]"><col class="lg:w-[74px]"><col class="lg:w-[104px]">
+                    <col><col class="min-[76.25rem]:w-[96px] xl:w-[100px]"><col class="min-[76.25rem]:w-[130px] xl:w-[158px]"><col class="min-[76.25rem]:w-[130px] xl:w-[219px]"><col class="min-[76.25rem]:w-[130px] xl:w-[170px]"><col class="min-[76.25rem]:w-[64px] xl:w-[74px]"><col class="min-[76.25rem]:w-[104px]">
                 </colgroup>
                 <thead class="bg-[#f5f5f5]">
                     <tr class="h-[52px] text-left text-[16px] font-medium">
                         <th class="pl-[63px] font-medium text-left">Producto</th>
                         <th class="font-medium text-right">Precio</th>
                         <th class="font-medium text-right">Descuento</th>
-                        <th class="pl-[75px] font-medium text-left">Cantidad</th>
+                        <th class="pl-[75px] min-[76.25rem]:max-xl:pl-[34px] font-medium text-left">Cantidad</th>
                         <th class="font-medium text-left">Subtotal</th>
                         <th class="font-medium text-left">Stock</th>
                         <th></th>
@@ -79,7 +81,7 @@
                                     <span class="block text-green-700">{{ $usd($neto) }}</span>
                                     @if($etiqueta)<span class="block text-[10px] text-green-700/80">{{ $etiqueta }}</span>@endif
                                 </td>
-                                <td class="pl-[89px]">
+                                <td class="pl-[89px] min-[76.25rem]:max-xl:pl-[48px]">
                                     <span class="inline-flex items-center w-[56px] h-[40px] border border-xu-gray rounded-[4px] bg-white">
                                         <input type="text" inputmode="numeric" wire:model.blur="cantidades.{{ $p->id }}" aria-label="Cantidad"
                                                class="w-[36px] h-full pl-[10px] text-[16px] text-center bg-transparent focus:outline-none">
@@ -131,9 +133,10 @@
         @endif
 
         {{-- Modal: subir orden de compra --}}
-        <div x-show="orden" x-cloak class="fixed inset-0 z-[150] flex items-center justify-center px-4" @keydown.escape.window="orden = false">
+        <div x-show="orden" x-cloak x-transition.opacity.duration.250ms class="fixed inset-0 z-[150] flex items-center justify-center px-4" @keydown.escape.window="orden = false">
             <div class="absolute inset-0 bg-black/50" @click="orden = false"></div>
             <form method="POST" action="{{ route('cliente.orden-compra') }}" enctype="multipart/form-data"
+                  x-show="orden" x-transition:enter="transition ease-out duration-300 delay-75" x-transition:enter-start="opacity-0 translate-y-3 scale-[0.98]" x-transition:enter-end="opacity-100 translate-y-0 scale-100"
                   class="relative bg-white rounded-[6px] shadow-2xl w-full max-w-[480px] p-6 space-y-4" role="dialog" aria-modal="true" aria-labelledby="oc-titulo">
                 @csrf
                 <h2 id="oc-titulo" class="text-[22px] font-semibold text-black">Subir orden de compra</h2>

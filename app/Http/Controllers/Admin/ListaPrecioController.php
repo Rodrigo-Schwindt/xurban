@@ -11,7 +11,7 @@ class ListaPrecioController extends Controller
 {
     public function index()
     {
-        $listas = ListaPrecio::orderBy('orden')->orderBy('created_at', 'desc')->paginate(10);
+        $listas = ListaPrecio::orderByOrden()->orderBy('created_at', 'desc')->paginate(10);
         return view('livewire.lista.index', compact('listas'));
     }
 
@@ -20,7 +20,7 @@ class ListaPrecioController extends Controller
         $request->validate([
             'nombre'  => 'required|string|max:255',
             'archivo' => 'required|file|mimes:pdf,xls,xlsx,csv|max:10240',
-            'orden'   => 'nullable|integer|min:0',
+            'orden'   => 'nullable|string|max:20',
         ]);
 
         $archivo = $request->file('archivo');
@@ -30,7 +30,7 @@ class ListaPrecioController extends Controller
             'nombre'         => $request->nombre,
             'archivo_path'   => $path,
             'archivo_nombre' => $archivo->getClientOriginalName(),
-            'orden'          => $request->orden ?? 0,
+            'orden'          => $request->orden,
             'publicado'      => true,
         ]);
 
@@ -42,12 +42,12 @@ class ListaPrecioController extends Controller
         $request->validate([
             'nombre'  => 'required|string|max:255',
             'archivo' => 'nullable|file|mimes:pdf,xls,xlsx,csv|max:10240',
-            'orden'   => 'nullable|integer|min:0',
+            'orden'   => 'nullable|string|max:20',
         ]);
 
         $lista = ListaPrecio::findOrFail($id);
         $lista->nombre = $request->nombre;
-        $lista->orden  = $request->orden ?? 0;
+        $lista->orden  = $request->orden;
 
         if ($request->hasFile('archivo')) {
             if ($lista->archivo_path) {

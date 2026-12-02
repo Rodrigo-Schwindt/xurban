@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'Pedido ' . $venta->numero]]" />
 
     @php

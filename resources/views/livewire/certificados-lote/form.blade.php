@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<div class="space-y-6 animate-fadeIn max-w-2xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', [
         'titulo' => $certificado->exists ? 'Editar certificado' : 'Cargar certificado',
         'volver' => route('admin.certificados-lote.index'),

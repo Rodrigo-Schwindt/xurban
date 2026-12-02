@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<div class="space-y-6 animate-fadeIn max-w-3xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', ['titulo' => 'Usos de productos', 'contador' => $usos->count()])
 
     <p class="text-sm text-slate-500">Son las aplicaciones que se filtran en el bloque "Usos" del catálogo (ej. Construcción, Petróleo, Transporte). Se asignan a cada producto desde su ficha.</p>

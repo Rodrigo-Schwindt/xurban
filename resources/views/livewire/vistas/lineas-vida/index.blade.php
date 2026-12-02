@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'Líneas de vida']]" />
 
     <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[100px]">
@@ -6,7 +6,7 @@
         @if($lineas->isEmpty())
             <p class="text-center text-xu-text py-20">Pronto vas a encontrar acá nuestros proyectos de líneas de vida.</p>
         @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-3 gap-6">
                 @foreach($lineas as $linea)
                     <a wire:navigate href="{{ route('lineas-vida.show', $linea->id) }}"
                        class="group block aspect-[392/294] rounded-[4px] overflow-hidden bg-slate-100" title="{{ $linea->titulo }}">

@@ -2,7 +2,7 @@
 @section('content')
 <div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', [
-        'titulo' => 'Distribuidores', 'contador' => $distribuidores->total(),
+        'titulo' => 'Donde comprar', 'contador' => $distribuidores->total(),
         'accion' => ['url' => route('admin.distribuidores.create'), 'label' => 'Nuevo distribuidor'],
     ])
 

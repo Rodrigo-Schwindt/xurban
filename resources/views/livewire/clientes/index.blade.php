@@ -10,11 +10,26 @@
 
     <div class="bg-white border border-slate-200 rounded-md shadow-sm p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <h2 class="text-[20px] font-bold text-slate-800">Clientes</h2>
+            <div>
+                <h2 class="text-[20px] font-bold text-slate-800">Cuentas de distribuidores</h2>
+                <p class="text-sm text-slate-500 mt-1">Ingresan a la <b>zona privada</b> desde "Distribuidores" en el sitio. Las cuentas que se registran quedan <b>pendientes</b> hasta que las aprobás (tocá el estado para activarlas).
+                    Los compradores de la tienda online están en <a href="{{ route('admin.compradores.index') }}" class="text-[#222969] underline">Compradores tienda online</a>.</p>
+            </div>
             <a href="{{ route('clientes.create') }}"
-               class="px-5 py-2 bg-[#222969] text-white rounded-md text-sm font-medium hover:bg-[#990000] transition cursor-pointer">
-                + Nuevo cliente
+               class="shrink-0 px-5 py-2 bg-[#222969] text-white rounded-md text-sm font-medium hover:brightness-110 transition cursor-pointer">
+                + Nuevo distribuidor
             </a>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+            @foreach(['' => 'Todas', 'pendientes' => 'Pendientes de aprobación', 'activos' => 'Activas'] as $clave => $label)
+                @php $n = $conteos[$clave ?: 'todos']; $activa = (string) $estado === $clave; @endphp
+                <a href="{{ route('clientes.index', array_filter(['estado' => $clave, 'search' => request('search')])) }}"
+                   class="btn btn-sm {{ $activa ? 'btn-primary' : 'btn-ghost' }}">
+                    {{ $label }}
+                    <span class="{{ $clave === 'pendientes' && $n && ! $activa ? 'px-1.5 rounded-full bg-amber-100 text-amber-800' : 'opacity-70' }}">({{ $n }})</span>
+                </a>
+            @endforeach
         </div>
 
         <form id="search-form" class="flex gap-3 mb-6">
@@ -49,8 +64,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchForm = document.getElementById('search-form');
     const searchInput = document.getElementById('search-input');
 
+    const estado = @js($estado);
     function fetchClientes(params = {}) {
         const url = new URL('{{ route("clientes.index") }}');
+        if (estado) url.searchParams.set('estado', estado);
         Object.entries(params).forEach(([k, v]) => { if (v) url.searchParams.set(k, v); });
 
         fetch(url.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
@@ -82,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Eliminar
         document.querySelectorAll('.btn-delete').forEach(btn => {
             btn.addEventListener('click', function () {
-                if (!confirm('¿Eliminás este cliente?')) return;
+                if (!confirm('¿Eliminás esta cuenta de distribuidor?')) return;
                 const id = this.dataset.id;
                 fetch(`/admin/clientes/${id}`, {
                     method: 'DELETE',

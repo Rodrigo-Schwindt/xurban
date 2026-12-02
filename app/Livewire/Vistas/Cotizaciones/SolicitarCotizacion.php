@@ -64,6 +64,9 @@ class SolicitarCotizacion extends Component
         }
     }
 
+    /** Cantidad de envíos exitosos (muestra la confirmación junto al botón) */
+    public int $enviados = 0;
+
     public function submit(): void
     {
         $data = $this->validate();
@@ -86,6 +89,8 @@ class SolicitarCotizacion extends Component
 
         $this->reset(['detalle']);
         $this->cantidad = '1';
+        $this->resetValidation();
+        $this->enviados++;
 
         $this->dispatch('show-toast', message: '¡Gracias! Recibimos tu consulta y te responderemos a la brevedad.', type: 'success', duration: 5000);
     }

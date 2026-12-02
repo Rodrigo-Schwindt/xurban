@@ -61,7 +61,7 @@
         $footerCategories = \App\Models\ProductCategory::visible()->roots()->ordered()->get();
     @endphp
 
-    <div class="max-w-[1224px] w-full mx-auto px-4 xl:px-0 pt-[55px] pb-10 lg:pb-[55px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[398px_169px_1fr_auto] gap-10 lg:gap-0">
+    <div class="max-w-[1224px] w-full mx-auto px-4 xl:px-0 pt-[55px] pb-10 min-[76.25rem]:pb-[55px] grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-[398px_169px_1fr_auto] gap-10 min-[76.25rem]:gap-0">
         {{-- Marca + redes --}}
         <div class="flex flex-col items-center sm:items-start">
             <a wire:navigate href="{{ route('home') }}">
@@ -107,12 +107,12 @@
         </nav>
 
         {{-- Contacto --}}
-        <div class="lg:justify-self-end lg:w-[258px]">
+        <div class="min-[76.25rem]:justify-self-end min-[76.25rem]:w-[258px]">
             <p class="text-[20px] leading-[normal] mb-[16px]">Información de Contacto</p>
             <ul class="flex flex-col gap-[20px] text-[16px] leading-[normal]">
                 @if($c?->direction_adm)
                     <li class="flex gap-[10px] items-start -mb-[4px]">
-                        <img src="{{ asset('img/icons/pin.svg') }}" alt="" class="w-[18px] h-[18px] mt-[2px] shrink-0">
+                        <img src="{{ asset('img/icons/pin.svg') }}" alt="" class="w-[16px] h-[20px] mt-[2px] shrink-0">
                         @if($c->maps_adm)
                             <a href="{{ $c->maps_adm }}" target="_blank" rel="noopener" class="hover:opacity-70 tracking-[-0.16px]">{{ $c->direction_adm }}</a>
                         @else
@@ -121,25 +121,25 @@
                     </li>
                 @endif
                 @if($c?->mail_adm)
-                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                    <li class="flex gap-[10px] items-center min-[76.25rem]:h-[19px]">
                         <img src="{{ asset('img/icons/mail.svg') }}" alt="" class="w-[18px] h-[16px] shrink-0 -mr-px">
                         <a href="mailto:{{ $c->mail_adm }}" class="hover:opacity-70 break-all">{{ $c->mail_adm }}</a>
                     </li>
                 @endif
                 @if($c?->phone_amd)
-                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                    <li class="flex gap-[10px] items-center min-[76.25rem]:h-[19px]">
                         <img src="{{ asset('img/icons/phone.svg') }}" alt="" class="w-[18px] h-[18px] shrink-0 -mr-px">
                         <a href="tel:{{ preg_replace('/[^0-9+]/', '', $c->phone_amd) }}" class="hover:opacity-70">{{ $c->phone_amd }}</a>
                     </li>
                 @endif
                 @if($wsspNumero)
-                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                    <li class="flex gap-[10px] items-center min-[76.25rem]:h-[19px]">
                         <img src="{{ asset('img/icons/whatsapp-line.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0 -mr-[3px]">
                         <a href="https://wa.me/{{ $wsspNumero }}" target="_blank" rel="noopener" class="hover:opacity-70">{{ $c->wssp }}</a>
                     </li>
                 @endif
                 @if($c?->horario)
-                    <li class="flex gap-[10px] items-center lg:h-[19px]">
+                    <li class="flex gap-[10px] items-center min-[76.25rem]:h-[19px]">
                         <img src="{{ asset('img/icons/clock.svg') }}" alt="" class="w-[20px] h-[20px] shrink-0 -mr-[3px]">
                         <span>{{ $c->horario }}</span>
                     </li>

@@ -20,13 +20,25 @@
 <meta property="og:description" content="{{ $seo['description'] }}">
 <meta property="og:url" content="{{ $seo['canonical'] }}">
 <meta property="og:image" content="{{ $seo['image'] }}">
+@if(str_starts_with($seo['image'], 'https://'))
+<meta property="og:image:secure_url" content="{{ $seo['image'] }}">
+@endif
+@if($seo['image_es_og'] ?? false)
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+@endif
+<meta property="og:image:alt" content="{{ $seo['site_name'] }}">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $seo['title'] }}">
 <meta name="twitter:description" content="{{ $seo['description'] }}">
 <meta name="twitter:image" content="{{ $seo['image'] }}">
+<meta name="twitter:image:alt" content="{{ $seo['site_name'] }}">
 
-<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-<link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
-<link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+{{-- Favicons: .ico (16/32/48) para todos los navegadores, PNG cuadrados y el de iOS con fondo blanco --}}
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48">
+<link rel="icon" href="{{ asset('favicon-32x32.png') }}" type="image/png" sizes="32x32">
+<link rel="icon" href="{{ asset('favicon-192x192.png') }}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}" sizes="180x180">
 <meta name="theme-color" content="#141832">

@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.'); @endphp
 
     {{-- Frame "Mis pedidos": encabezado 52px, filas de 100px con ícono de 80px --}}
@@ -12,8 +12,8 @@
             </div>
         @else
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-[960px] lg:table-fixed text-[16px] leading-[23px] text-black">
-                    <colgroup><col class="lg:w-[139px]"><col class="lg:w-[190px]"><col class="lg:w-[160px]"><col class="lg:w-[164px]"><col class="lg:w-[239px]"><col class="lg:w-[332px]"></colgroup>
+                <table class="w-full min-w-[960px] min-[76.25rem]:table-fixed text-[16px] leading-[23px] text-black">
+                    <colgroup><col class="min-[76.25rem]:w-[139px]"><col class="min-[76.25rem]:w-[190px]"><col class="min-[76.25rem]:w-[160px]"><col class="min-[76.25rem]:w-[164px]"><col class="min-[76.25rem]:w-[239px]"><col class="min-[76.25rem]:w-[332px]"></colgroup>
                     <thead class="bg-[#f5f5f5]">
                         <tr class="h-[52px]">
                             <th></th>

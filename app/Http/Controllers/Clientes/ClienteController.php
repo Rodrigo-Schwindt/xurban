@@ -15,8 +15,13 @@ class ClienteController extends Controller
 {
     public function index(Request $request)
     {
+        // Distribuidores (zona privada). estado: pendientes (sin aprobar / deshabilitados) | activos
+        $estado = in_array($request->get('estado'), ['pendientes', 'activos'], true) ? $request->get('estado') : null;
+
         $query = Cliente::query()
-            ->whereSearch(['nombre', 'usuario', 'email', 'cuit', 'cuil', 'telefono'], $request->get('search'));
+            ->whereSearch(['nombre', 'usuario', 'email', 'cuit', 'cuil', 'telefono'], $request->get('search'))
+            ->when($estado === 'pendientes', fn ($q) => $q->where('activo', false))
+            ->when($estado === 'activos', fn ($q) => $q->where('activo', true));
 
         // Solo columnas conocidas: el valor viene de la URL y va directo al ORDER BY.
         $sortField     = in_array($request->get('sortField'), ['created_at', 'nombre', 'usuario', 'email', 'activo'], true)
@@ -24,7 +29,8 @@ class ClienteController extends Controller
         $sortDirection = $request->get('sortDirection') === 'asc' ? 'asc' : 'desc';
         $query->orderBy($sortField, $sortDirection);
 
-        $clientes = $query->paginate(10);
+        $clientes = $query->paginate(10)->withQueryString();
+        $conteos = ['todos' => Cliente::count(), 'pendientes' => Cliente::where('activo', false)->count(), 'activos' => Cliente::where('activo', true)->count()];
 
         if ($request->ajax()) {
             $html       = view('livewire.clientes.partials.table', compact('clientes'))->render();
@@ -36,7 +42,7 @@ class ClienteController extends Controller
             ]);
         }
 
-        return view('livewire.clientes.index', compact('clientes'));
+        return view('livewire.clientes.index', compact('clientes', 'estado', 'conteos'));
     }
 
     public function create()
@@ -55,6 +61,9 @@ class ClienteController extends Controller
             'email'     => 'required|email|max:255|unique:clientes,email',
             'cuil'      => 'nullable|string|max:255',
             'cuit'      => 'nullable|string|max:255',
+            'condicion_iva'   => ['nullable', \Illuminate\Validation\Rule::in(Cliente::CONDICIONES_IVA)],
+            'contacto_nombre' => 'nullable|string|max:255',
+            'codigo_postal'   => 'nullable|string|max:12',
             'telefono'  => 'nullable|string|max:255',
             'domicilio' => 'nullable|string|max:255',
             'localidad' => 'nullable|string|max:255',
@@ -73,6 +82,9 @@ class ClienteController extends Controller
             'domicilio'  => $request->domicilio,
             'localidad'  => $request->localidad,
             'provincia'  => $request->provincia,
+            'condicion_iva'   => $request->condicion_iva ?: null,
+            'contacto_nombre' => $request->contacto_nombre ?: null,
+            'codigo_postal'   => $request->codigo_postal ? strtoupper($request->codigo_postal) : null,
             'descuento'  => $request->descuento1 ?? 0,
             'descuento1' => $request->descuento1 ?? 0,
             'descuento2' => $request->descuento2 ?? 0,
@@ -101,6 +113,9 @@ class ClienteController extends Controller
             'email'     => 'required|email|max:255|unique:clientes,email,' . $cliente->id,
             'cuil'      => 'nullable|string|max:255',
             'cuit'      => 'nullable|string|max:255',
+            'condicion_iva'   => ['nullable', \Illuminate\Validation\Rule::in(Cliente::CONDICIONES_IVA)],
+            'contacto_nombre' => 'nullable|string|max:255',
+            'codigo_postal'   => 'nullable|string|max:12',
             'telefono'  => 'nullable|string|max:255',
             'domicilio' => 'nullable|string|max:255',
             'localidad' => 'nullable|string|max:255',
@@ -126,6 +141,9 @@ class ClienteController extends Controller
             'domicilio'  => $request->domicilio,
             'localidad'  => $request->localidad,
             'provincia'  => $request->provincia,
+            'condicion_iva'   => $request->condicion_iva ?: null,
+            'contacto_nombre' => $request->contacto_nombre ?: null,
+            'codigo_postal'   => $request->codigo_postal ? strtoupper($request->codigo_postal) : null,
             'descuento'  => $request->descuento1 ?? 0,
             'descuento1' => $request->descuento1 ?? 0,
             'descuento2' => $request->descuento2 ?? 0,

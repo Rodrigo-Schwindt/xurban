@@ -15,7 +15,7 @@
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
         <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     </head>
-    <body class="bg-white text-black font-sans antialiased">
+    <body class="xu-site bg-white text-black font-sans antialiased">
         @php
             $contactData = App\Models\Contact::first();
         @endphp
@@ -24,10 +24,9 @@
         @include('partials.zona.header', ['contactData' => $contactData])
 
         @auth('cliente')
-            <livewire:auth.editar-datos-modal />
         @endauth
 
-        <main class="min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-150px)]">
+        <main data-animar class="min-h-[calc(100vh-72px)] min-[76.25rem]:min-h-[calc(100vh-150px)]">
             {{ $slot }}
         </main>
 

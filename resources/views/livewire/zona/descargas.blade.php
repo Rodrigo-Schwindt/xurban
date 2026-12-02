@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     {{-- Frame "Descargas": misma tabla que "Lista de precios" --}}
     <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[74px] pb-[100px]">
         <h1 class="sr-only">Descargas</h1>
@@ -6,8 +6,8 @@
             <p class="py-16 text-center text-[16px] text-xu-text">Todavía no hay archivos para descargar.</p>
         @else
             <div class="relative overflow-x-auto">
-                <table class="w-full min-w-[760px] lg:table-fixed text-[16px] leading-[23px] text-black">
-                    <colgroup><col class="lg:w-[139px]"><col class="lg:w-[411px]"><col class="lg:w-[342px]"><col class="lg:w-[332px]"></colgroup>
+                <table class="w-full min-w-[760px] min-[76.25rem]:table-fixed text-[16px] leading-[23px] text-black">
+                    <colgroup><col class="min-[76.25rem]:w-[139px]"><col class="min-[76.25rem]:w-[411px]"><col class="min-[76.25rem]:w-[342px]"><col class="min-[76.25rem]:w-[332px]"></colgroup>
                     <thead class="bg-[#f5f5f5]">
                         <tr class="h-[52px] text-left">
                             <th></th>

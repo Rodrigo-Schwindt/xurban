@@ -29,7 +29,7 @@ class Product extends Model
 
     public function images()
     {
-        return $this->hasMany(ProductImage::class)->orderByRaw("CAST(orden AS CHAR) ASC");
+        return $this->hasMany(ProductImage::class)->orderByOrden();
     }
 
     public function coverImage()
@@ -39,12 +39,12 @@ class Product extends Model
 
     public function characteristics()
     {
-        return $this->hasMany(ProductCharacteristic::class)->orderByRaw("CAST(orden AS CHAR) ASC");
+        return $this->hasMany(ProductCharacteristic::class)->orderByOrden();
     }
 
     public function features()
     {
-        return $this->hasMany(ProductFeature::class)->orderByRaw("CAST(orden AS CHAR) ASC");
+        return $this->hasMany(ProductFeature::class)->orderByOrden();
     }
 
     public function usos()
@@ -82,7 +82,7 @@ class Product extends Model
 
     public function scopeOrdered($query)
     {
-        return $query->orderByRaw("CAST(orden AS CHAR) ASC")->orderBy('title');
+        return $query->orderByOrden()->orderBy('title');
     }
 
     public function requiresQuote(): bool

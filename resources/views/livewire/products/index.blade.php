@@ -7,41 +7,6 @@
     @endif
     <div id="alert-success" class="hidden alert-success"></div>
 
-    {{-- Banner --}}
-    <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-3">
-        <span class="sec-label">Banner — Página Productos</span>
-
-        <div id="banner-error" class="hidden alert-error"></div>
-
-        @if($contact && $contact->image_banner_productos)
-            <img id="banner-preview"
-                 src="{{ Storage::url($contact->image_banner_productos) }}"
-                 alt="Banner Productos"
-                 class="w-full max-h-44 object-cover rounded-lg border border-slate-200">
-        @else
-            <div id="banner-placeholder"
-                 class="upload-zone">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <p>Sin imagen de banner</p>
-            </div>
-            <img id="banner-preview" class="hidden w-full max-h-44 object-cover rounded-lg border border-slate-200" alt="Banner Productos">
-        @endif
-
-        <div class="flex gap-2 flex-wrap items-center">
-            <input id="file-image_banner" type="file" accept="image/*" class="hidden">
-            <button type="button" onclick="document.getElementById('file-image_banner').click()" class="btn btn-primary btn-sm">
-                {{ $contact && $contact->image_banner_productos ? 'Cambiar Banner' : 'Subir Banner' }}
-            </button>
-            <button id="btn-save-banner" type="button" class="hidden btn btn-success btn-sm">Guardar</button>
-            @if($contact && $contact->image_banner_productos)
-            <button id="btn-remove-banner" type="button" class="btn btn-danger btn-sm">Eliminar</button>
-            @else
-            <button id="btn-remove-banner" type="button" class="hidden btn btn-danger btn-sm">Eliminar</button>
-            @endif
-        </div>
-        <p class="upload-hint"><b>Formatos:</b> JPG, PNG, WebP &nbsp;·&nbsp; <b>Tamaño ideal:</b> 1360×400 px &nbsp;·&nbsp; <b>Peso máx:</b> 3 MB</p>
-    </div>
-
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 class="text-xl font-semibold text-slate-800">Productos <span class="text-slate-400 font-normal text-base">({{ $products->total() }})</span></h2>
@@ -163,78 +128,6 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    const bannerInput   = document.getElementById('file-image_banner');
-    const bannerPreview = document.getElementById('banner-preview');
-    const bannerHolder  = document.getElementById('banner-placeholder');
-    const btnSave       = document.getElementById('btn-save-banner');
-    const btnRemove     = document.getElementById('btn-remove-banner');
-    const bannerError   = document.getElementById('banner-error');
-
-    if (bannerInput) {
-        bannerInput.addEventListener('change', () => {
-            bannerError.classList.add('hidden');
-            const file = bannerInput.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                bannerPreview.src = e.target.result;
-                bannerPreview.classList.remove('hidden');
-                if (bannerHolder) bannerHolder.classList.add('hidden');
-                btnSave.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    if (btnSave) {
-        btnSave.addEventListener('click', () => {
-            const file = bannerInput.files[0];
-            if (!file) return;
-            const formData = new FormData();
-            formData.append('image_banner_productos', file);
-            fetch("{{ route('products.banner.save') }}", {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-                body: formData,
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.error) {
-                    bannerError.textContent = data.error;
-                    bannerError.classList.remove('hidden');
-                } else {
-                    bannerPreview.src = data.url;
-                    bannerPreview.classList.remove('hidden');
-                    if (bannerHolder) bannerHolder.classList.add('hidden');
-                    btnRemove.classList.remove('hidden');
-                    btnSave.classList.add('hidden');
-                    bannerInput.value = '';
-                }
-            });
-        });
-    }
-
-    if (btnRemove) {
-        btnRemove.addEventListener('click', () => {
-            if (!confirm('¿Eliminar el banner?')) return;
-            fetch("{{ route('products.banner.remove') }}", {
-                method: 'DELETE',
-                headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'X-Requested-With': 'XMLHttpRequest' },
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    bannerPreview.src = '';
-                    bannerPreview.classList.add('hidden');
-                    if (bannerHolder) bannerHolder.classList.remove('hidden');
-                    btnRemove.classList.add('hidden');
-                }
-            });
-        });
-    }
-});
-
 function deleteProduct(id) {
     if (!confirm('¿Eliminar este producto?')) return;
     fetch('/admin/products/' + id, {

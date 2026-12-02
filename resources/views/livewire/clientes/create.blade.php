@@ -86,6 +86,23 @@
                     <input type="text" name="provincia" value="{{ old('provincia') }}"
                         class="w-full h-[40px] px-3 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-[#222969]">
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Código postal</label>
+                    <input type="text" name="codigo_postal" value="{{ old('codigo_postal') }}"
+                        class="w-full h-[40px] px-3 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-[#222969]">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Condición frente al IVA</label>
+                    <select name="condicion_iva" class="w-full h-[40px] px-3 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-[#222969] bg-white">
+                        <option value="">—</option>
+                        @foreach(\App\Models\Cliente::CONDICIONES_IVA as $cond)<option value="{{ $cond }}" @selected(old('condicion_iva') === $cond)>{{ $cond }}</option>@endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Persona de contacto</label>
+                    <input type="text" name="contacto_nombre" value="{{ old('contacto_nombre') }}"
+                        class="w-full h-[40px] px-3 border border-slate-200 rounded-md text-sm focus:outline-none focus:border-[#222969]">
+                </div>
             </div>
 
             {{-- Descuentos por categoría --}}

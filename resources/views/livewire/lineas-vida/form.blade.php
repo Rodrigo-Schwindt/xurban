@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<div class="space-y-6 animate-fadeIn max-w-3xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', [
         'titulo' => $linea->exists ? 'Editar línea de vida' : 'Nueva línea de vida',
         'volver' => route('admin.lineas-vida.index'),
@@ -37,6 +37,10 @@
         <label class="flex items-center gap-2.5 cursor-pointer select-none">
             <input type="checkbox" name="visible" value="1" @checked(old('visible', $linea->visible)) class="w-4 h-4 rounded accent-[#222969]">
             <span class="text-sm font-medium text-slate-700">Visible en el sitio</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" name="destacado" value="1" @checked(old('destacado', $linea->destacado)) class="w-4 h-4 rounded accent-[#222969]">
+            <span class="text-sm font-medium text-slate-700">Destacada (aparece en la home)</span>
         </label>
 
         <div class="flex gap-3 pt-2 border-t border-slate-100">

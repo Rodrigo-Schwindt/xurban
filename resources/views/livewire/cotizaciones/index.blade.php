@@ -9,9 +9,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h2 class="text-xl font-semibold text-slate-800">
-                Cotizaciones <span class="text-slate-400 font-normal text-base">({{ $cotizaciones->total() }})</span>
+                Pedidos de cotización <span class="text-slate-400 font-normal text-base">({{ $cotizaciones->total() }})</span>
             </h2>
-            <p class="text-sm text-slate-500 mt-1">Solicitudes enviadas desde el formulario publico.</p>
+            <p class="text-sm text-slate-500 mt-1">Consultas enviadas con el botón “Consultar” / “Solicitar cotización” de cada producto del sitio.</p>
         </div>
         <a href="{{ route('cotizaciones.create') }}" target="_blank" class="btn btn-ghost btn-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>

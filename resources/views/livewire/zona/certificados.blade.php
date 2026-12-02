@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[78px] pb-[123px]">
         <h1 class="sr-only">Certificados de calidad</h1>
 
@@ -19,8 +19,8 @@
         @if($buscado)
             @if($certificado)
                 @php $url = Storage::url($certificado->archivo); @endphp
-                <div class="mt-[78px] max-w-[808px] mx-auto grid grid-cols-1 sm:grid-cols-[392px_1fr] sm:h-[392px] border border-xu-line rounded-[4px] overflow-hidden">
-                    <div class="bg-[#f8f8f8] aspect-[4/3] sm:aspect-auto flex items-center justify-center p-6">
+                <div class="mt-[78px] max-w-[808px] mx-auto grid grid-cols-1 md:grid-cols-[392px_1fr] md:h-[392px] border border-xu-line rounded-[4px] overflow-hidden">
+                    <div class="bg-[#f8f8f8] aspect-[4/3] md:aspect-auto flex items-center justify-center p-6">
                         @if($certificado->product?->cover_url)
                             <img src="{{ $certificado->product->cover_url }}" alt="" class="max-h-[260px] object-contain">
                         @else

@@ -32,6 +32,9 @@ class ExperienciaUsuarioPage extends Component
         'lote'   => 'N° de lote',
     ];
 
+    /** Cantidad de envíos exitosos (muestra la confirmación junto al botón) */
+    public int $enviados = 0;
+
     public function enviar(): void
     {
         $data = $this->validate();
@@ -56,6 +59,8 @@ class ExperienciaUsuarioPage extends Component
         }
 
         $this->reset(['nombre', 'email', 'lote', 'remito']);
+        $this->resetValidation();
+        $this->enviados++;
         $this->dispatch('show-toast', ['message' => 'Recibimos tu solicitud. Te enviaremos el certificado por email.', 'type' => 'success']);
     }
 

@@ -18,7 +18,7 @@
 @endphp
 <div class="bg-white border border-slate-200 rounded-md shadow-sm p-8 space-y-8 animate-fadeIn">
     <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-semibold text-slate-900">Configuración del Carrito</h2>
+        <h2 class="text-2xl font-semibold text-slate-900">Carrito de la zona privada: entrega, IVA y pagos</h2>
     </div>
 
     @if(session('success'))

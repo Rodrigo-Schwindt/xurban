@@ -5,37 +5,6 @@
 
     <div id="alert-success" class="hidden alert-success"></div>
 
-    {{-- Banner --}}
-    <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-5 space-y-3">
-        <span class="sec-label">Banner — Página Novedades</span>
-        <div id="banner-error" class="hidden alert-error"></div>
-
-        @if($banner && $banner->image_banner)
-            <img id="banner-preview" src="{{ Storage::url($banner->image_banner) }}" alt="Banner Novedades"
-                 class="w-full max-h-44 object-cover rounded-lg border border-slate-200">
-        @else
-            <div id="banner-placeholder" class="upload-zone">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <p>Sin imagen de banner</p>
-            </div>
-            <img id="banner-preview" class="hidden w-full max-h-44 object-cover rounded-lg border border-slate-200" alt="Banner Novedades">
-        @endif
-
-        <div class="flex gap-2 flex-wrap items-center">
-            <input id="file-image_banner" type="file" accept="image/*" class="hidden">
-            <button type="button" onclick="document.getElementById('file-image_banner').click()" class="btn btn-primary btn-sm">
-                {{ $banner && $banner->image_banner ? 'Cambiar Banner' : 'Subir Banner' }}
-            </button>
-            <button id="btn-save-banner" type="button" class="hidden btn btn-success btn-sm">Guardar</button>
-            @if($banner && $banner->image_banner)
-            <button id="btn-remove-banner" type="button" class="btn btn-danger btn-sm">Eliminar</button>
-            @else
-            <button id="btn-remove-banner" type="button" class="hidden btn btn-danger btn-sm">Eliminar</button>
-            @endif
-        </div>
-        <p class="upload-hint"><b>Formatos:</b> JPG, PNG, WebP &nbsp;·&nbsp; <b>Tamaño ideal:</b> 1360×400 px &nbsp;·&nbsp; <b>Peso máx:</b> 3 MB</p>
-    </div>
-
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 class="text-xl font-semibold text-slate-800">Novedades <span class="text-slate-400 font-normal text-base" id="total-count">({{ $novedades->total() }})</span></h2>
@@ -166,12 +135,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     const searchInput      = document.getElementById("search-input");
     const alertBox         = document.getElementById("alert-success");
-    const bannerInput      = document.getElementById("file-image_banner");
-    const bannerPreview    = document.getElementById("banner-preview");
-    const bannerPlaceholder= document.getElementById("banner-placeholder");
-    const btnSaveBanner    = document.getElementById("btn-save-banner");
-    const btnRemoveBanner  = document.getElementById("btn-remove-banner");
-    const bannerError      = document.getElementById("banner-error");
     let currentPage = {{ $novedades->currentPage() }};
 
     if (searchInput) searchInput.addEventListener("input", () => { currentPage = 1; loadTable(1); });
@@ -186,59 +149,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const btn = e.target.closest(".btn-toggle-destacado");
         if (btn) toggleDestacado(btn.dataset.id);
     });
-
-    if (bannerInput) {
-        bannerInput.addEventListener("change", () => {
-            bannerError.classList.add("hidden");
-            const file = bannerInput.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                bannerPreview.src = ev.target.result;
-                bannerPreview.classList.remove("hidden");
-                if (bannerPlaceholder) bannerPlaceholder.classList.add("hidden");
-                btnSaveBanner.classList.remove("hidden");
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    if (btnSaveBanner) {
-        btnSaveBanner.addEventListener("click", () => {
-            const file = bannerInput.files[0];
-            if (!file) return;
-            const formData = new FormData();
-            formData.append("image_banner", file);
-            fetch("{{ route('novedades.banner.save') }}", { method: "POST", headers: { "X-CSRF-TOKEN": "{{ csrf_token() }}" }, body: formData })
-            .then(r => r.json())
-            .then(data => {
-                if (data.errors || data.error) {
-                    bannerError.textContent = data.errors?.image_banner?.[0] || data.error || "Error al guardar";
-                    bannerError.classList.remove("hidden");
-                } else {
-                    showSuccess(data.success || "Banner actualizado");
-                    if (data.url) { bannerPreview.src = data.url; bannerPreview.classList.remove("hidden"); if (bannerPlaceholder) bannerPlaceholder.classList.add("hidden"); if (btnRemoveBanner) btnRemoveBanner.classList.remove("hidden"); }
-                    bannerInput.value = ""; btnSaveBanner.classList.add("hidden");
-                }
-            });
-        });
-    }
-
-    if (btnRemoveBanner) {
-        btnRemoveBanner.addEventListener("click", () => {
-            if (!confirm("¿Eliminar el banner?")) return;
-            fetch("{{ route('novedades.banner.remove') }}", { method: "DELETE", headers: { "X-CSRF-TOKEN": "{{ csrf_token() }}", "X-Requested-With": "XMLHttpRequest" } })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    showSuccess(data.success);
-                    bannerPreview.src = ""; bannerPreview.classList.add("hidden");
-                    if (bannerPlaceholder) bannerPlaceholder.classList.remove("hidden");
-                    btnRemoveBanner.classList.add("hidden");
-                }
-            });
-        });
-    }
 
     function loadTable(page = 1) {
         const search = searchInput ? searchInput.value : "";

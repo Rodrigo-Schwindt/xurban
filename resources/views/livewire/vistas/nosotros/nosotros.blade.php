@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'Nosotros']]" />
 
     @php
@@ -14,13 +14,13 @@
     @endphp
 
     {{-- Quiénes somos --}}
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[60px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-6 items-start">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[60px] grid grid-cols-1 min-[76.25rem]:grid-cols-[600px_1fr] gap-8 min-[76.25rem]:gap-6 items-start">
         <div class="aspect-[600/480] rounded-[4px] overflow-hidden bg-slate-100">
             @if($n?->image)
                 <img src="{{ Storage::url($n->image) }}" alt="{{ $n->title ?: 'Quiénes somos' }}" class="size-full object-cover">
             @endif
         </div>
-        <div class="lg:pt-[52px]">
+        <div class="min-[76.25rem]:pt-[52px]">
             <h1 class="text-[28px] md:text-[30px] leading-[35px] font-semibold text-[#111010]">{{ $n?->title ?: 'Quiénes somos' }}</h1>
             @if($n?->description)
                 <div class="xu-rich mt-[32px] text-[16px] leading-[1.5] text-black">{!! $n->description !!}</div>

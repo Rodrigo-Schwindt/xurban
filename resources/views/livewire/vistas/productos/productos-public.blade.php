@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php
         $migas = [];
         foreach (array_reverse($openCategoryIds) as $cid) {
@@ -9,19 +9,19 @@
     @endphp
     <x-breadcrumb :items="$migas" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[115px] grid grid-cols-1 lg:grid-cols-[288px_1fr] gap-6"
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] pb-[115px] grid grid-cols-1 min-[76.25rem]:grid-cols-[288px_1fr] gap-6"
              x-data="{ filtros: false }">
         <h1 class="sr-only">{{ $titulo }}</h1>
 
         {{-- Botón de filtros en mobile --}}
-        <button type="button" @click="filtros = !filtros" class="lg:hidden flex items-center justify-between h-[46px] px-4 border border-xu-gray rounded-[4px] text-[16px]">
+        <button type="button" @click="filtros = !filtros" class="min-[76.25rem]:hidden flex items-center justify-between h-[46px] px-4 border border-xu-gray rounded-[4px] text-[16px]">
             <span>{{ $selectedCategory?->title ?? 'Categorías y usos' }}</span>
             <svg class="w-4 h-4 transition-transform" :class="filtros && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
 
         {{-- Sidebar (medidas del frame "Sujeción de cargas A") --}}
         @php $chevron = '<svg class="w-[12px] h-[6px] shrink-0 transition-transform" viewBox="0 0 12 6" fill="none"><path d="M1 .5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; @endphp
-        <aside class="flex flex-col" :class="filtros ? '' : 'max-lg:hidden'">
+        <aside class="flex flex-col" :class="filtros ? '' : 'max-[76.25rem]:hidden'">
             <nav aria-label="Categorías" class="border border-xu-gray rounded-[4px] pl-[14px] pr-[13px] pt-[13px] pb-[15px] flex flex-col gap-[18px]">
                 @foreach($categoryTree as $root)
                     @php $abierta = in_array($root->id, $openCategoryIds, true); @endphp

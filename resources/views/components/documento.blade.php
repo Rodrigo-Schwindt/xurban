@@ -22,11 +22,11 @@
     </{{ $tag }}>
 @else
     <{{ $tag }} @if($url) href="{{ $url }}" target="_blank" rel="noopener" download @endif
-        {{ $attributes->merge(['class' => 'group flex items-center h-[63px] border border-xu-gray rounded-[4px] bg-white overflow-hidden transition ' . ($url ? 'hover:border-xu-blue hover:shadow-sm' : '')]) }}>
-        <span class="w-[104px] h-full shrink-0 bg-[#f8f8f8] flex items-center justify-center">
+        {{ $attributes->merge(['class' => 'xu-document group flex items-center h-[63px] border border-xu-gray rounded-[4px] bg-white overflow-hidden transition ' . ($url ? 'hover:border-xu-blue hover:shadow-sm' : '')]) }}>
+        <span class="xu-document-icon w-[104px] h-full shrink-0 bg-[#f8f8f8] flex items-center justify-center">
             <img src="{{ $iconoUrl }}" alt="" class="max-h-[49px] max-w-[88px] object-contain">
         </span>
-        <span class="flex-1 px-[18px] text-[16px] leading-[normal] text-black truncate">{{ $titulo }}</span>
+        <span class="xu-document-title flex-1 px-[18px] text-[16px] leading-[normal] text-black truncate">{{ $titulo }}</span>
         @if($url)
             <img src="{{ asset('img/icons/download.svg') }}" alt="Descargar" width="16" height="16" class="mr-[28px] shrink-0 group-hover:translate-y-0.5 transition-transform">
         @endif

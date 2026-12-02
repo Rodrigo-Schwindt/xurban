@@ -1,9 +1,9 @@
-<div>
+<div class="xu-home">
     {{-- ───────── Hero (sliders: imagen o video) ───────── --}}
     @php
         $esVideo = fn ($path) => $path && preg_match('/\.(mp4|webm|ogg)$/i', $path);
     @endphp
-    <section class="relative h-[420px] md:h-[550px] bg-xu-dark overflow-hidden"
+    <section class="xu-hero relative h-[420px] md:h-[550px] bg-xu-dark overflow-hidden"
              x-data="{ i: 0, n: {{ max(1, $sliders->count()) }}, t: null,
                        start() { if (this.n > 1) this.t = setInterval(() => this.i = (this.i + 1) % this.n, 7000) } }"
              x-init="start()">
@@ -16,12 +16,16 @@
                 @endif
                 <div class="absolute inset-0" style="background-image: linear-gradient(180deg, #000 0%, rgba(102,102,102,0) 100%), linear-gradient(90deg, rgba(0,0,0,.2), rgba(0,0,0,.2));"></div>
 
-                <div class="relative h-full max-w-[1224px] mx-auto px-4 xl:px-0 pt-[110px] md:pt-[152px] text-white">
+                <div class="xu-hero-content relative h-full max-w-[1224px] mx-auto px-4 xl:px-0 pt-[110px] md:pt-[152px] text-white transition-all duration-700 ease-out motion-reduce:transition-none"
+                     :class="i === {{ $loop->index }} ? 'opacity-100 translate-y-0 delay-300' : 'opacity-0 translate-y-6'">
                     @if($slider->title)
                         <h1 class="text-[28px] md:text-[36px] leading-[normal] max-w-[600px]">{{ $slider->title }}</h1>
                     @endif
-                    @if($slider->description)
-                        <p class="mt-[17px] text-[16px] leading-[normal] max-w-[480px]">{{ $slider->description }}</p>
+                    {{-- La descripción se carga con CKEditor: viene como HTML (<p>…</p>) --}}
+                    @if(filled(trim(strip_tags(str_replace('&nbsp;', ' ', (string) $slider->description)))))
+                        <div class="mt-[17px] text-[16px] leading-[normal] max-w-[480px] [&_p]:m-0 [&_p+p]:mt-2 [&_a]:underline">
+                            {!! strip_tags($slider->description, '<p><br><strong><b><em><i><u><a><span>') !!}
+                        </div>
                     @endif
                     @if($slider->url)
                         <x-btn :href="$slider->url" class="mt-[22px] w-[170px]" :target="$slider->button_target ?: '_self'">
@@ -31,7 +35,7 @@
                 </div>
             </div>
         @empty
-            <div class="relative h-full max-w-[1224px] mx-auto px-4 xl:px-0 pt-[152px] text-white">
+            <div class="xu-hero-content relative h-full max-w-[1224px] mx-auto px-4 xl:px-0 pt-[152px] text-white">
                 <h1 class="text-[36px] leading-[normal]">Protección sin límites</h1>
                 <p class="mt-[17px] text-[16px] leading-[normal]">Soluciones integrales para trabajo en altura e izaje.</p>
             </div>
@@ -53,7 +57,7 @@
         <section class="bg-xu-gradient py-[50px] md:pb-[88px]">
             <div class="max-w-[1224px] mx-auto px-4 xl:px-0">
                 <h2 class="text-[26px] md:text-[32px] leading-[normal] font-semibold text-white">Nuestras categorías</h2>
-                <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-3 gap-6">
                     @foreach($categorias as $cat)
                         <a wire:navigate href="{{ route('productos.public', ['category' => $cat->id]) }}"
                            class="group relative block aspect-[4/3] sm:aspect-[392/481] rounded-[4px] overflow-hidden bg-xu-navy">
@@ -72,11 +76,11 @@
     {{-- ───────── Líneas de vida ───────── --}}
     @if($lineas->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[37px]">
-            <div class="flex items-start justify-between gap-4">
+            <div class="xu-section-heading flex items-start justify-between gap-4">
                 <h2 class="mt-[5px] text-[26px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">Líneas de vida</h2>
                 <x-btn variant="outline" :href="route('lineas-vida.index')" wire:navigate class="w-[126px]">Ver todas</x-btn>
             </div>
-            <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-3 gap-6">
                 @foreach($lineas as $linea)
                     <a wire:navigate href="{{ route('lineas-vida.show', $linea->id) }}" class="group block aspect-[392/294] rounded-[4px] overflow-hidden bg-slate-100">
                         @if($linea->imagen)
@@ -90,21 +94,17 @@
 
     {{-- ───────── Experiencia (estadísticas) ───────── --}}
     @php
-        $stats = $home->extra('stats') ?: [
-            ['icono' => 'experiencia',           'destacado' => '+50 años',             'texto' => 'de experiencia en la industria', 'destacado_primero' => true],
-            ['icono' => 'superficie-productiva', 'destacado' => '+8.150 m²',            'texto' => 'de superficie productiva',       'destacado_primero' => true],
-            ['icono' => 'fabricacion-seguridad', 'destacado' => 'Fabricación integral', 'texto' => 'de soluciones de seguridad industrial', 'destacado_primero' => true],
-        ];
+        $stats = $home->extra('stats') ?: \App\Http\Controllers\Admin\PaginaController::STATS_DEFAULT;
         $statsTitulo = $home->extra('stats_titulo') ?: 'Experiencia que protege. Innovación que impulsa.';
     @endphp
     <section class="mt-[50px] bg-[#f8f8f8]">
         <div class="max-w-[1224px] mx-auto px-4 xl:px-0 py-[32px]">
-        <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center lg:pl-[104px] lg:pr-[61px]">
+        <div class="grid grid-cols-1 min-[76.25rem]:grid-cols-[1fr_auto] gap-8 items-center min-[76.25rem]:pl-[104px] min-[76.25rem]:pr-[61px]">
             <ul class="flex flex-col gap-[15px]">
                 @foreach($stats as $stat)
-                    <li class="flex items-center gap-[24px]">
+                    <li class="xu-stat flex items-center gap-[24px]">
                         <span class="size-[80px] shrink-0 bg-white rounded-[4px] flex items-center justify-center">
-                            <img src="{{ asset('img/icons/' . ($stat['icono'] ?? 'experiencia') . '.svg') }}" alt="" width="48" height="48">
+                            <img src="{{ \App\Http\Controllers\Admin\PaginaController::iconoStatUrl($stat['icono'] ?? null) }}" alt="" width="48" height="48" class="size-[48px] object-contain">
                         </span>
                         <p class="text-[18px] md:text-[20px] leading-[26px] max-w-[354px]">
                             <span class="text-xu-deep">{{ $stat['destacado'] ?? '' }}</span>
@@ -113,7 +113,7 @@
                     </li>
                 @endforeach
             </ul>
-            <p class="text-[26px] md:text-[32px] leading-[41px] font-semibold text-[#111010] lg:w-[367px]">{{ $statsTitulo }}</p>
+            <p class="text-[26px] md:text-[32px] leading-[41px] font-semibold text-[#111010] min-[76.25rem]:w-[367px]">{{ $statsTitulo }}</p>
         </div>
         </div>
     </section>
@@ -124,7 +124,7 @@
             <div class="flex items-center justify-between gap-4">
                 <h2 class="text-[26px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">{{ $categoriaDestacada->title }}</h2>
             </div>
-            <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="mt-[20px] grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-4 gap-6">
                 @foreach($destacados as $producto)
                     <x-product-card :product="$producto" />
                 @endforeach
@@ -138,7 +138,7 @@
         $bannerTitulo = $home->extra('distribuidores_titulo') ?: 'Conocé nuestros distribuidores';
     @endphp
     <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[82px]">
-        <div class="relative h-[252px] rounded-[4px] overflow-hidden bg-xu-navy flex flex-col items-center pt-[72px] text-center">
+        <div class="xu-distributor-banner relative h-[252px] rounded-[4px] overflow-hidden bg-xu-navy flex flex-col items-center pt-[72px] text-center">
             @if($bannerImg)
                 <img src="{{ Storage::url($bannerImg) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
             @endif
@@ -151,11 +151,11 @@
     {{-- ───────── Novedades ───────── --}}
     @if($novedades->isNotEmpty())
         <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[50px]">
-            <div class="flex items-start justify-between gap-4">
+            <div class="xu-section-heading flex items-start justify-between gap-4">
                 <h2 class="text-[24px] md:text-[32px] leading-[normal] font-semibold text-[#111010]">Conocé nuestras últimas novedades</h2>
                 <x-btn variant="outline" :href="route('novedades.public')" wire:navigate class="w-[126px] shrink-0">Ver todas</x-btn>
             </div>
-            <div class="mt-[25px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="mt-[25px] grid grid-cols-1 md:grid-cols-2 min-[76.25rem]:grid-cols-3 gap-6">
                 @foreach($novedades as $novedad)
                     <x-novedad-card :novedad="$novedad" />
                 @endforeach

@@ -8,17 +8,22 @@ class LineaVida extends Model
 {
     protected $table = 'lineas_vida';
 
-    protected $fillable = ['titulo', 'subtitulo', 'descripcion', 'imagen', 'orden', 'visible'];
+    protected $fillable = ['titulo', 'subtitulo', 'descripcion', 'imagen', 'orden', 'visible', 'destacado'];
 
-    protected $casts = ['visible' => 'boolean'];
+    protected $casts = ['visible' => 'boolean', 'destacado' => 'boolean'];
 
     public function scopeVisible($query)
     {
         return $query->where('visible', true);
     }
 
+    public function scopeDestacadas($query)
+    {
+        return $query->where('destacado', true);
+    }
+
     public function scopeOrdered($query)
     {
-        return $query->orderByRaw("CAST(orden AS CHAR) ASC")->orderBy('titulo');
+        return $query->orderByOrden()->orderBy('titulo');
     }
 }

@@ -1,25 +1,28 @@
 @extends('layouts.admin')
 @section('content')
 <div class="space-y-6 animate-fadeIn">
+    @php $privada = \App\Models\Documento::esPrivada($seccion); $grupo = \App\Models\Documento::seccionesDelGrupo($seccion); @endphp
     @include('partials.admin.encabezado', [
-        'titulo' => 'Documentos descargables',
+        'titulo' => $privada ? 'Descargas y certificados generales (zona privada)' : 'Calidad — Documentos descargables',
         'accion' => ['url' => route('admin.documentos.create', ['seccion' => $seccion]), 'label' => 'Nuevo documento'],
     ])
 
-    {{-- Pestañas por sección --}}
+    {{-- Pestañas por sección (solo si el grupo tiene más de una: Certificados / Descargas) --}}
+    @if(count($grupo) > 1)
     <div class="flex flex-wrap gap-2">
-        @foreach(\App\Models\Documento::SECCIONES as $clave => $sec)
+        @foreach($grupo as $clave => $sec)
             <a href="{{ route('admin.documentos.index', ['seccion' => $clave]) }}"
                class="btn btn-sm {{ $seccion === $clave ? 'btn-primary' : 'btn-ghost' }}">
                 {{ $sec['label'] }} <span class="opacity-70">({{ $conteos[$clave] ?? 0 }})</span>
             </a>
         @endforeach
     </div>
+    @endif
     <p class="text-sm text-slate-500">
         @if(\App\Models\Documento::SECCIONES[$seccion]['privada'])
             Solo los ven los distribuidores logueados en la zona privada.
         @else
-            Se muestran en la página pública de Calidad.
+            Se muestran en la página pública de <a href="{{ route('calidad') }}" target="_blank" class="text-[#222969] hover:underline">Calidad</a>, debajo del texto. El texto y la imagen se editan en <a href="{{ route('admin.paginas.edit', 'calidad') }}" class="text-[#222969] hover:underline">Calidad → Contenido</a>.
         @endif
         Los documentos de cada producto (ficha técnica, instructivo, etc.) se cargan en la ficha del producto.
     </p>

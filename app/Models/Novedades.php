@@ -46,6 +46,6 @@ public function scopeSearch($query, $search)
 
     public function scopeOrdered($query)
     {
-        return $query->orderBy('orden');
+        return $query->orderByOrden();
     }
 }

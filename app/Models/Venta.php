@@ -23,7 +23,7 @@ class Venta extends Model
     ];
 
     protected $fillable = [
-        'numero', 'token', 'nombre', 'cuit', 'email', 'celular', 'direccion', 'localidad', 'provincia',
+        'comprador_id', 'numero', 'token', 'nombre', 'cuit', 'email', 'celular', 'direccion', 'localidad', 'provincia',
         'codigo_postal', 'mensaje', 'entrega_direccion', 'entrega_localidad', 'entrega_provincia',
         'entrega_codigo_postal', 'envio_tipo', 'envio_detalle', 'envio_costo', 'forma_pago', 'subtotal',
         'total', 'estado', 'mp_preference_id', 'mp_payment_id', 'mp_status', 'pagada_at',

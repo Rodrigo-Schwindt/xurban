@@ -3,12 +3,15 @@
 namespace App\Support;
 
 use App\Models\Venta;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
  * Integración mínima con Mercado Pago Checkout Pro (API REST, sin SDK).
  * Credenciales en .env: MERCADOPAGO_ACCESS_TOKEN y, opcional, MERCADOPAGO_WEBHOOK_SECRET.
+ * Pruebas: con un token "TEST-" se usa el checkout sandbox; con el token de una cuenta vendedora de prueba
+ * (APP_USR-… de un TESTUSER) se usa el checkout normal y se paga con una cuenta compradora de prueba.
  */
 class MercadoPago
 {
@@ -17,6 +20,36 @@ class MercadoPago
     public static function configurado(): bool
     {
         return filled(config('services.mercadopago.access_token'));
+    }
+
+    /** Token "TEST-" (credenciales de prueba de una aplicación): usa el checkout sandbox */
+    private static function tokenSandbox(): bool
+    {
+        return str_starts_with((string) config('services.mercadopago.access_token'), 'TEST-');
+    }
+
+    /**
+     * Los pagos no son reales: token "TEST-" o cuenta vendedora de prueba (tag "test_user").
+     * Se consulta a la API una vez por día y por token.
+     */
+    public static function modoPrueba(): bool
+    {
+        $token = (string) config('services.mercadopago.access_token');
+        if (! $token) {
+            return false;
+        }
+        if (self::tokenSandbox()) {
+            return true;
+        }
+
+        return Cache::remember('mp-test-user:' . sha1($token), now()->addDay(), function () use ($token) {
+            try {
+                $res = Http::withToken($token)->timeout(8)->get(self::API . '/users/me');
+                return $res->successful() && in_array('test_user', (array) $res->json('tags'), true);
+            } catch (\Throwable) {
+                return false;
+            }
+        });
     }
 
     /** Crea la preferencia de pago y devuelve [id, init_point] */
@@ -56,11 +89,13 @@ class MercadoPago
             ->timeout(15)
             ->post(self::API . '/checkout/preferences', $payload);
 
-        if (! $res->successful() || ! $res->json('init_point')) {
+        $link = self::tokenSandbox() ? ($res->json('sandbox_init_point') ?: $res->json('init_point')) : $res->json('init_point');
+
+        if (! $res->successful() || ! $link) {
             throw new RuntimeException('Mercado Pago no creó la preferencia: ' . $res->status() . ' ' . mb_substr($res->body(), 0, 300));
         }
 
-        return [$res->json('id'), $res->json('init_point')];
+        return [$res->json('id'), $link];
     }
 
     public static function obtenerPago(string $paymentId): ?array

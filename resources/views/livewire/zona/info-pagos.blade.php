@@ -2,7 +2,7 @@
 @php
     $input = 'mt-[8px] w-full h-[48px] border border-xu-gray rounded-[4px] px-[10px] text-[16px] bg-white focus:outline-none focus:border-xu-blue';
 @endphp
-<section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[129px] grid grid-cols-1 lg:grid-cols-[392px_1fr] gap-8 lg:gap-6 items-start">
+<section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[129px] grid grid-cols-1 min-[76.25rem]:grid-cols-[392px_1fr] gap-8 min-[76.25rem]:gap-6 items-start">
     <div>
         <h1 class="text-[18px] leading-[22px] font-semibold text-black">{{ $config?->info_pagos_titulo ?: 'Cuentas bancarias para efectuar el depósito:' }}</h1>
         @if($config?->info_pagos)

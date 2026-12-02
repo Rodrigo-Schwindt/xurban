@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php
         $usd = fn ($v) => 'USD ' . number_format((float) $v, 2, ',', '.');
         $alicuota = fn ($a) => rtrim(rtrim(number_format((float) $a, 2, ',', ''), '0'), ',') . '%';
@@ -19,7 +19,7 @@
             </span>
         </div>
 
-        <div class="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_392px] gap-6 items-start">
+        <div class="mt-8 grid grid-cols-1 min-[76.25rem]:grid-cols-[1fr_392px] gap-6 items-start">
             <div class="relative overflow-x-auto border border-xu-gray rounded-[4px]">
                 <table class="w-full min-w-[600px] text-[15px]">
                     <thead class="bg-[#f5f5f5] text-left">

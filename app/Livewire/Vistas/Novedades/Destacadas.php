@@ -9,7 +9,7 @@ class Destacadas extends Component
     public function render()
     {
         $destacadas = Novedades::where('destacado', true)
-            ->orderBy('orden', 'asc')
+            ->orderByOrden()
             ->take(9)
             ->get();
 

@@ -36,6 +36,7 @@
                     <th class="px-4 py-3 text-left">Título</th>
                     <th class="px-4 py-3 text-center w-24 hidden lg:table-cell">Cotiz.</th>
                     <th class="px-4 py-3 text-center w-24 hidden sm:table-cell">Visible</th>
+                    <th class="px-4 py-3 text-center w-24" title="Aparece en la grilla de categorías de la home">Destacada</th>
                     <th class="px-4 py-3 text-center w-32">Acciones</th>
                 </tr>
             </thead>
@@ -61,6 +62,11 @@
                     <td class="px-4 py-3 text-center hidden lg:table-cell">{{ $cat->solicitar_cotizacion ? 'Si' : '—' }}</td>
                     <td class="px-4 py-3 text-center hidden sm:table-cell">{{ $cat->visible ? '✅' : '—' }}</td>
                     <td class="px-4 py-3 text-center">
+                        <button type="button" onclick="toggleDestacado({{ $cat->id }}, this)" class="text-lg hover:scale-110 transition cursor-pointer" title="Destacar en la home">
+                            {{ $cat->destacado ? '⭐' : '—' }}
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 text-center">
                         <div class="flex justify-center gap-3">
                             <a href="{{ route('product-categories.edit', $cat->id) }}" class="tbl-edit" title="Editar">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -72,13 +78,19 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="px-4 py-10 text-center text-slate-400 text-sm">No hay categorías.</td></tr>
+                <tr><td colspan="7"class="px-4 py-10 text-center text-slate-400 text-sm">No hay categorías.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
 <script>
+function toggleDestacado(id, btn) {
+    fetch('/admin/product-categories/' + id + '/destacado', {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }
+    }).then(r => r.json()).then(d => { if (d.success) btn.textContent = d.destacado ? '⭐' : '—'; });
+}
 function deleteCategory(id) {
     if (!confirm('¿Eliminar esta categoría?')) return;
     fetch('/admin/product-categories/' + id, {

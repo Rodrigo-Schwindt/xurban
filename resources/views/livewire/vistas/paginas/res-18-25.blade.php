@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'RES 18/25']]" />
 
     @php
@@ -38,7 +38,7 @@
         </div>
 
         {{-- Documentos del producto elegido --}}
-        <div class="mt-[30px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[24px]" wire:loading.class="opacity-60">
+        <div class="mt-[30px] grid grid-cols-1 sm:grid-cols-2 min-[76.25rem]:grid-cols-4 gap-[24px]" wire:loading.class="opacity-60">
             @foreach(\App\Livewire\Vistas\Paginas\Res1825Page::DOCUMENTOS as $campo => $label)
                 <x-documento compacto :titulo="$label" :url="$producto?->{$campo} ? Storage::url($producto->{$campo}) : null" />
             @endforeach
@@ -55,7 +55,7 @@
         $videoSrc = \App\Support\Embed::videoSrc($pagina->video);
         $videoArchivo = $pagina->video && ! preg_match('#^https?://#', $pagina->video) ? Storage::url($pagina->video) : null;
     @endphp
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[52px] pb-[63px] grid grid-cols-1 lg:grid-cols-[600px_1fr] gap-8 lg:gap-0 items-start">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[52px] pb-[63px] grid grid-cols-1 min-[76.25rem]:grid-cols-[600px_1fr] gap-8 min-[76.25rem]:gap-0 items-start">
         <div x-data="{ play: false }" class="relative aspect-[600/480] rounded-[4px] overflow-hidden bg-slate-100">
             @if($pagina->imagen)
                 <img x-show="!play" src="{{ Storage::url($pagina->imagen) }}" alt="" class="absolute inset-0 size-full object-cover">
@@ -74,7 +74,7 @@
             @endif
         </div>
         @if($pagina->texto)
-            <div class="xu-rich lg:pl-[26px] lg:pt-[37px] text-[16px] leading-[1.5] text-black">{!! $pagina->texto !!}</div>
+            <div class="xu-rich min-[76.25rem]:pl-[26px] min-[76.25rem]:pt-[37px] text-[16px] leading-[1.5] text-black">{!! $pagina->texto !!}</div>
         @endif
     </section>
 </div>

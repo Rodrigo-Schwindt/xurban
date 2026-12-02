@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './responsive.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -49,3 +50,102 @@
 /* Barra de progreso de los toasts (usada en footer y zona privada) */
 @keyframes toast-progress { from { width: 100%; } to { width: 0%; } }
 .animate-toast-progress { animation: toast-progress 4.2s linear forwards; }
+
+/* ───────── Animaciones y transiciones (ver resources/js/animaciones.js) ───────── */
+@layer base {
+    html { scroll-behavior: smooth; }
+    /* Suaviza los cambios de color de los hovers que ya existen (no agrega hovers nuevos) */
+    a, button, summary, [role="button"] {
+        transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow;
+        transition-duration: 200ms;
+        transition-timing-function: ease-out;
+    }
+}
+
+/* Aparición al entrar en pantalla */
+[data-xu-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .7s cubic-bezier(.22,1,.36,1) var(--xu-delay, 0ms), transform .7s cubic-bezier(.22,1,.36,1) var(--xu-delay, 0ms);
+}
+[data-xu-reveal].xu-in { opacity: 1; transform: none; }
+
+/* Modales que se renderizan del servidor (login): fondo y caja */
+@keyframes xu-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes xu-pop-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.animate-xu-fade { animation: xu-fade-in .25s ease-out both; }
+.animate-xu-pop { animation: xu-pop-in .35s cubic-bezier(.22,1,.36,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    [data-xu-reveal] { opacity: 1; transform: none; transition: none; }
+    .animate-xu-fade, .animate-xu-pop { animation: none; }
+}
+
+/* ───────── Desplegable propio de los <select> (resources/js/selects.js) ───────── */
+select:not([multiple]):not([size]) { cursor: pointer; }
+select.xu-sel-abierto { border-color: var(--color-xu-blue) !important; box-shadow: 0 0 0 3px rgb(34 41 105 / .12); }
+
+.xu-sel-panel {
+    position: fixed; z-index: 10000; display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border: 1px solid var(--color-xu-line); border-radius: 6px;
+    box-shadow: 0 14px 40px rgb(17 24 39 / .16), 0 2px 6px rgb(17 24 39 / .06);
+    font-family: var(--font-sans); font-size: 15px; color: #111;
+    animation: xu-sel-in .14s ease-out both; transform-origin: top center;
+}
+.xu-sel-panel.xu-sel-arriba { transform-origin: bottom center; }
+.xu-sel-panel:focus { outline: none; }
+@keyframes xu-sel-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.xu-sel-buscar { position: relative; flex-shrink: 0; padding: 8px; border-bottom: 1px solid var(--color-xu-line); }
+.xu-sel-buscar svg { position: absolute; left: 18px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--color-xu-text); pointer-events: none; }
+.xu-sel-buscar input {
+    width: 100%; height: 36px; padding: 0 10px 0 32px; border: 1px solid var(--color-xu-line); border-radius: 4px;
+    font: inherit; font-size: 14px; background: #f8f8f9; outline: none;
+}
+.xu-sel-buscar input:focus { border-color: var(--color-xu-blue); background: #fff; box-shadow: 0 0 0 3px rgb(34 41 105 / .10); }
+
+.xu-sel-lista { list-style: none; margin: 0; padding: 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.xu-sel-opcion {
+    position: relative; padding: 8px 32px 8px 10px; border-radius: 4px; line-height: 1.3; cursor: pointer;
+    white-space: pre-wrap; word-break: break-word;
+}
+.xu-sel-opcion.xu-sel-activa { background: rgb(34 41 105 / .07); }
+.xu-sel-opcion[aria-selected="true"] { color: var(--color-xu-blue); font-weight: 600; }
+.xu-sel-opcion[aria-selected="true"]::after {
+    content: ''; position: absolute; right: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%);
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.xu-sel-opcion[aria-disabled="true"] { color: #a3a3a3; cursor: default; background: none; }
+.xu-sel-opcion.xu-sel-placeholder:not([aria-selected="true"]) { color: var(--color-xu-text); }
+.xu-sel-grupo { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--color-xu-text); }
+.xu-sel-vacio { margin: 0; padding: 14px 12px 16px; font-size: 14px; color: var(--color-xu-text); text-align: center; }
+
+/* Admin: misma pieza con la paleta slate del panel */
+.xu-sel-panel.xu-sel-admin { font-size: 14px; border-color: #e2e8f0; border-radius: 10px; }
+.xu-sel-admin .xu-sel-opcion { padding-block: 7px; }
+.xu-sel-admin .xu-sel-opcion[aria-selected="true"] { color: #222969; }
+
+@media (prefers-reduced-motion: reduce) { .xu-sel-panel { animation: none; } }
+
+/* ───────── Botón flotante de WhatsApp (partials/public/whatsapp) ───────── */
+.xu-wa {
+    box-shadow: 0 6px 18px rgb(11 152 44 / .35), 0 2px 6px rgb(0 0 0 / .15);
+    transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease;
+}
+.xu-wa:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 26px rgb(11 152 44 / .45), 0 3px 8px rgb(0 0 0 / .15); }
+.xu-wa:active { transform: scale(.97); }
+.xu-wa:focus-visible { outline: 3px solid rgb(11 152 44 / .45); outline-offset: 3px; }
+/* Pulso sutil: una onda cada ~4s */
+.xu-wa-pulso { position: absolute; inset: 0; border-radius: 9999px; background: #0B982C; animation: xu-wa-pulso 4s cubic-bezier(.22,1,.36,1) infinite; }
+@keyframes xu-wa-pulso {
+    0%   { transform: scale(1);    opacity: .45; }
+    35%  { transform: scale(1.45); opacity: 0; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .xu-wa, .xu-wa:hover { transition: none; transform: none; }
+    .xu-wa-pulso { animation: none; opacity: 0; }
+}

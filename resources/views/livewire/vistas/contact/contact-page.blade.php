@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'Contacto']]" />
 
     @php
@@ -6,9 +6,9 @@
         $wssp = $c?->wssp ? preg_replace('/[^0-9]/', '', $c->wssp) : null;
     @endphp
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] grid grid-cols-1 lg:grid-cols-[392px_1fr] gap-10 lg:gap-[24px]">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[59px] grid grid-cols-1 min-[76.25rem]:grid-cols-[392px_1fr] gap-10 min-[76.25rem]:gap-[24px]">
         <div>
-            <p class="lg:-ml-[2px] text-[16px] leading-[1.5] text-black max-w-[394px]">
+            <p class="min-[76.25rem]:-ml-[2px] text-[16px] leading-[1.5] text-black max-w-[394px]">
                 Para mayor información, no dude en contactarse mediante el siguiente formulario, o a través de nuestras vías de comunicación.
             </p>
             <ul class="mt-[46px] max-w-[326px] flex flex-col gap-[18px] text-[16px] leading-[1.5] text-black">

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 @section('content')
-<div class="space-y-6 animate-fadeIn max-w-2xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', ['titulo' => 'Solicitud de certificado', 'volver' => route('admin.solicitudes-certificado.index')])
 
     <div class="bg-white border border-slate-100 rounded-xl shadow-sm p-6 space-y-5">

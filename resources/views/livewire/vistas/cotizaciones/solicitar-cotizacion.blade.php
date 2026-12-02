@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php
         $migas = [];
         if ($product) {
@@ -9,7 +9,7 @@
     @endphp
     <x-breadcrumb :items="$migas" />
 
-    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[100px] grid grid-cols-1 lg:grid-cols-[392px_1fr] gap-10 lg:gap-6">
+    <section class="max-w-[1224px] mx-auto px-4 xl:px-0 pt-[50px] pb-[100px] grid grid-cols-1 min-[76.25rem]:grid-cols-[392px_1fr] gap-10 min-[76.25rem]:gap-6">
         {{-- Producto consultado --}}
         <div>
             <h1 class="text-[28px] font-semibold text-black">Consultar</h1>
@@ -68,13 +68,16 @@
                 <textarea id="cot-detalle" wire:model="detalle" rows="5" class="{{ $input }} !h-[140px] py-2 resize-none" placeholder="Contanos qué necesitás: talles, uso, plazos…"></textarea>
                 @error('detalle') <p class="mt-1 text-[13px] text-red-600">{{ $message }}</p> @enderror
             </div>
-            <div class="sm:col-span-2 flex items-center justify-between gap-4">
+            <div class="xu-form-actions sm:col-span-2 flex items-center justify-between gap-4">
                 <span class="text-[16px]">*Campos Obligatorios</span>
                 <x-btn type="submit" class="w-[170px]" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="submit">Enviar consulta</span>
                     <span wire:loading wire:target="submit">Enviando…</span>
                 </x-btn>
             </div>
+            @if($enviados)
+                <x-form-enviado wire:key="enviado-{{ $enviados }}" class="sm:col-span-2" mensaje="¡Gracias! Recibimos tu consulta y te responderemos a la brevedad." />
+            @endif
         </form>
     </section>
 </div>

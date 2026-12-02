@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     @php
         $ars = fn ($v) => $v === null ? '—' : '$' . number_format((float) $v, 2, ',', '.');
         $saldoTotal = $movimientos->sum(fn ($m) => (float) ($m->saldo ?? 0));
@@ -21,9 +21,9 @@
         </div>
 
         <div class="mt-[24px] relative overflow-x-auto">
-            <table class="w-full min-w-[1000px] lg:table-fixed text-[16px] leading-[23px] text-black">
+            <table class="w-full min-w-[1000px] min-[76.25rem]:table-fixed text-[16px] leading-[23px] text-black">
                 <colgroup>
-                    <col class="lg:w-[146px]"><col class="lg:w-[168px]"><col class="lg:w-[84px]"><col class="lg:w-[86px]"><col class="lg:w-[190px]"><col class="lg:w-[140px]"><col class="lg:w-[154px]"><col class="lg:w-[200px]"><col class="lg:w-[56px]">
+                    <col class="min-[76.25rem]:w-[146px]"><col class="min-[76.25rem]:w-[168px]"><col class="min-[76.25rem]:w-[84px]"><col class="min-[76.25rem]:w-[86px]"><col class="min-[76.25rem]:w-[190px]"><col class="min-[76.25rem]:w-[140px]"><col class="min-[76.25rem]:w-[154px]"><col class="min-[76.25rem]:w-[200px]"><col class="min-[76.25rem]:w-[56px]">
                 </colgroup>
                 <thead class="bg-[#f5f5f5]">
                     <tr class="h-[52px] leading-[normal]">

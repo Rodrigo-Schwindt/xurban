@@ -1,10 +1,13 @@
 @extends('layouts.admin')
 @section('content')
-<div class="space-y-6 animate-fadeIn max-w-4xl">
+<div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', ['titulo' => 'Tienda online: pagos y envíos'])
 
     <div class="rounded-xl border p-4 text-sm {{ $mpActivo ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-800' }}">
-        @if($mpActivo)
+        @if($mpActivo && \App\Support\MercadoPago::modoPrueba())
+            <b>Mercado Pago está en modo prueba</b> (cuenta o credenciales de prueba): los pagos no son reales y solo se puede pagar con cuentas y tarjetas de prueba.
+            Para cobrar de verdad, reemplazá el <code class="font-mono">MERCADOPAGO_ACCESS_TOKEN</code> por el de producción.
+        @elseif($mpActivo)
             <b>Mercado Pago está activo.</b> Los compradores pueden pagar con tarjeta, débito o dinero en cuenta.
         @else
             <b>Mercado Pago no está configurado</b>: el checkout ofrece solo transferencia. Para activarlo cargá

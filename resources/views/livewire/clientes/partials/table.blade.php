@@ -26,9 +26,9 @@
             <td class="px-4 py-3 text-center">
                 <button
                     class="btn-toggle-activo px-2.5 py-1 rounded-full text-[12px] font-medium cursor-pointer transition-colors
-                           {{ $cliente->activo ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200' }}"
+                           {{ $cliente->activo ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200' }}"
                     data-id="{{ $cliente->id }}">
-                    {{ $cliente->activo ? 'Activo' : 'Inactivo' }}
+                    {{ $cliente->activo ? 'Activo' : 'Pendiente' }}
                 </button>
             </td>
             <td class="px-4 py-3 text-center">

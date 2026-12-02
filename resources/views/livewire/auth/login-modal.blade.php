@@ -52,10 +52,10 @@
         $campo = 'w-full h-[46px] px-[15px] border border-xu-gray rounded-[4px] text-[16px] bg-white focus:outline-none focus:border-xu-blue focus:ring-2 focus:ring-xu-blue/15';
     @endphp
     <div x-data class="fixed inset-0 z-[200] flex items-center justify-center px-4" @keydown.escape.window="$wire.closeModal()">
-        <div class="absolute inset-0 bg-black/60" wire:click="closeModal"></div>
+        <div class="absolute inset-0 bg-black/60 animate-xu-fade" wire:click="closeModal"></div>
 
         {{-- Diseño "Ingreso" del Figma --}}
-        <div class="relative z-10 bg-white rounded-[6px] shadow-2xl w-full {{ $mode === 'register' ? 'max-w-[560px]' : 'max-w-[367px]' }} max-h-[calc(100vh-2rem)] overflow-y-auto"
+        <div class="relative z-10 animate-xu-pop bg-white rounded-[6px] shadow-2xl w-full {{ $mode === 'register' ? 'max-w-[560px]' : 'max-w-[367px]' }} max-h-[calc(100vh-2rem)] overflow-y-auto"
              role="dialog" aria-modal="true" aria-labelledby="login-titulo">
             <button type="button" wire:click="closeModal" class="absolute top-3 right-3 p-1 text-xu-text hover:text-black cursor-pointer" aria-label="Cerrar">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>

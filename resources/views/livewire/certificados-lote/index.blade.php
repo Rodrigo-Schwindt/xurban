@@ -2,7 +2,7 @@
 @section('content')
 <div class="space-y-6 animate-fadeIn">
     @include('partials.admin.encabezado', [
-        'titulo' => 'Certificados por lote', 'contador' => $certificados->total(),
+        'titulo' => 'Certificados de calidad (por lote)', 'contador' => $certificados->total(),
         'accion' => ['url' => route('admin.certificados-lote.create'), 'label' => 'Cargar certificado'],
     ])
     <p class="text-sm text-slate-500">Los distribuidores los buscan en la zona privada por <b>código de producto + N° de lote</b>. También te sirven para responder las <a href="{{ route('admin.solicitudes-certificado.index') }}" class="text-[#222969] hover:underline">solicitudes de certificado</a> del público.</p>

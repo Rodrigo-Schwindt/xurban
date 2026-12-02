@@ -8,9 +8,12 @@ class Cliente extends Authenticatable
 {
     protected $table = 'clientes';
 
+    /** Condiciones frente al IVA para "Mis datos" y el admin */
+    public const CONDICIONES_IVA = ['Responsable inscripto', 'Monotributista', 'Exento', 'Consumidor final'];
+
     protected $fillable = [
-        'usuario', 'password', 'nombre', 'email', 'cuil', 'cuit',
-        'telefono', 'domicilio', 'localidad', 'provincia', 'activo',
+        'usuario', 'password', 'nombre', 'email', 'cuil', 'cuit', 'condicion_iva',
+        'telefono', 'contacto_nombre', 'domicilio', 'localidad', 'provincia', 'codigo_postal', 'activo',
         'descuento', 'descuento1', 'descuento2', 'descuento3',
         'cuenta_aprobada_notificada_at',
     ];

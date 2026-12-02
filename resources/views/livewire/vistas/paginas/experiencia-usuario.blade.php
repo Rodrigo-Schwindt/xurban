@@ -1,4 +1,4 @@
-<div>
+<div class="xu-page">
     <x-breadcrumb :items="[['label' => 'Experiencia de usuario']]" />
 
     <section class="max-w-[856px] mx-auto px-4 xl:px-0 pt-[31px] pb-[92px]">
@@ -40,13 +40,16 @@
                 @error('remito') <p class="mt-1 text-[13px] text-red-200">{{ $message }}</p> @enderror
             </div>
             <div class="hidden sm:block"></div>
-            <div class="sm:mt-[10px] flex items-center justify-between gap-4">
+            <div class="xu-form-actions sm:mt-[10px] flex items-center justify-between gap-4">
                 <span class="text-[16px]">*Campos Obligatorios</span>
                 <x-btn type="submit" variant="white" class="w-[184px]" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="enviar">Solicitar certificado</span>
                     <span wire:loading wire:target="enviar">Enviando…</span>
                 </x-btn>
             </div>
+            @if($enviados)
+                <x-form-enviado wire:key="enviado-{{ $enviados }}" :oscuro="true" class="sm:col-span-2" mensaje="Recibimos tu solicitud. Te enviaremos el certificado por email." />
+            @endif
         </form>
     </section>
 </div>

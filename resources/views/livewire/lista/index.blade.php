@@ -3,7 +3,7 @@
 @section('content')
 <div class="space-y-8 animate-fadeIn">
     <div class="bg-white border border-slate-200 rounded-md shadow-sm p-8 space-y-2">
-        <h2 class="text-2xl font-semibold text-slate-900">Listas de precios</h2>
+        <h2 class="text-2xl font-semibold text-slate-900">Lista de precios</h2>
         <p class="text-slate-600 text-sm">Subí los archivos de precios (PDF, Excel o CSV). Los clientes pueden descargarlos desde su zona privada.</p>
     </div>
 
@@ -30,7 +30,7 @@
 
             <div class="md:col-span-2">
                 <label class="block text-sm font-medium text-slate-700 mb-2">Orden</label>
-                <input type="number" name="orden" value="{{ old('orden', 0) }}" min="0"
+                <input type="text" name="orden" value="{{ old('orden') }}" maxlength="20" placeholder="AA"
                        class="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm">
             </div>
 
@@ -86,8 +86,8 @@
                             </label>
                         </td>
                         <td class="p-3 text-center">
-                            <input type="number" name="orden" value="{{ $lista->orden ?? 0 }}" min="0" form="form-lista-{{ $lista->id }}"
-                                   class="w-16 px-2 py-1.5 border border-slate-300 rounded-md text-center focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm">
+                            <input type="text" name="orden" value="{{ $lista->orden }}" maxlength="20" aria-label="Orden" form="form-lista-{{ $lista->id }}"
+                                   class="w-20 px-2 py-1.5 border border-slate-300 rounded-md text-center font-mono focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm">
                         </td>
                         <td class="p-3 text-center">
                             <form action="{{ route('admin.lista-precios.toggle', $lista->id) }}" method="POST">
